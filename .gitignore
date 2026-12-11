@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+# Env / secrets
+.env
+.env.*
+# Docker volumes / local data
+open-webui-data/
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+# Large raw sources (keep links instead)
+sources/**/*.pdf

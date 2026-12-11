@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMS as a Medium: Research</title>
+<meta name="description" content="Research on an app that uses ordinary SMS as a data channel. Formatted messages are collected, joined and shown as results in an app. Covers feasibility, message format, cost, rules in Pakistan and a recommendation.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="#top">SMS as a Medium</a>
+    <span class="site-meta">Research write-up, December 2026</span>
+  </div>
+</header>
+
+<div class="container layout" id="top">
+
+<nav class="toc" aria-label="Contents">
+  <details class="toc-box" open>
+  <summary class="toc-title">Contents</summary>
+  <ol>
+    <li><a href="#idea">The idea</a></li>
+    <li><a href="#why">Why SMS</a></li>
+    <li><a href="#assembly">How the app assembles messages</a></li>
+    <li><a href="#demo">Working demo</a></li>
+    <li><a href="#format">Message format</a></li>
+    <li><a href="#urdu">Fitting Urdu into SMS</a></li>
+    <li><a href="#reliability">Lost, repeated and fake messages</a></li>
+    <li><a href="#platforms">Can an app read SMS?</a></li>
+    <li><a href="#sending">Sending from Pakistan</a></li>
+    <li><a href="#cost">Cost</a></li>
+    <li><a href="#channels">Other channels</a></li>
+    <li><a href="#prior">Earlier projects</a></li>
+    <li><a href="#recommendation">Recommendation</a></li>
+    <li><a href="#next">Next steps</a></li>
+    <li><a href="#faq">Questions</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ol>
+  </details>
+</nav>
+
+<main class="content" data-visuals="1">
+
+<section class="intro">
+  <h1>Using ordinary SMS to deliver data to an app</h1>
+  <p class="lead">A sender turns information such as a result card or a timetable into a few specially
+  formatted text messages. An app on the phone picks those messages out of the normal SMS inbox, puts the
+  pieces back together, checks them, and shows the result as a proper screen. No internet connection is
+  needed at any point.</p>
+  <p>This page explains how that works, what stands in the way, what it would cost in Pakistan, and what
+  we recommend. Every figure links to its source at the bottom of the page.</p>
+  <p><a class="button" href="#demo">Try the working demo</a></p>
+<figure class="figure before-after" aria-label="Three coded SMS become one result card">
+  <div class="ba-col">
+    <p class="ba-label">What arrives in the SMS inbox</p>
+    <div class="slip">#TA1.K7Q2.2/3.R.F4CfWqmTTMF-Ikeefprd…F3x</div>
+    <div class="slip">#TA1.K7Q2.3/3.R.RLu8YMnXo6gIB7lOoFJR…JuU</div>
+    <div class="slip">#TA1.K7Q2.1/3.R.AQFrHAtAEJJNj8FKw0AQ…BMj</div>
+  </div>
+  <svg class="ba-link" viewBox="0 0 60 40" aria-hidden="true"><line x1="4" y1="20" x2="52" y2="20" stroke="#6c7283" stroke-width="1.5"/><path d="M46,14 L54,20 L46,26" fill="none" stroke="#6c7283" stroke-width="1.5"/></svg>
+  <div class="ba-col">
+    <p class="ba-label">What the app shows</p>
+    <div class="screen">
+      <p class="screen-title">Result card, Class 5-B</p>
+      <p class="screen-row" dir="rtl">عائشہ خان</p>
+      <p class="screen-row">Math 78, English 71, Urdu 85</p>
+      <p class="screen-row">Position 2 of 32</p>
+      <p class="screen-row" dir="rtl">محنتی طالبہ ہے، ریاضی میں مزید مشق کی ضرورت ہے۔</p>
+    </div>
+  </div>
+  <figcaption>Three coded messages, which may arrive in any order, become one readable result card in the app.</figcaption>
+</figure>
+
+
+  <div class="summary">
+    <h2 class="summary-title">Findings in brief</h2>
+    <dl>
+      <dt>Android</dt>
+      <dd>Works, as long as the app is installed directly from a file or through a school's device
+      management. Google Play does not allow ordinary apps to read SMS.</dd>
+      <dt>iPhone</dt>
+      <dd>Not possible. Apple gives no app access to incoming SMS.</dd>
+      <dt>Keypad phones</dt>
+      <dd>They receive the messages but cannot run the app, so users see the coded text as it is.</dd>
+      <dt>Message design</dt>
+      <dd>Solved. Splitting, reordering, checking and re-requesting parts are well understood, and a
+      working format is shown below.</dd>
+      <dt>Cost</dt>
+      <dd>About Rs 3.80 per SMS through a registered sender. A three-part daily message to 10,000
+      teachers comes to roughly Rs 2.5 million a month.</dd>
+      <dt>Advice</dt>
+      <dd>Use SMS as the backup channel for small, urgent updates inside an app that otherwise syncs
+      over the internet whenever a signal appears.</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="idea">
+  <h2>The idea</h2>
+  <p>SMS is the transport, much like a postal service. The app acts like a compiler: it receives many
+  small coded pieces and builds one meaningful result from them.</p>
+
+  <figure class="diagram">
+    <svg viewBox="0 0 860 150" role="img" aria-labelledby="pipe-title">
+      <title id="pipe-title">Path of a message from the sender's data to the screen in the app</title>
+      <defs>
+        <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#5b6475"/>
+        </marker>
+      </defs>
+      <g font-family="system-ui, sans-serif" font-size="13" fill="#1a2233">
+        <rect x="4" y="30" width="120" height="70" rx="6" fill="#fff" stroke="#c9cfda"/>
+        <text x="64" y="58" text-anchor="middle" font-weight="600">Data</text>
+        <text x="64" y="78" text-anchor="middle" fill="#5b6475" font-size="12">result card, quiz</text>
+
+        <rect x="150" y="30" width="120" height="70" rx="6" fill="#fff" stroke="#c9cfda"/>
+        <text x="210" y="58" text-anchor="middle" font-weight="600">Encoder</text>
+        <text x="210" y="78" text-anchor="middle" fill="#5b6475" font-size="12">pack, sign, split</text>
+
+        <rect x="296" y="30" width="120" height="70" rx="6" fill="#fff" stroke="#c9cfda"/>
+        <text x="356" y="58" text-anchor="middle" font-weight="600">SMS company</text>
+        <text x="356" y="78" text-anchor="middle" fill="#5b6475" font-size="12">registered sender</text>
+
+        <rect x="442" y="30" width="120" height="70" rx="6" fill="#fff" stroke="#c9cfda"/>
+        <text x="502" y="58" text-anchor="middle" font-weight="600">Network</text>
+        <text x="502" y="78" text-anchor="middle" fill="#5b6475" font-size="12">Jazz, Zong, Ufone</text>
+
+        <rect x="588" y="30" width="120" height="70" rx="6" fill="#fff" stroke="#c9cfda"/>
+        <text x="648" y="58" text-anchor="middle" font-weight="600">Phone inbox</text>
+        <text x="648" y="78" text-anchor="middle" fill="#5b6475" font-size="12">built-in SMS app</text>
+
+        <rect x="734" y="30" width="120" height="70" rx="6" fill="#eef4fa" stroke="#1f5f8b" stroke-width="1.5"/>
+        <text x="794" y="58" text-anchor="middle" font-weight="600">Our app</text>
+        <text x="794" y="78" text-anchor="middle" fill="#5b6475" font-size="12">join, check, show</text>
+      </g>
+      <g stroke="#5b6475" stroke-width="1.5" marker-end="url(#tip)">
+        <line x1="126" y1="65" x2="146" y2="65"/>
+        <line x1="272" y1="65" x2="292" y2="65"/>
+        <line x1="418" y1="65" x2="438" y2="65"/>
+        <line x1="564" y1="65" x2="584" y2="65"/>
+        <line x1="710" y1="65" x2="730" y2="65"/>
+      </g>
+      <text x="356" y="130" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#5b6475">ordinary SMS, as on any phone</text>
+      <path d="M296 116 H562" stroke="#c9cfda" stroke-width="1" fill="none"/>
+    </svg>
+    <figcaption>The sender side and the network are standard SMS infrastructure. Only the encoder and the
+    app are new.</figcaption>
+  </figure>
+
+  <p>Good candidates for this channel are small, structured and time sensitive:</p>
+  <ul>
+    <li>timetable changes, exam dates and circulars that need an acknowledgement</li>
+    <li>result cards and assessment summaries</li>
+    <li>short quizzes and their answer keys</li>
+    <li>pointers to content already on the phone, for example "open lesson 4721", so the bulky lesson
+    travels once and later updates stay tiny</li>
+    <li>uploads in the other direction, such as daily attendance counts written as <code>ATT 23 21 2</code></li>
+  </ul>
+  <p>Long documents, pictures and video are a poor fit. SMS carries about 140 bytes per message and
+  every message costs money.</p>
+</section>
+
+<section id="why">
+  <h2>Why SMS</h2>
+  <p>Mobile phones are almost universal in Pakistan, but mobile internet is not. About 96% of households
+  own a mobile phone, yet only about 29% of people used mobile internet in 2025, according to GSMA.
+  SMS works on every handset and every network, needs no data bundle, and receiving it is free.</p>
+  <p>Structured SMS has also been used at scale before. In Uganda, about 53,000 health workers send weekly
+  coded reports by SMS, and a sister system collected school data from about 10,000 teachers. In Sindh,
+  a World Bank study across 287 schools found text messaging was the most effective way to improve school
+  functioning and teacher attendance.</p>
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 720 178" style="min-width:560px" role="img" aria-label="Share of Pakistanis with a mobile phone, a smartphone and mobile internet"><title>Share of Pakistanis with a mobile phone, a smartphone and mobile internet</title><line x1="270.0" y1="14" x2="270.0" y2="150" stroke="#e3dfd5"/><text x="270.0" y="168" text-anchor="middle" class="t3">0%</text><line x1="370.0" y1="14" x2="370.0" y2="150" stroke="#e3dfd5"/><text x="370.0" y="168" text-anchor="middle" class="t3">25%</text><line x1="470.0" y1="14" x2="470.0" y2="150" stroke="#e3dfd5"/><text x="470.0" y="168" text-anchor="middle" class="t3">50%</text><line x1="570.0" y1="14" x2="570.0" y2="150" stroke="#e3dfd5"/><text x="570.0" y="168" text-anchor="middle" class="t3">75%</text><line x1="670.0" y1="14" x2="670.0" y2="150" stroke="#e3dfd5"/><text x="670.0" y="168" text-anchor="middle" class="t3">100%</text><g><title>Households with a mobile phone: about 96% (Dawn)</title><text x="258" y="40" text-anchor="end">Households with a mobile phone</text><path d="M270.0,26.0 h380.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-380.0 z" fill="#257de0"/><text x="662.0" y="41" class="b">96%</text></g><g><title>Smartphone adoption: about 68% (GSMA via PTA)</title><text x="258" y="82" text-anchor="end">Smartphone adoption</text><path d="M270.0,68.0 h268.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-268.0 z" fill="#257de0"/><text x="550.0" y="83" class="b">68%</text></g><g><title>People using mobile internet, 2025: about 29% (GSMA)</title><text x="258" y="124" text-anchor="end">People using mobile internet, 2025</text><path d="M270.0,110.0 h112.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-112.0 z" fill="#257de0"/><text x="394.0" y="125" class="b">29%</text></g></svg></div><figcaption>Almost every household has a phone, but fewer than a third of people use mobile internet. SMS reaches the gap. Sources: Dawn, GSMA.</figcaption></figure>
+
+</section>
+
+<section id="assembly">
+  <h2>How the app assembles messages</h2>
+  
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 860 214" style="min-width:640px" role="img" aria-label="Parts arrive out of order, are saved by part number, then joined, verified and shown"><title>Parts arrive out of order, are saved by part number, then joined, verified and shown</title><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6c7283"/></marker>
+<marker id="ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4f"/></marker>
+<marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+<marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d6e57"/></marker>
+</defs><text x="10" y="22" class="t3">Arrives in this order</text><text x="340" y="22" class="t3">Saved in the parts table</text><text x="620" y="22" class="t3">Then the app</text><rect x="10" y="40" width="250" height="40" rx="10" fill="#fff" stroke="#c9cfda"/><text x="24" y="65" class="mono">#TA1.K7Q2.2/3.R.F4Cf…F3x</text><path d="M262,60 C300,60 300,120 336,120" fill="none" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><rect x="10" y="100" width="250" height="40" rx="10" fill="#fff" stroke="#c9cfda"/><text x="24" y="125" class="mono">#TA1.K7Q2.3/3.R.RLu8…JuU</text><path d="M262,120 C300,120 300,180 336,180" fill="none" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><rect x="10" y="160" width="250" height="40" rx="10" fill="#fff" stroke="#c9cfda"/><text x="24" y="185" class="mono">#TA1.K7Q2.1/3.R.AQFr…BMj</text><path d="M262,180 C300,180 300,60 336,60" fill="none" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><rect x="340" y="40" width="190" height="40" rx="6" fill="#fff" stroke="#c9cfda"/><text x="356" y="65" class="b">Part 1</text><circle cx="452" cy="60" r="4.5" fill="#1d7a4f"/><text x="463" y="65" class="t2">saved</text><rect x="340" y="100" width="190" height="40" rx="6" fill="#fff" stroke="#c9cfda"/><text x="356" y="125" class="b">Part 2</text><circle cx="452" cy="120" r="4.5" fill="#1d7a4f"/><text x="463" y="125" class="t2">saved</text><rect x="340" y="160" width="190" height="40" rx="6" fill="#fff" stroke="#c9cfda"/><text x="356" y="185" class="b">Part 3</text><circle cx="452" cy="180" r="4.5" fill="#1d7a4f"/><text x="463" y="185" class="t2">saved</text><path d="M532,120 H572 V60 H614" fill="none" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><rect x="618" y="40" width="230" height="40" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="733.0" y="64.5" text-anchor="middle" class="b">Join in order</text><line x1="733" y1="81" x2="733" y2="98" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><rect x="618" y="100" width="230" height="40" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="733.0" y="124.5" text-anchor="middle" class="b">Verify signature</text><line x1="733" y1="141" x2="733" y2="158" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><rect x="618" y="160" width="230" height="40" rx="6" fill="#eef6f2" stroke="#0d6e57" stroke-width="1"/><text x="733.0" y="184.5" text-anchor="middle" class="b">Decompress and show</text></svg></div><figcaption>Parts can arrive in any order. Each one is saved under its part number, and only when all are present does the app join, verify and display the message.</figcaption></figure>
+<p>Inside the app, each incoming SMS goes through the same steps:</p>
+  <ol class="steps">
+    <li><strong>Filter.</strong> A receiver wakes for every incoming SMS and keeps only those that start with the label <code>#TA1.</code></li>
+    <li><strong>Save.</strong> Each part is written to a small database, keyed by sender, message number and part number, before anything else happens. If the phone closes the app, nothing is lost.</li>
+    <li><strong>Check the part.</strong> A three-character checksum shows whether the part was damaged on the way.</li>
+    <li><strong>Wait for the rest.</strong> Parts may arrive in any order. Copies of a part already received are ignored.</li>
+    <li><strong>Ask again if needed.</strong> If a part is still missing after a while, the app replies with a short SMS that asks only for that part.</li>
+    <li><strong>Verify.</strong> A signature made with a secret key proves the message came from the genuine sender and was not changed.</li>
+    <li><strong>Unpack and display.</strong> The data is decompressed, split into fields and shown as a screen.</li>
+    <li><strong>Catch up.</strong> Every time the app opens, it reads the inbox again in case a message slipped past while the phone was busy.</li>
+  </ol>
+</section>
+
+<section id="demo">
+  <h2>Working demo</h2>
+  <p>This demo runs in your browser and uses the proposed format exactly as described below: deflate
+  compression, a CRC checksum on every part and an HMAC signature with a public demo key. Choose a
+  message, decide what the network does to it, and follow what the app does.</p>
+
+  <div class="demo">
+    <div class="demo-panel">
+      <h3>Sender</h3>
+      <label class="field-label" for="preset">Example message</label>
+      <select id="preset">
+        <option value="card">Result card (Urdu and English)</option>
+        <option value="urdu">School notice in Urdu</option>
+        <option value="att">Attendance report</option>
+      </select>
+      <label class="field-label" for="msg">Text (separate fields with |)</label>
+      <textarea id="msg" rows="6" spellcheck="false"></textarea>
+      <p class="stats" id="stats"></p>
+      <fieldset class="net">
+        <legend>On the way, the network</legend>
+        <label><input type="checkbox" id="opt-shuffle" checked> delivers parts out of order</label>
+        <label><input type="checkbox" id="opt-dup"> delivers one part twice</label>
+        <label><input type="checkbox" id="opt-lose"> loses one part</label>
+        <label><input type="checkbox" id="opt-tamper"> lets someone alter a part</label>
+      </fieldset>
+      <button class="button" id="send" type="button">Encode and send</button>
+    </div>
+
+    <div class="demo-panel">
+      <h3>Phone inbox</h3>
+      <div class="phone">
+        <div class="phone-bar">SCHOOL</div>
+        <div class="phone-screen" id="inbox">
+          <p class="placeholder">Messages will appear here.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-panel">
+      <h3>Inside the app</h3>
+      <div class="app-view">
+        <div class="parts" id="parts"></div>
+        <ol class="log" id="log"></ol>
+        <div id="result"></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">On short messages, general compression saves little and sometimes no SMS at all, because
+  every part also carries a header of about 20 characters and the message carries an 8-byte signature. Larger
+  savings come from a compression dictionary built from typical messages, and from sending content numbers
+  instead of full text. The demo needs a recent browser (Chrome or Edge 103, Firefox 113, Safari 16.4 or newer).</p>
+</section>
+
+<section id="format">
+  <h2>Message format</h2>
+  <p>We propose a format called TA1. Every part is a standalone SMS of at most 160 characters and uses only
+  letters, digits and the symbols <code>. / - _ #</code>, so the phone network never switches it into the
+  shorter Unicode mode.</p>
+
+  <div class="anatomy" aria-label="Example message part with its fields highlighted">
+    <span class="f1">#TA1</span>.<span class="f2">K7Q2</span>.<span class="f3">1/3</span>.<span class="f4">R</span>.<span class="f5">AQFrHAtAEJJNj8FKw0AQhh9l5wWC…</span>.<span class="f6">BMj</span>
+  </div>
+
+  <table>
+    <thead><tr><th>Field</th><th>Example</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><span class="key f1"></span>Label and version</td><td><code>#TA1</code></td><td>Marks the SMS as ours, format version 1. Everything else in the inbox is ignored.</td></tr>
+      <tr><td><span class="key f2"></span>Message number</td><td><code>K7Q2</code></td><td>Groups the parts that belong together.</td></tr>
+      <tr><td><span class="key f3"></span>Part and total</td><td><code>1/3</code></td><td>Restores the order and shows which parts are missing.</td></tr>
+      <tr><td><span class="key f4"></span>Type</td><td><code>R</code></td><td><code>R</code> record, <code>N</code> request to resend, <code>A</code> acknowledgement, <code>K</code> key or admin, <code>P</code> plain text without compression.</td></tr>
+      <tr><td><span class="key f5"></span>Data</td><td>up to 140 characters</td><td>A slice of the compressed and signed data, written in a safe alphabet (Base64url).</td></tr>
+      <tr><td><span class="key f6"></span>Checksum</td><td><code>BMj</code></td><td>Detects a damaged part (CRC-16). It is not a security measure.</td></tr>
+    </tbody>
+  </table>
+
+  
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 860 196" style="min-width:680px" role="img" aria-label="The data is cut into slices of up to 140 characters, and each slice becomes one SMS with a header and checksum"><title>The data is cut into slices of up to 140 characters, and each slice becomes one SMS with a header and checksum</title><text x="10" y="20" class="t3">Compressed and signed data, 380 characters</text><rect x="10.0" y="30" width="305.1" height="34" rx="4" fill="#dde8f6"/><text x="162.5" y="52" text-anchor="middle">characters 1 to 140</text><rect x="321.1" y="30" width="305.1" height="34" rx="4" fill="#dde8f6"/><text x="473.6" y="52" text-anchor="middle">characters 141 to 280</text><rect x="632.1" y="30" width="217.9" height="34" rx="4" fill="#dde8f6"/><text x="741.1" y="52" text-anchor="middle">characters 281 to 380</text><line x1="162.5" y1="66" x2="162.5" y2="114" stroke="#6c7283" stroke-dasharray="3 3"/><rect x="10.0" y="118" width="120" height="40" rx="4" fill="#dde8f6" stroke="#b8cbe6"/><text x="70.0" y="143" text-anchor="middle" class="mono">#TA1.K7Q2.1/3.R.</text><rect x="132.0" y="118" width="137.1" height="40" rx="4" fill="#ecebe7" stroke="#d6d3cb"/><text x="200.5" y="143" text-anchor="middle" class="t2">slice 1</text><rect x="271.1" y="118" width="44" height="40" rx="4" fill="#f7dcd9" stroke="#e8bdb7"/><text x="293.1" y="143" text-anchor="middle" class="mono">.crc</text><text x="10.0" y="180" class="t2">SMS 1: about 160 characters</text><line x1="473.6" y1="66" x2="473.6" y2="114" stroke="#6c7283" stroke-dasharray="3 3"/><rect x="321.1" y="118" width="120" height="40" rx="4" fill="#dde8f6" stroke="#b8cbe6"/><text x="381.1" y="143" text-anchor="middle" class="mono">#TA1.K7Q2.2/3.R.</text><rect x="443.1" y="118" width="137.1" height="40" rx="4" fill="#ecebe7" stroke="#d6d3cb"/><text x="511.6" y="143" text-anchor="middle" class="t2">slice 2</text><rect x="582.1" y="118" width="44" height="40" rx="4" fill="#f7dcd9" stroke="#e8bdb7"/><text x="604.1" y="143" text-anchor="middle" class="mono">.crc</text><text x="321.1" y="180" class="t2">SMS 2: about 160 characters</text><line x1="741.1" y1="66" x2="741.1" y2="114" stroke="#6c7283" stroke-dasharray="3 3"/><rect x="632.1" y="118" width="120" height="40" rx="4" fill="#dde8f6" stroke="#b8cbe6"/><text x="692.1" y="143" text-anchor="middle" class="mono">#TA1.K7Q2.3/3.R.</text><rect x="754.1" y="118" width="49.9" height="40" rx="4" fill="#ecebe7" stroke="#d6d3cb"/><text x="779.1" y="143" text-anchor="middle" class="t2">slice 3</text><rect x="806.0" y="118" width="44" height="40" rx="4" fill="#f7dcd9" stroke="#e8bdb7"/><text x="828.0" y="143" text-anchor="middle" class="mono">.crc</text><text x="632.1" y="180" class="t2">SMS 3: about 120 characters</text></svg></div><figcaption>The data is cut into slices of at most 140 characters. Each slice becomes its own SMS, with the header in front and a three-character checksum at the end.</figcaption></figure>
+<p>A complete result card, split into three parts, looks like this in the inbox:</p>
+<pre class="sms-sample">#TA1.K7Q2.1/3.R.AQFrHAtAEJJNj8FKw0AQhh9l5wWCm8S26eZWEfFQCVYfINRgAzEFE8FrxAYPOZU-g7GChk1DQQ8-x2z2ZZytFy_L_LPf___MJTubBDPLth2XnSRhlsHAmjD8whpfsdM.BMj
+#TA1.K7Q2.2/3.R.F4CfWqmTTMF-IkeefprdJnC3EcOBf3988CM_zZ_M4SueRGNn-eZaEd3GYizFnwTKL83iZgnvkHv9PVKVeA6kdqJUudPWn33SB77TBD1XS0G91pTeAUleE7nVl4Kr_Nk.F3x
+#TA1.K7Q2.3/3.R.RLu8YMnXo6gIB7lOoFJRkpcU1GUrV6xsbEA-6ooW-wpSiJ3YExRrrO2FpzIYm-6X9Q0gfWh0etoC-pdGuUNO16wy6ixxyCq6kAhztDy3YshwMfC85_AbHY4AD4EUcX.JuU</pre>
+
+  <details>
+    <summary>Technical layout of the data field</summary>
+<pre>body    = schemaVer(1B) keyId(1B) issuedAt(u32) counter(u16) || payload
+payload = rawDeflate(fields joined by 0x1F)        type 'P' skips compression
+blob    = body || HMAC-SHA256(K, "TA1" || msgid || body)[0..8]
+wire    = Base64url(blob), cut into chunks of at most 140 characters
+crc     = CRC-16/CCITT-FALSE over the line up to the last '.', as 3 Base64url characters</pre>
+    <p>A request for a missing part looks like <code>#TA1.K7Q2.N.2</code>, and the sender then resends only part 2.</p>
+  </details>
+</section>
+
+<section id="urdu">
+  <h2>Fitting Urdu into SMS</h2>
+  <div class="two-col">
+    <div>
+      <p>A single Urdu letter switches the whole SMS into Unicode mode, which holds 70 characters instead of
+      160, or 67 per part when a message is split. Sending Urdu as Urdu text therefore costs more than twice
+      as much.</p>
+      <p>The format avoids this by converting the text before sending: Urdu text becomes UTF-8 bytes, the
+      bytes are compressed, and the result is written in plain letters and digits. The app reverses each step
+      and displays normal Urdu. In the research tests, a 138-character Urdu note went from three SMS to two,
+      and a mixed Urdu and English result card went from four SMS to three.</p>
+      <p>Short records in English only are sent as plain fields in a fixed order, without compression,
+      because compression would make them longer.</p>
+    </div>
+    <div>
+      <table class="compact">
+        <caption>Capacity of one SMS</caption>
+        <thead><tr><th>Content</th><th>Single SMS</th><th>Per part when split</th></tr></thead>
+        <tbody>
+          <tr><td>English letters (GSM-7)</td><td>160 characters</td><td>153</td></tr>
+          <tr><td>Any Urdu (Unicode)</td><td>70 characters</td><td>67</td></tr>
+          <tr><td>Binary data SMS</td><td>140 bytes</td><td>134</td></tr>
+        </tbody>
+      </table>
+      <p class="note">The characters <code>^ { } [ ] ~ | € \</code> count double in GSM-7, so the format never uses them.</p>
+    </div>
+  </div>
+
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 720 214" style="min-width:600px" role="img" aria-label="Number of SMS needed when Urdu is sent as Urdu text versus in the TA1 format"><title>Number of SMS needed when Urdu is sent as Urdu text versus in the TA1 format</title><rect x="300" y="6" width="12" height="12" rx="2" fill="#f47230"/><text x="318" y="16">Sent as Urdu text</text><rect x="470" y="6" width="12" height="12" rx="2" fill="#257de0"/><text x="488" y="16">Sent in TA1 format</text><line x1="300" y1="32" x2="300" y2="172" stroke="#e3dfd5"/><text x="300" y="190" text-anchor="middle" class="t3">0</text><line x1="390" y1="32" x2="390" y2="172" stroke="#e3dfd5"/><text x="390" y="190" text-anchor="middle" class="t3">1</text><line x1="480" y1="32" x2="480" y2="172" stroke="#e3dfd5"/><text x="480" y="190" text-anchor="middle" class="t3">2</text><line x1="570" y1="32" x2="570" y2="172" stroke="#e3dfd5"/><text x="570" y="190" text-anchor="middle" class="t3">3</text><line x1="660" y1="32" x2="660" y2="172" stroke="#e3dfd5"/><text x="660" y="190" text-anchor="middle" class="t3">4</text><text x="480" y="208" text-anchor="middle" class="t3">number of SMS</text><text x="288" y="64" text-anchor="end">Urdu note, 138 characters</text><g><title>Urdu note, 138 characters: 3 SMS as Urdu text</title><path d="M300.0,44.0 h266.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-266.0 z" fill="#f47230"/><text x="578" y="58" class="b">3 SMS</text></g><g><title>Urdu note, 138 characters: 2 SMS in TA1 format</title><path d="M300.0,64.0 h176.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-176.0 z" fill="#257de0"/><text x="488" y="78" class="b">2 SMS</text></g><text x="288" y="130" text-anchor="end">Result card in Urdu and English,</text><text x="288" y="147" text-anchor="end">235 characters</text><g><title>Result card in Urdu and English,: 4 SMS as Urdu text</title><path d="M300.0,110.0 h356.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-356.0 z" fill="#f47230"/><text x="668" y="124" class="b">4 SMS</text></g><g><title>Result card in Urdu and English,: 3 SMS in TA1 format</title><path d="M300.0,130.0 h266.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-266.0 z" fill="#257de0"/><text x="578" y="144" class="b">3 SMS</text></g></svg></div><figcaption>Converting Urdu before sending saves one SMS in both examples from the research tests.</figcaption></figure>
+</section>
+
+<section id="reliability">
+  <h2>Lost, repeated and fake messages</h2>
+  <p>SMS gives no delivery guarantee, and the sender name can be forged. The app is designed around both facts.</p>
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 790 336" style="min-width:620px" role="img" aria-label="Sequence of messages when one part is lost and requested again"><title>Sequence of messages when one part is lost and requested again</title><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6c7283"/></marker>
+<marker id="ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4f"/></marker>
+<marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+<marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d6e57"/></marker>
+</defs><rect x="70" y="8" width="160" height="36" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="150.0" y="30.5" text-anchor="middle" class="b">Sender</text><rect x="560" y="8" width="160" height="36" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="640.0" y="30.5" text-anchor="middle" class="b">App on the phone</text><line x1="150" y1="44" x2="150" y2="330" stroke="#c9cfda" stroke-dasharray="4 4"/><line x1="640" y1="44" x2="640" y2="330" stroke="#c9cfda" stroke-dasharray="4 4"/><line x1="150" y1="80" x2="636" y2="80" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><text x="393.0" y="72" text-anchor="middle" class="">Part 1 of 3</text><line x1="150" y1="125" x2="400" y2="125" stroke="#b3261e" stroke-width="1.5" stroke-dasharray="5 4"/><path d="M394,119 l12,12 M406,119 l-12,12" stroke="#b3261e" stroke-width="2"/><text x="275" y="117" text-anchor="middle">Part 2 of 3</text><text x="416" y="129" class="err">lost on the way</text><line x1="150" y1="170" x2="636" y2="170" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><text x="393.0" y="162" text-anchor="middle" class="">Part 3 of 3</text><rect x="634" y="190" width="12" height="26" rx="3" fill="#f8e8cf" stroke="#e7cf9f"/><text x="626" y="207" text-anchor="end" class="t2">waits, then notices part 2 is missing</text><line x1="640" y1="250" x2="154" y2="250" stroke="#0d6e57" stroke-width="1.5" marker-end="url(#ah-a)"/><text x="397.0" y="242" text-anchor="middle" class="mono">#TA1.K7Q2.N.2  (please resend part 2)</text><line x1="150" y1="290" x2="636" y2="290" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><text x="393.0" y="282" text-anchor="middle" class="">Part 2 of 3, sent again</text><rect x="634" y="300" width="12" height="26" rx="3" fill="#d9efe6" stroke="#a9d3c1"/><text x="626" y="318" text-anchor="end" class="t2">all parts present, signature verified, result shown</text></svg></div><figcaption>When a part is lost, the app asks only for that part. The sender resends it, and the message completes.</figcaption></figure>
+
+  <table>
+    <thead><tr><th>What can happen</th><th>How the app handles it</th></tr></thead>
+    <tbody>
+      <tr><td>Parts arrive out of order</td><td>Parts are sorted by their number before joining.</td></tr>
+      <tr><td>A part arrives twice</td><td>The same message number and part number is ignored the second time.</td></tr>
+      <tr><td>A part never arrives</td><td>After a timeout the app sends <code>#TA1.&lt;number&gt;.N.&lt;part&gt;</code> and only that part is resent. If it still fails, the message expires and is marked as failed.</td></tr>
+      <tr><td>A part is damaged</td><td>The checksum fails and the part is treated as missing.</td></tr>
+      <tr><td>The phone closes the app</td><td>Every part is saved before processing, so work continues later.</td></tr>
+      <tr><td>Someone sends a fake message</td><td>Without the secret key the 8-byte signature cannot be produced, so the app rejects it.</td></tr>
+      <tr><td>An old message is sent again</td><td>A timestamp and a counter inside the signed data let the app refuse replays.</td></tr>
+    </tbody>
+  </table>
+  <p>Fake sender tools and fake base stations exist, and some Pakistani networks replace a registered sender
+  name with a number. The app therefore never trusts the sender name and relies on the signature alone.
+  Each phone receives its own key when it is enrolled, for example by scanning a QR code, and stores it in the
+  Android Keystore. When one message goes to many phones, a public-key signature (Ed25519) stops any single
+  phone from forging messages for the others. Student results can also be encrypted, since SMS is stored as
+  plain text at the operator.</p>
+</section>
+
+<section id="platforms">
+  <h2>Can an app read SMS?</h2>
+  <p class="highlight">This is the deciding question. Sending and receiving ordinary SMS works on every phone.
+  The difficulty is that our app is a separate app, and it needs to read messages that arrive in the phone's
+  built-in SMS app. Phones protect that inbox because it also holds bank codes, one-time passwords and private
+  conversations.</p>
+
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 860 290" style="min-width:700px" role="img" aria-label="Which phones let a separate app read incoming SMS"><title>Which phones let a separate app read incoming SMS</title><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6c7283"/></marker>
+<marker id="ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4f"/></marker>
+<marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+<marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d6e57"/></marker>
+</defs><text x="10" y="18" class="t3">Phone</text><text x="370" y="18" text-anchor="middle" class="t3">Built-in SMS inbox</text><text x="520" y="18" text-anchor="middle" class="t3">SMS permission</text><text x="590" y="18" class="t3">Result</text><rect x="10" y="30" width="220" height="50" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="120.0" y="51.0" text-anchor="middle" class="b">Android phone,</text><text x="120.0" y="68.0" text-anchor="middle" class="t2">app installed from a file</text><line x1="232" y1="55" x2="296" y2="55" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><rect x="300" y="38" width="140" height="34" rx="6" fill="#f6f4ef" stroke="#c9cfda"/><text x="370" y="60" text-anchor="middle" class="t2">receives SMS</text><rect x="510" y="30" width="20" height="50" rx="3" fill="#d9efe6" stroke="#1d7a4f"/><line x1="442" y1="55" x2="582" y2="55" stroke="#1d7a4f" stroke-width="2" marker-end="url(#ah-g)"/><text x="476" y="47" text-anchor="middle" class="ok">granted</text><rect x="586" y="30" width="264" height="50" rx="6" fill="#fff" stroke="#1d7a4f" stroke-width="1.5"/><text x="602" y="60">Our app reads the messages</text><rect x="10" y="96" width="220" height="50" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="120.0" y="117.0" text-anchor="middle" class="b">Android phone,</text><text x="120.0" y="134.0" text-anchor="middle" class="t2">app from Google Play</text><line x1="232" y1="121" x2="296" y2="121" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><rect x="300" y="104" width="140" height="34" rx="6" fill="#f6f4ef" stroke="#c9cfda"/><text x="370" y="126" text-anchor="middle" class="t2">receives SMS</text><rect x="510" y="96" width="20" height="50" rx="3" fill="#fbe3e0" stroke="#b3261e"/><line x1="442" y1="121" x2="506" y2="121" stroke="#b3261e" stroke-width="2"/><text x="476" y="113" text-anchor="middle" class="err">refused</text><line x1="534" y1="121" x2="582" y2="121" stroke="#c9cfda" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="586" y="96" width="264" height="50" rx="6" fill="#fff" stroke="#b3261e" stroke-width="1.5"/><text x="602" y="126">Blocked by Google Play policy</text><rect x="10" y="162" width="220" height="50" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="120.0" y="191.5" text-anchor="middle" class="b">iPhone</text><line x1="232" y1="187" x2="296" y2="187" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><rect x="300" y="170" width="140" height="34" rx="6" fill="#f6f4ef" stroke="#c9cfda"/><text x="370" y="192" text-anchor="middle" class="t2">receives SMS</text><rect x="510" y="162" width="20" height="50" rx="3" fill="#fbe3e0" stroke="#b3261e"/><line x1="442" y1="187" x2="506" y2="187" stroke="#b3261e" stroke-width="2"/><text x="476" y="179" text-anchor="middle" class="err">refused</text><line x1="534" y1="187" x2="582" y2="187" stroke="#c9cfda" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="586" y="162" width="264" height="50" rx="6" fill="#fff" stroke="#b3261e" stroke-width="1.5"/><text x="602" y="192">Blocked: Apple gives no app access</text><rect x="10" y="228" width="220" height="50" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="120.0" y="257.5" text-anchor="middle" class="b">Keypad phone</text><line x1="232" y1="253" x2="296" y2="253" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><rect x="300" y="236" width="140" height="34" rx="6" fill="#f6f4ef" stroke="#c9cfda"/><text x="370" y="258" text-anchor="middle" class="t2">receives SMS</text><path d="M442,253 H582" stroke="#95580a" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#ah)"/><text x="520" y="245" text-anchor="middle" class="t2">no app to ask</text><rect x="586" y="228" width="264" height="50" rx="6" fill="#fff" stroke="#95580a" stroke-width="1.5"/><text x="602" y="258">No app: the person reads the coded text</text></svg></div><figcaption>Every phone receives the SMS. Whether our app may read it depends on the platform and on how the app was installed.</figcaption></figure>
+
+  <table>
+    <thead><tr><th>Phone</th><th class="col-status">Status</th><th>Details</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Android</strong></td>
+        <td class="mid">Possible outside Google Play</td>
+        <td>The app asks once for permission to receive SMS. Google Play allows that permission only for the
+        default SMS app and a short list of exceptions, and this idea fits none of them; developers report
+        rejections. Installing the app from a file (APK) or through a school's device management works. On
+        Android 15 and later the user must also turn on "Allow restricted settings", and on Xiaomi, Oppo, Vivo,
+        Tecno and Infinix phones the app should be excluded from battery saving. From 2027 Google requires
+        identity verification for developers of apps installed outside Play.</td>
+      </tr>
+      <tr>
+        <td><strong>iPhone</strong></td>
+        <td class="no">Not possible</td>
+        <td>Apple gives no app access to incoming SMS. Message filter extensions see only unknown senders and
+        cannot pass data to the app, and Shortcuts automations must be built by the user and break easily.
+        The only option is for the user to copy or share a message into the app.</td>
+      </tr>
+      <tr>
+        <td><strong>Keypad phones</strong></td>
+        <td class="mid">Receive only</td>
+        <td>The messages arrive normally, but the app cannot run, so nothing is joined or decoded. Where these
+        users matter, messages should also make sense to a person reading them, or USSD menus and voice calls
+        should be used instead.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Every way an Android app could receive the messages</h3>
+  <table class="compact">
+    <thead><tr><th>Approach</th><th>On Google Play</th><th>Effort for the user</th><th>Suits a regular feed</th></tr></thead>
+    <tbody>
+      <tr><td>SMS receive permission, normal text SMS</td><td class="no">Not allowed</td><td>One permission, plus restricted settings when installed from a file</td><td class="yes">Yes</td></tr>
+      <tr><td>Binary data SMS sent to a port</td><td class="no">Not allowed</td><td>Same as above</td><td class="mid">Partly; support on Pakistani networks is unconfirmed and people cannot read it</td></tr>
+      <tr><td>Reading the inbox when the app opens</td><td class="no">Not allowed</td><td>One permission</td><td class="yes">Yes, as a catch-up</td></tr>
+      <tr><td>Becoming the default SMS app</td><td class="yes">Allowed</td><td>User replaces their SMS app</td><td class="mid">Yes, but it means building a full messaging app</td></tr>
+      <tr><td>Google SMS Retriever API</td><td class="yes">Allowed</td><td>None</td><td class="no">No, one message per five minutes, built for login codes</td></tr>
+      <tr><td>Google SMS User Consent API</td><td class="yes">Allowed</td><td>A tap for every message</td><td class="no">No, one message per five minutes</td></tr>
+      <tr><td>Install from file or device management</td><td>Outside Play</td><td>Installation and settings, once</td><td class="yes">Yes</td></tr>
+      <tr><td>User shares the SMS into the app</td><td class="yes">Allowed, also on iPhone</td><td>Every message</td><td class="mid">Always works, but manual</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Still unconfirmed: whether a private enterprise app distributed through managed Google Play
+  skips the SMS permission review. Google can answer this directly.</p>
+</section>
+
+<section id="sending">
+  <h2>Sending from Pakistan</h2>
+  <h3>Can a special number send without being blocked?</h3>
+  <p>Yes. A registered sender is the legal way to send messages in bulk, and operators deliver its traffic with
+  priority. It solves the sending side only. It does not change Google's rule about apps reading SMS, because
+  that rule belongs to Google and not to the operators.</p>
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 860 262" style="min-width:700px" role="img" aria-label="Legal and illegal ways to send bulk SMS in Pakistan"><title>Legal and illegal ways to send bulk SMS in Pakistan</title><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6c7283"/></marker>
+<marker id="ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4f"/></marker>
+<marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+<marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d6e57"/></marker>
+</defs><rect x="10" y="95" width="140" height="56" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="80.0" y="119.0" text-anchor="middle" class="b">Your server</text><text x="80.0" y="136.0" text-anchor="middle" class="t2">encodes messages</text><path d="M152,123 C190,123 190,55 226,55" fill="none" stroke="#1d7a4f" stroke-width="2" marker-end="url(#ah-g)"/><path d="M152,123 C190,123 190,193 226,193" fill="none" stroke="#b3261e" stroke-width="2" marker-end="url(#ah-r)"/><text x="230" y="18" class="ok">Allowed: registered sender</text><rect x="230" y="28" width="200" height="56" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="330.0" y="52.0" text-anchor="middle" class="b">Registered SMS company</text><text x="330.0" y="69.0" text-anchor="middle" class="t2">PTA and operator approval</text><line x1="432" y1="56" x2="466" y2="56" stroke="#1d7a4f" stroke-width="2" marker-end="url(#ah-g)"/><rect x="470" y="28" width="170" height="56" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="555.0" y="52.0" text-anchor="middle" class="b">Jazz, Zong, Ufone</text><text x="555.0" y="69.0" text-anchor="middle" class="t2">priority delivery</text><line x1="642" y1="56" x2="676" y2="56" stroke="#1d7a4f" stroke-width="2" marker-end="url(#ah-g)"/><rect x="680" y="28" width="170" height="56" rx="6" fill="#fff" stroke="#1d7a4f" stroke-width="1.5"/><text x="765.0" y="52.0" text-anchor="middle" class="b">Teachers' phones</text><text x="765.0" y="69.0" text-anchor="middle" class="t2">message arrives</text><text x="230" y="250" class="err">Not allowed: bulk sending from personal SIMs</text><rect x="230" y="165" width="200" height="56" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="330.0" y="189.0" text-anchor="middle" class="b">Personal SIM</text><text x="330.0" y="206.0" text-anchor="middle" class="t2">with an SMS bundle</text><line x1="432" y1="193" x2="466" y2="193" stroke="#b3261e" stroke-width="2" marker-end="url(#ah-r)"/><rect x="470" y="165" width="170" height="56" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="555.0" y="189.0" text-anchor="middle" class="b">Operator SMS firewall</text><text x="555.0" y="206.0" text-anchor="middle" class="t2">detects bulk traffic</text><line x1="642" y1="193" x2="676" y2="193" stroke="#b3261e" stroke-width="2" marker-end="url(#ah-r)"/><rect x="680" y="165" width="170" height="56" rx="6" fill="#fff" stroke="#b3261e" stroke-width="1.5"/><text x="765.0" y="189.0" text-anchor="middle" class="b">SIM blocked</text><text x="765.0" y="206.0" text-anchor="middle" class="t2">messages dropped</text></svg></div><figcaption>Registering a sender is the route operators accept. Bulk traffic from ordinary SIM cards is filtered and the SIM is blocked.</figcaption></figure>
+
+
+  <div class="two-col">
+    <div>
+      <h3>How to register</h3>
+      <ul>
+        <li>Register with PTA and with each operator (Jazz, Zong and Ufone, which absorbed Telenor in July 2026), or
+        use a licensed SMS company that already holds these agreements.</li>
+        <li>A sender name such as SCHOOL must be 3 to 11 characters with at least one letter. Registration
+        reportedly costs Rs 5,000 to 25,000 (unconfirmed).</li>
+        <li>A short code is a four-digit number from PTA in the 8xxx or 9xxx range. Teachers can reply to it,
+        and operators can agree to make replies free, as they did for Uganda's school reporting system.</li>
+        <li>Messages to enrolled teachers should be classed as transactional rather than promotional, so that
+        do-not-disturb lists and the 9am to 9pm window for promotions do not apply. Confirm this with the SMS
+        company.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What to avoid</h3>
+      <ul>
+        <li>Bulk sending from ordinary SIM cards. Operators forbid using personal SIMs for business messaging,
+        and those SIMs get blocked.</li>
+        <li>Very cheap international routes. Operators filter them, and messages may vanish or arrive with a
+        different sender.</li>
+        <li>Trusting the sender name inside the app, since some networks rewrite it.</li>
+        <li>Launching before testing. Coded 147-character messages should be checked against each network's
+        spam filters first.</li>
+      </ul>
+    </div>
+  </div>
+
+  <table class="compact">
+    <caption>Where messages can be sent from (prices checked December 2026)</caption>
+    <thead><tr><th>Option</th><th>Price per SMS to Pakistan</th><th>Replies</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Local SMS company, e.g. SendPK</td><td>from Rs 3.80 (about $0.014)</td><td>Short code plans</td><td>Registered and the best value; volume prices by quote</td></tr>
+      <tr><td>Operator business SMS</td><td>By quote</td><td>Short codes on request</td><td>Direct agreement with Jazz, Zong or Ufone</td></tr>
+      <tr><td>D7 Networks</td><td>$0.02 on local routes</td><td>No</td><td>Local price probably requires a local company (unconfirmed)</td></tr>
+      <tr><td>Plivo</td><td>$0.26 to $0.47</td><td>On request</td><td>10 to 15 times the local price</td></tr>
+      <tr><td>Twilio</td><td>$0.47</td><td>No local numbers (unconfirmed)</td><td>Most expensive option</td></tr>
+      <tr><td>Phone with a SIM bundle</td><td>about Rs 0.02</td><td>Yes</td><td>Not allowed for business bulk sending; fine for small tests</td></tr>
+    </tbody>
+  </table>
+
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 800 202" style="min-width:600px" role="img" aria-label="Price of one SMS to Pakistan by provider, in rupees"><title>Price of one SMS to Pakistan by provider, in rupees</title><line x1="260.0" y1="10" x2="260.0" y2="176" stroke="#e3dfd5"/><text x="260.0" y="194" text-anchor="middle" class="t3">Rs 0</text><line x1="360.0" y1="10" x2="360.0" y2="176" stroke="#e3dfd5"/><text x="360.0" y="194" text-anchor="middle" class="t3">Rs 35</text><line x1="460.0" y1="10" x2="460.0" y2="176" stroke="#e3dfd5"/><text x="460.0" y="194" text-anchor="middle" class="t3">Rs 70</text><line x1="560.0" y1="10" x2="560.0" y2="176" stroke="#e3dfd5"/><text x="560.0" y="194" text-anchor="middle" class="t3">Rs 105</text><line x1="660.0" y1="10" x2="660.0" y2="176" stroke="#e3dfd5"/><text x="660.0" y="194" text-anchor="middle" class="t3">Rs 140</text><g><title>Local SMS company (SendPK): Rs 3.80 per SMS</title><text x="248" y="36" text-anchor="end">Local SMS company (SendPK)</text><path d="M260.0,22.0 h6.9 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-6.9 z" fill="#257de0"/><text x="278.9" y="37" class="b">Rs 3.80</text></g><g><title>D7 Networks, local route: about Rs 5.60 per SMS</title><text x="248" y="76" text-anchor="end">D7 Networks, local route</text><path d="M260.0,62.0 h12.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-12.0 z" fill="#257de0"/><text x="284.0" y="77" class="b">about Rs 5.60</text></g><g><title>Plivo: Rs 73 to 132 per SMS</title><text x="248" y="116" text-anchor="end">Plivo</text><rect x="260" y="102" width="206.0" height="20" fill="#257de0"/><path d="M468.0,102.0 h164.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-164.0 z" fill="#a9cbf3"/><text x="644.0" y="117" class="b">Rs 73 to 132</text></g><g><title>Twilio: about Rs 132 per SMS</title><text x="248" y="156" text-anchor="end">Twilio</text><path d="M260.0,142.0 h372.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-372.0 z" fill="#257de0"/><text x="644.0" y="157" class="b">about Rs 132</text></g></svg></div><figcaption>Price of one SMS to Pakistan. International providers cost 15 to 35 times more than a local registered company. Dollar prices converted at Rs 280. The light part of Plivo's bar shows its price range across networks.</figcaption></figure>
+</section>
+
+<section id="cost">
+  <h2>Cost</h2>
+  <p>Change the numbers to match your plan. The defaults are the example used in the research.</p>
+  <div class="calc">
+    <div class="calc-inputs">
+      <label>Phones receiving messages <input type="number" id="c-rec" value="10000" min="0"></label>
+      <label>SMS parts per message <input type="number" id="c-parts" value="3" min="1"></label>
+      <label>Messages per phone per day <input type="number" id="c-msgs" value="1" min="0" step="0.1"></label>
+      <label>Sending days per month <input type="number" id="c-days" value="22" min="0"></label>
+      <label>Price per SMS in rupees <input type="number" id="c-price" value="3.80" min="0" step="0.05"></label>
+    </div>
+    <table class="calc-out">
+      <tbody>
+        <tr><th>Per day</th><td id="c-day"></td></tr>
+        <tr><th>Per month</th><td id="c-month"></td></tr>
+        <tr><th>Per year</th><td id="c-year"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="figure">
+    <div class="viz-scroll"><svg class="viz" id="cost-chart" viewBox="0 0 720 210" style="min-width:560px" role="img" aria-label="Monthly cost for 1 to 5 SMS parts per message"><title>Monthly cost for 1 to 5 SMS parts per message</title></svg></div>
+    <figcaption>Monthly cost at your numbers above, for messages of one to five parts. The highlighted bar is the part count you entered. Each extra part adds the same amount again.</figcaption>
+  </figure>
+  <p class="note">Dollar figures assume Rs 280 to the dollar. Treat the result as a planning estimate and ask
+  SMS companies for quotes, since volume prices are lower.</p>
+  <h3>Ways to spend less</h3>
+  <ul>
+    <li>Send content numbers rather than content. Load lessons onto the phone once, by data, memory card or a
+    sync day, and use SMS only to say which lesson to open.</li>
+    <li>Send SMS only to phones that have not synced over the internet recently.</li>
+    <li>Build a compression dictionary from typical messages to cut the number of parts.</li>
+    <li>Never send Urdu as Urdu text over SMS.</li>
+    <li>Ask operators for discounted or free short codes for an education programme.</li>
+  </ul>
+</section>
+
+<section id="channels">
+  <h2>Other channels</h2>
+  <p>SMS is one option among several, and the strongest design combines them.</p>
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 860 328" style="min-width:680px" role="img" aria-label="How SMS compares with other channels on five qualities"><title>How SMS compares with other channels on five qualities</title><text x="370" y="22" text-anchor="middle" class="b">Keypad phones</text><text x="475" y="22" text-anchor="middle" class="b">Replies</text><text x="580" y="22" text-anchor="middle" class="b">Large content</text><text x="685" y="22" text-anchor="middle" class="b">Easy setup</text><text x="790" y="22" text-anchor="middle" class="b">Low cost</text><rect x="0" y="36" width="860" height="32" rx="4" fill="#e5f1ec"/><text x="10" y="57" class="b">Structured SMS and app</text><g><title>Structured SMS and app, Keypad phones: partly</title><circle cx="370" cy="52" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M370,44 A8,8 0 0 0 370,60 Z" fill="#4b5264"/></g><g><title>Structured SMS and app, Replies: yes</title><circle cx="475" cy="52" r="8" fill="#4b5264"/></g><g><title>Structured SMS and app, Large content: no</title><circle cx="580" cy="52" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Structured SMS and app, Easy setup: partly</title><circle cx="685" cy="52" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M685,44 A8,8 0 0 0 685,60 Z" fill="#4b5264"/></g><g><title>Structured SMS and app, Low cost: partly</title><circle cx="790" cy="52" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M790,44 A8,8 0 0 0 790,60 Z" fill="#4b5264"/></g><text x="10" y="93" class="">Offline app with sync</text><g><title>Offline app with sync, Keypad phones: no</title><circle cx="370" cy="88" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Offline app with sync, Replies: yes</title><circle cx="475" cy="88" r="8" fill="#4b5264"/></g><g><title>Offline app with sync, Large content: yes</title><circle cx="580" cy="88" r="8" fill="#4b5264"/></g><g><title>Offline app with sync, Easy setup: partly</title><circle cx="685" cy="88" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M685,80 A8,8 0 0 0 685,96 Z" fill="#4b5264"/></g><g><title>Offline app with sync, Low cost: yes</title><circle cx="790" cy="88" r="8" fill="#4b5264"/></g><text x="10" y="129" class="">USSD menus</text><g><title>USSD menus, Keypad phones: yes</title><circle cx="370" cy="124" r="8" fill="#4b5264"/></g><g><title>USSD menus, Replies: yes</title><circle cx="475" cy="124" r="8" fill="#4b5264"/></g><g><title>USSD menus, Large content: no</title><circle cx="580" cy="124" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>USSD menus, Easy setup: no</title><circle cx="685" cy="124" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>USSD menus, Low cost: partly</title><circle cx="790" cy="124" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M790,116 A8,8 0 0 0 790,132 Z" fill="#4b5264"/></g><text x="10" y="165" class="">Voice calls (IVR)</text><g><title>Voice calls (IVR), Keypad phones: yes</title><circle cx="370" cy="160" r="8" fill="#4b5264"/></g><g><title>Voice calls (IVR), Replies: yes</title><circle cx="475" cy="160" r="8" fill="#4b5264"/></g><g><title>Voice calls (IVR), Large content: partly</title><circle cx="580" cy="160" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M580,152 A8,8 0 0 0 580,168 Z" fill="#4b5264"/></g><g><title>Voice calls (IVR), Easy setup: partly</title><circle cx="685" cy="160" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M685,152 A8,8 0 0 0 685,168 Z" fill="#4b5264"/></g><g><title>Voice calls (IVR), Low cost: partly</title><circle cx="790" cy="160" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M790,152 A8,8 0 0 0 790,168 Z" fill="#4b5264"/></g><text x="10" y="201" class="">WhatsApp Business</text><g><title>WhatsApp Business, Keypad phones: no</title><circle cx="370" cy="196" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>WhatsApp Business, Replies: yes</title><circle cx="475" cy="196" r="8" fill="#4b5264"/></g><g><title>WhatsApp Business, Large content: yes</title><circle cx="580" cy="196" r="8" fill="#4b5264"/></g><g><title>WhatsApp Business, Easy setup: yes</title><circle cx="685" cy="196" r="8" fill="#4b5264"/></g><g><title>WhatsApp Business, Low cost: yes</title><circle cx="790" cy="196" r="8" fill="#4b5264"/></g><text x="10" y="237" class="">Cell broadcast</text><g><title>Cell broadcast, Keypad phones: yes</title><circle cx="370" cy="232" r="8" fill="#4b5264"/></g><g><title>Cell broadcast, Replies: no</title><circle cx="475" cy="232" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Cell broadcast, Large content: no</title><circle cx="580" cy="232" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Cell broadcast, Easy setup: no</title><circle cx="685" cy="232" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Cell broadcast, Low cost: no</title><circle cx="790" cy="232" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><text x="10" y="273" class="">Bluetooth sharing</text><g><title>Bluetooth sharing, Keypad phones: no</title><circle cx="370" cy="268" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Bluetooth sharing, Replies: partly</title><circle cx="475" cy="268" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M475,260 A8,8 0 0 0 475,276 Z" fill="#4b5264"/></g><g><title>Bluetooth sharing, Large content: yes</title><circle cx="580" cy="268" r="8" fill="#4b5264"/></g><g><title>Bluetooth sharing, Easy setup: partly</title><circle cx="685" cy="268" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M685,260 A8,8 0 0 0 685,276 Z" fill="#4b5264"/></g><g><title>Bluetooth sharing, Low cost: yes</title><circle cx="790" cy="268" r="8" fill="#4b5264"/></g><circle cx="380" cy="310" r="8" fill="#4b5264"/><text x="394" y="315">Yes</text><circle cx="460" cy="310" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M460,302 A8,8 0 0 0 460,318 Z" fill="#4b5264"/><text x="474" y="315">Partly</text><circle cx="550" cy="310" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><text x="564" y="315">No</text></svg></div><figcaption>Each channel rated from the comparison table below. Structured SMS is the only option that reaches every phone while also feeding an app, but it carries little data per message.</figcaption></figure>
+
+  <details>
+    <summary>Full comparison table with costs</summary>
+    <table class="compact">
+    <thead><tr><th>Channel</th><th>Cost</th><th>Keypad phones</th><th>Capacity</th><th>Replies</th><th>Setup</th></tr></thead>
+    <tbody>
+      <tr class="row-mark"><td>Structured SMS and app (this idea)</td><td>Rs 1 to 4 per part</td><td>Text only</td><td>About 140 bytes per part</td><td>Yes</td><td>Medium</td></tr>
+      <tr><td>Offline app that syncs when a signal appears</td><td>Data only, a few rupees per MB</td><td>No</td><td>High</td><td>Yes</td><td>Medium, and the best default</td></tr>
+      <tr><td>USSD menus such as *123#</td><td>Per session, negotiated</td><td>Yes</td><td>182 characters per screen</td><td>Yes</td><td>Hard, operators mostly reserve it for banks</td></tr>
+      <tr><td>Voice calls (IVR)</td><td>Per minute, by quote</td><td>Yes, and suits low literacy</td><td>Audio</td><td>Keypad input</td><td>Medium</td></tr>
+      <tr><td>WhatsApp Business</td><td>About $0.015 per message</td><td>No</td><td>High, including media</td><td>Yes</td><td>Low to medium, needs data</td></tr>
+      <tr><td>Cell broadcast</td><td>Not offered</td><td>Yes</td><td>93 characters per page</td><td>No</td><td>Not available to organisations</td></tr>
+      <tr><td>Bluetooth or Wi-Fi Direct sharing</td><td>Free</td><td>No</td><td>High, nearby only</td><td>Delayed</td><td>Unreliable for users</td></tr>
+    </tbody>
+  </table>
+  </details>
+</section>
+
+<section id="prior">
+  <h2>Earlier projects</h2>
+  <p>This pattern has been used before. What would be new is a receiving app built for teachers in Pakistan.</p>
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 820 162" style="min-width:640px" role="img" aria-label="People reached by earlier structured SMS services, logarithmic scale"><title>People reached by earlier structured SMS services, logarithmic scale</title><line x1="300" y1="10" x2="300" y2="136" stroke="#e3dfd5"/><text x="300" y="154" text-anchor="middle" class="t3">1,000</text><line x1="400" y1="10" x2="400" y2="136" stroke="#e3dfd5"/><text x="400" y="154" text-anchor="middle" class="t3">10,000</text><line x1="500" y1="10" x2="500" y2="136" stroke="#e3dfd5"/><text x="500" y="154" text-anchor="middle" class="t3">100,000</text><line x1="600" y1="10" x2="600" y2="136" stroke="#e3dfd5"/><text x="600" y="154" text-anchor="middle" class="t3">1 million</text><line x1="700" y1="10" x2="700" y2="136" stroke="#e3dfd5"/><text x="700" y="154" text-anchor="middle" class="t3">10 million</text><g><title>EduTrac, Uganda: teachers: about 10,000</title><text x="288" y="36" text-anchor="end">EduTrac, Uganda: teachers</text><path d="M300.0,22.0 h96.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-96.0 z" fill="#257de0"/><text x="408.0" y="37" class="b">about 10,000</text></g><g><title>mTrac, Uganda: health workers: about 52,946</title><text x="288" y="76" text-anchor="end">mTrac, Uganda: health workers</text><path d="M300.0,62.0 h168.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-168.4 z" fill="#257de0"/><text x="480.4" y="77" class="b">about 52,946</text></g><g><title>Bakhabar Kissan, Pakistan: farmers: about 3,000,000</title><text x="288" y="116" text-anchor="end">Bakhabar Kissan, Pakistan: farmers</text><path d="M300.0,102.0 h343.7 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-343.7 z" fill="#257de0"/><text x="655.7" y="117" class="b">about 3,000,000</text></g></svg></div><figcaption>People reached by earlier SMS services. The scale is logarithmic: each gridline is ten times the one before.</figcaption></figure>
+
+  <table class="compact">
+    <thead><tr><th>Project</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://github.com/dhis2/dhis2-android-capture-app">DHIS2 Android Capture</a></td><td>The closest match. It compresses health records into SMS and reads confirmation messages. It ships two versions: an APK with SMS permission and a Google Play version without it.</td></tr>
+      <tr><td><a href="https://www.unicef.org/uganda/what-we-do/mtrac">mTrac</a> and <a href="https://www.unicef.org/uganda/what-we-do/edutrac">EduTrac</a>, Uganda</td><td>About 53,000 health workers send weekly coded SMS reports. EduTrac polled about 10,000 teachers in over 3,800 schools, with free SMS agreed with operators.</td></tr>
+      <tr><td><a href="https://www.worldbank.org/en/programs/sief-trust-fund/brief/community-engagement-for-school-committees-in-pakistan">Sindh school committees</a></td><td>A World Bank study in 287 schools found text messaging improved school functioning and teacher attendance more than the other approaches tested.</td></tr>
+      <tr><td><a href="https://github.com/capcom6/android-sms-gateway">SMS Gateway for Android</a></td><td>Open-source app (Apache-2.0, about 6,100 GitHub stars) that receives text and binary SMS. The best code to reuse, and usable as a test sender.</td></tr>
+      <tr><td><a href="https://github.com/medic/cht-core">Medic CHT</a> and <a href="https://github.com/rapidpro/rapidpro">RapidPro</a></td><td>Health and messaging platforms that read structured SMS forms on the server. Their AGPL licence means they are useful to study but not to copy into a closed app.</td></tr>
+      <tr><td><a href="https://www.phoneworld.com.pk/bakhabar-kissan-the-digital-hub-for-agriculture-is-now-a-community-of-3m-subscribers/">Bakhabar Kissan</a>, Jazz</td><td>About a million SMS a day to about three million farmers, showing operator-scale SMS services work in Pakistan.</td></tr>
+      <tr><td>ODK Collect</td><td>Removed its SMS feature because of the Google Play rule, a warning for any app that depends on reading SMS.</td></tr>
+    </tbody>
+  </table>
+  <p>One lesson from Punjab: the SMS part of a learning programme there was barely carried out in practice.
+  Running the service day to day matters as much as the technology.</p>
+</section>
+
+<section id="recommendation">
+  <h2>Recommendation</h2>
+  <p>The idea is sound for the right job. SMS reaches places mobile data does not, and assembling coded
+  messages into results is a solved problem. Four decisions shape whether it succeeds.</p>
+  <ol class="steps">
+    <li><strong>Choose distribution first.</strong> If the programme can install the app on teachers' phones itself,
+    through an APK or device management, the idea works. If it has to be a public Google Play app, automatic
+    reading of SMS cannot ship, and only sharing messages into the app remains.</li>
+    <li><strong>Keep SMS as the backup channel.</strong> Build an app that works offline and syncs over the
+    internet whenever a signal appears, and use SMS for small, urgent updates.</li>
+    <li><strong>Keep messages readable where possible</strong>, so that people on keypad phones still get value.</li>
+    <li><strong>Test on Pakistani networks and phones before building much.</strong></li>
+  </ol>
+  
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 860 290" style="min-width:700px" role="img" aria-label="Recommended design: internet sync as the main channel and SMS as the backup"><title>Recommended design: internet sync as the main channel and SMS as the backup</title><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6c7283"/></marker>
+<marker id="ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4f"/></marker>
+<marker id="ah-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+<marker id="ah-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0d6e57"/></marker>
+</defs><rect x="10" y="30" width="200" height="56" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="110.0" y="54.0" text-anchor="middle" class="b">Content server</text><text x="110.0" y="71.0" text-anchor="middle" class="t2">lessons, results, updates</text><rect x="10" y="200" width="200" height="56" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="110.0" y="224.0" text-anchor="middle" class="b">Encoder</text><text x="110.0" y="241.0" text-anchor="middle" class="t2">TA1 format, signs messages</text><rect x="500" y="10" width="350" height="270" rx="10" fill="#fbfaf7" stroke="#6c7283" stroke-dasharray="5 4"/><text x="516" y="32" class="b">Teacher's app</text><rect x="530" y="46" width="290" height="52" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="675.0" y="68.0" text-anchor="middle" class="b">Offline content and sync</text><text x="675.0" y="85.0" text-anchor="middle" class="t2">works without signal, syncs when it returns</text><rect x="530" y="120" width="290" height="46" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="675.0" y="147.5" text-anchor="middle" class="b">Local database</text><rect x="530" y="188" width="290" height="52" rx="6" fill="#fff" stroke="#c9cfda" stroke-width="1"/><text x="675.0" y="210.0" text-anchor="middle" class="b">SMS receiver and assembler</text><text x="675.0" y="227.0" text-anchor="middle" class="t2">same TA1 format code as the encoder</text><line x1="675" y1="100" x2="675" y2="117" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><line x1="675" y1="186" x2="675" y2="169" stroke="#6c7283" stroke-width="1.5" marker-end="url(#ah)"/><line x1="212" y1="62" x2="526" y2="70" stroke="#0d6e57" stroke-width="2.5" marker-end="url(#ah-a)"/><text x="368" y="52" text-anchor="middle" class="b">Internet, whenever there is signal</text><text x="368" y="90" text-anchor="middle" class="t2">main channel, large content</text><line x1="212" y1="228" x2="526" y2="216" stroke="#95580a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/><text x="368" y="204" text-anchor="middle" class="b">SMS through a registered sender</text><text x="368" y="246" text-anchor="middle" class="t2">backup for small, urgent updates</text></svg></div><figcaption>The recommended design. Internet sync carries most content; SMS carries small, urgent updates when there is no data. Both feed the same local database.</figcaption></figure>
+<h3>Suggested technical setup</h3>
+  <table class="compact">
+    <tbody>
+      <tr><th>App</th><td>Android, written in Kotlin with Jetpack Compose, a Room database and WorkManager for background work.</td></tr>
+      <tr><th>Versions</th><td>A direct-install version with SMS permission and a Google Play version without it, which offers sharing and one-tap import.</td></tr>
+      <tr><th>Shared format code</th><td>One module used by both the app and the sender, tested against the same set of example messages.</td></tr>
+      <tr><th>Sender</th><td>A small service that encodes messages and sends them through a registered SMS company.</td></tr>
+      <tr><th>First launch</th><td>A setup screen that guides the user through the SMS permission, restricted settings and battery exemption.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="next">
+  <h2>Next steps</h2>
+<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 860 222" style="min-width:680px" role="img" aria-label="Four-week plan of tests before deciding"><title>Four-week plan of tests before deciding</title><line x1="300" y1="10" x2="300" y2="214" stroke="#e3dfd5"/><text x="355.0" y="24" text-anchor="middle" class="t3">Week 1</text><line x1="410" y1="10" x2="410" y2="214" stroke="#e3dfd5"/><text x="465.0" y="24" text-anchor="middle" class="t3">Week 2</text><line x1="520" y1="10" x2="520" y2="214" stroke="#e3dfd5"/><text x="575.0" y="24" text-anchor="middle" class="t3">Week 3</text><line x1="630" y1="10" x2="630" y2="214" stroke="#e3dfd5"/><text x="685.0" y="24" text-anchor="middle" class="t3">Week 4</text><line x1="740" y1="10" x2="740" y2="214" stroke="#e3dfd5"/><text x="795.0" y="24" text-anchor="middle" class="t3">After</text><line x1="850" y1="10" x2="850" y2="214" stroke="#e3dfd5"/><g><title>Decide how the app is distributed: Week 1 to Week 1</title><text x="288" y="57" text-anchor="end">Decide how the app is distributed</text><rect x="304" y="44" width="102" height="18" rx="4" fill="#257de0"/></g><g><title>Test coded SMS on Jazz, Zong, Ufone: Week 1 to Week 2</title><text x="288" y="93" text-anchor="end">Test coded SMS on Jazz, Zong, Ufone</text><rect x="304" y="80" width="212" height="18" rx="4" fill="#257de0"/></g><g><title>Test a receiver on common phones: Week 2 to Week 3</title><text x="288" y="129" text-anchor="end">Test a receiver on common phones</text><rect x="414" y="116" width="212" height="18" rx="4" fill="#257de0"/></g><g><title>Measure compression and cost: Week 3 to Week 4</title><text x="288" y="165" text-anchor="end">Measure compression and cost</text><rect x="524" y="152" width="212" height="18" rx="4" fill="#257de0"/></g><g><title>Decision after week 4</title><text x="288" y="201" text-anchor="end" class="b">Decide: proceed, adjust or switch</text><path d="M795.0,186 l11,11 l-11,11 l-11,-11 z" fill="#1c2130"/></g></svg></div><figcaption>Four weeks of small tests, then a decision. Details for each step are in the table below.</figcaption></figure>
+
+  <table class="compact">
+    <thead><tr><th>When</th><th>What</th></tr></thead>
+    <tbody>
+      <tr><td>Week 1</td><td>Decide how the app will be distributed. Ask Google whether private apps on managed Google Play may receive SMS.</td></tr>
+      <tr><td>Weeks 1 and 2</td><td>Open a test account with an SMS company and send coded 147-character messages on Jazz, Zong and Ufone. Check they arrive unchanged, on time, and without being flagged as spam.</td></tr>
+      <tr><td>Weeks 2 and 3</td><td>Build a small receiver and test it on 5 to 10 common phones (Infinix, Tecno, Redmi, Oppo, Vivo, Samsung A series) running Android 13 to 16. Measure how many messages are caught while the app is in the background or closed.</td></tr>
+      <tr><td>Weeks 3 and 4</td><td>Collect typical messages, build a compression dictionary, and measure SMS per message and cost.</td></tr>
+      <tr><td>After that</td><td>Decide whether to proceed, adjust the plan, or move to another channel such as WhatsApp, USSD or offline sync.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="faq">
+  <h2>Questions</h2>
+  <details><summary>Is this about Google Messages?</summary><p>No. It concerns ordinary SMS in whichever SMS app the phone came with, whether that is Google Messages, Samsung Messages, a Xiaomi app or the inbox of a keypad phone. The SMS itself works everywhere. The only question is whether our separate app may read it.</p></details>
+  <details><summary>Does the user have to do anything?</summary><p>On Android, once: install the app, allow the SMS permission, allow restricted settings on Android 15 or later, and switch off battery saving for the app on some brands. After that it runs by itself.</p></details>
+  <details><summary>Will coded messages fill up the inbox?</summary><p>Yes, normal text SMS also appear in the built-in inbox, and only a default SMS app can hide them. Binary data SMS stay out of the inbox, but their delivery on Pakistani networks is unconfirmed and people cannot read them.</p></details>
+  <details><summary>Can teachers reply?</summary><p>Yes. A reply to a normal number costs one SMS, which is cheap with a bundle (Jazz offers 1,500 SMS a week for Rs 34). With a short code, operators can be asked to make replies free.</p></details>
+  <details><summary>What happens if a part never arrives?</summary><p>The app asks for that part alone by SMS, keeps everything already received, and gives up after a set time.</p></details>
+  <details><summary>Can someone send fake results?</summary><p>They can send an SMS that looks like ours, but without the secret key the signature check fails and the app rejects the message.</p></details>
+  <details><summary>Is student data safe?</summary><p>SMS is stored as plain text at the operator, so sensitive data should be encrypted before sending. Pakistan's data protection bill is still a draft (latest version 2023), and PECA 2016 applies.</p></details>
+  <details><summary>Why not use WhatsApp?</summary><p>WhatsApp needs a smartphone and mobile data, and this idea is meant for exactly the people and places without reliable data. The two can be used together.</p></details>
+</section>
+
+<section id="sources">
+  <h2>Sources</h2>
+  <p class="note">Prices, policies and versions as of December 2026. Points marked unconfirmed could not be verified and need checking.</p>
+  <div class="sources">
+    <div>
+      <h3>Phones and platforms</h3>
+      <ul>
+        <li><a href="https://support.google.com/googleplay/android-developer/answer/10208820">Google Play SMS and Call Log permissions policy</a></li>
+        <li><a href="https://developers.google.com/identity/sms-retriever/overview">Google SMS Retriever API</a></li>
+        <li><a href="https://developers.google.com/identity/sms-retriever/user-consent/overview">Google SMS User Consent API</a></li>
+        <li><a href="https://developer.android.com/develop/background-work/background-tasks/broadcasts/broadcast-exceptions">Android broadcast exceptions</a></li>
+        <li><a href="https://support.google.com/android-developer-console/answer/16561738">Android developer verification</a></li>
+        <li><a href="https://dontkillmyapp.com/">Don't Kill My App, on phone makers' battery limits</a></li>
+        <li><a href="https://developer.apple.com/documentation/identitylookup/sms-and-mms-message-filtering">Apple SMS message filtering</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Format and earlier work</h3>
+      <ul>
+        <li><a href="https://en.wikipedia.org/wiki/Concatenated_SMS">Concatenated SMS</a></li>
+        <li><a href="https://developer.android.com/reference/android/telephony/SmsManager">Android SmsManager</a></li>
+        <li><a href="https://github.com/dhis2/sms-compression">DHIS2 SMS compression library</a></li>
+        <li><a href="https://github.com/dhis2/dhis2-android-capture-app">DHIS2 Android Capture</a></li>
+        <li><a href="https://github.com/capcom6/android-sms-gateway">SMS Gateway for Android</a></li>
+        <li><a href="https://github.com/medic/cht-core">Medic CHT</a> and <a href="https://github.com/rapidpro/rapidpro">RapidPro</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Pakistan</h3>
+      <ul>
+        <li><a href="https://www.telerivet.com/blog/pakistan-sms-compliance-pta">SMS compliance rules in Pakistan</a></li>
+        <li><a href="https://www.pta.gov.pk/assets/media/2025-04-29-sop_allocation_short_code_content_based_services.pdf">PTA short code procedure, 2025</a></li>
+        <li><a href="https://sendpk.com/">SendPK prices</a></li>
+        <li><a href="https://www.worldbank.org/en/programs/sief-trust-fund/brief/community-engagement-for-school-committees-in-pakistan">World Bank study of Sindh school committees</a></li>
+        <li><a href="https://www.gsma.com/newsroom/press-release/unlocking-pakistans-digital-future-gsma-highlights-opportunities-and-progress-at-digital-nation-summit-islamabad/">GSMA on mobile internet in Pakistan</a></li>
+        <li><a href="https://www.dawn.com/news/1956789">Dawn on mobile phone ownership</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>SMS as a Medium. An independent research write-up from December 2026, not affiliated with any operator or platform mentioned.</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
