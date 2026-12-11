@@ -65,6 +65,20 @@ results. Teachers with keypad phones get readable Urdu SMS. Voice and calls are 
 
 No operator publishes bulk SMS prices. Get quotes.
 
+### Real prices (checked 2026-12-12, before 19.5% tax; `12`)
+
+| Seller | Rs per SMS, all networks |
+|---|---|
+| Hajana One (small vendor, unverified) | 1.96 (10k–40k) → 1.73 (1M) |
+| Telenor business SMS, now PTML (2024 card, unverified now) | 3.10 PAYG → 2.00 (160k) → 1.85 (1M+) |
+| LifetimeSMS | 3.50 |
+| SendPK | 3.80–3.90 branded, 4.70 short code |
+| Jazz, Zong, Ufone, SCOM direct | quote only |
+
+At ~33 SMS per teacher a month: pilot of 150 teachers ≈ **Rs 15–20k/month**, 1,000 teachers ≈ Rs 78–85k, 10,000 ≈ Rs 0.61–0.67M
+(Rs 0.33–0.50M if negotiated to Rs 1–1.50). Replies cost teachers Rs 1.80–2.50 each unless a short code is zero-rated.
+**Cheapest:** pay-as-you-go at Rs 3.10–3.50 for the pilot; written quotes at scale, with Rs 2.00 as the price to beat and Rs 1–1.50 as the target.
+
 ## Operators (`09`)
 
 | Operator | Share (Oct 2026, 212.5M subscriptions) | Notes |
@@ -133,3 +147,4 @@ Cheapest bundles found: Telenor 10,000 SMS/month for Rs 60, Jazz 1,500/week for 
 - `findings/09-operators-pakistan.md`: every Pakistani operator, private SIMs, spam
 - `findings/10-teachers-remote-pakistan.md`: remote teachers, their phones and needs, teacher-support evidence
 - `findings/11-images-over-sms.md`: whether lesson plans and quizzes can carry pictures
+- `findings/12-sms-prices-pakistan.md`: real SMS prices from every seller and network, cheapest option

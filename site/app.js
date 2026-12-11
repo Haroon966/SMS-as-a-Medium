@@ -214,24 +214,275 @@
     }
   }
 
-  // ---------- demo UI ----------
+  // ---------- demo UI: sender, Messages app, Lesson Plans app, keypad phone ----------
   const PRESETS = {
-    urdu: 'اطلاع: کل اسکول صبح 8 بجے کھلے گا۔ براہ کرم جماعت پنجم کے ٹیسٹ کے نتائج اور حاضری رجسٹر ساتھ لائیں۔ ہیڈ ٹیچر سے ملاقات 10 بجے ہوگی۔',
-    card: 'Result card, Class 5-B | GBPS-1123 | عائشہ خان | Math 78, English 71, Urdu 85 | Position 2 of 32 | استاد کا تبصرہ: محنتی طالبہ ہے، ریاضی میں مزید مشق کی ضرورت ہے۔ | Parent-teacher meeting 18-12-2026',
-    att: 'Attendance report | GBPS-1123 | 2026-12-11 | Class 5-B | Enrolled 32 | Present 29 | Absent 3',
+    'lp-maths': [
+      'Title: Adding two-digit numbers with carrying',
+      'Class: Grade 3, Maths',
+      'Time: 35 minutes',
+      'Objective: Students add two-digit numbers where the ones make a new ten.',
+      'Materials: Bundles of 10 sticks; Loose sticks; Chalkboard; Textbook page 42',
+      'Step 5: Warm-up. Count in tens to 100 together, then back.',
+      'Step 10: Show 27 + 15 with stick bundles. 7 + 5 = 12 ones, so tie 10 into a new bundle and carry it.',
+      'Step 10: Write it on the board in columns. Two students come up and solve 36 + 18 and 49 + 23.',
+      'Step 7: Pairs solve 3 sums from page 42 with sticks, then without.',
+      'Step 3: Check answers. Ask one child to explain where the extra ten came from.',
+      'Homework: Textbook page 43, questions 1 to 4.',
+      'Quiz: What is 38 + 25?',
+      'Options: 53; 63; 513',
+      'Answer: 2',
+    ].join('\n'),
+    'lp-urdu': [
+      'Title: حرف "ب" سے شروع ہونے والے الفاظ',
+      'Class: Grade 1, Urdu',
+      'Time: 30 minutes',
+      'Objective: طلبہ "ب" کی آواز پہچانیں اور تین الفاظ لکھیں۔',
+      'Materials: حروف کا چارٹ؛ چاک؛ تختی؛ کتاب صفحہ 12',
+      'Step 5: سب مل کر "ب" کی آواز بولیں اور ہاتھ سے ہوا میں لکھیں۔',
+      'Step 10: بکری، بلی، بستہ: تصویریں دکھا کر الفاظ پڑھیں۔',
+      'Step 10: طلبہ تختی پر تین الفاظ لکھیں، استاد گھوم کر دیکھے۔',
+      'Step 5: دو طلبہ اپنے الفاظ پڑھ کر سنائیں۔',
+      'Homework: "ب" سے شروع ہونے والے پانچ الفاظ لکھیں۔',
+      'Quiz: کون سا لفظ "ب" سے شروع ہوتا ہے؟',
+      'Options: کتاب؛ بکری؛ گھر',
+      'Answer: 2',
+    ].join('\n'),
+    quiz: [
+      'Title: Weekly self-check, week 14',
+      'Class: All teachers',
+      'Quiz: A child writes 27 + 15 = 312. What is the best next step?',
+      'Options: Mark it wrong and move on; Use stick bundles to show the carried ten; Give more homework',
+      'Answer: 2',
+    ].join('\n'),
+    notice: [
+      'Title: اطلاع: کلسٹر میٹنگ',
+      'Class: All teachers, Cluster 7',
+      'Note: جمعرات کو صبح 10 بجے GBPS-1123 میں کلسٹر میٹنگ ہوگی۔',
+      'Note: اگلے مہینے کے سبق کے منصوبے اور تصویریں اپنے فون میں لوڈ کروانے کے لیے فون ساتھ لائیں۔',
+      'Note: Bring this term\'s attendance register.',
+    ].join('\n'),
   };
-  const msg = $('msg'), stats = $('stats'), inbox = $('inbox'), partsEl = $('parts'), logEl = $('log'), resultEl = $('result');
-  const sendBtn = $('send');
+
+  const $$ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const isUrdu = s => /[؀-ۿ]/.test(s || '');
+  const msg = $('msg'), stats = $('stats'), partsEl = $('parts'), logEl = $('log');
+  const sendBtn = $('send'), presetSel = $('preset');
+  const convosEl = $('convos'), threadEl = $('thread'), vList = $('v-list'), vThread = $('v-thread'), banner = $('banner');
+  const lpBody = $('lp-body'), lpBack = $('lp-back'), kpText = $('kp-text'), kpNote = $('kp-note');
   const supported = 'CompressionStream' in window && 'DecompressionStream' in window && window.crypto && crypto.subtle;
+  const SHORT_CODE = '8xxx';
+  const clock = () => { const d = new Date(); return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+  document.querySelectorAll('.sb-time').forEach(el => { el.textContent = clock(); });
 
-  const presetSel = $('preset');
-  function setPreset(name) {
-    msg.value = PRESETS[name];
-    presetSel.value = name;
-    updateStats();
+  // ----- parse "Key: value" lines into a lesson plan object
+  function parseLP(fields) {
+    const lp = { title: '', cls: '', time: '', objective: '', materials: [], steps: [], homework: '', quiz: '', options: [], answer: 0, notes: [], other: [] };
+    const split = v => v.split(/\s*[;؛]\s*/).filter(Boolean);
+    for (const f of fields) {
+      const m = /^([A-Za-z]+)(?:\s+(\d+))?\s*:\s*(.*)$/.exec(f);
+      if (!m) { lp.other.push(f); continue; }
+      const [, k, n, v] = m; const key = k.toLowerCase();
+      if (key === 'title') lp.title = v;
+      else if (key === 'class') lp.cls = v;
+      else if (key === 'time') lp.time = v;
+      else if (key === 'objective') lp.objective = v;
+      else if (key === 'materials') lp.materials = split(v);
+      else if (key === 'step') lp.steps.push({ min: n ? +n : null, text: v });
+      else if (key === 'homework') lp.homework = v;
+      else if (key === 'quiz') lp.quiz = v;
+      else if (key === 'options') lp.options = split(v);
+      else if (key === 'answer') lp.answer = +v || 0;
+      else if (key === 'note') lp.notes.push(v);
+      else lp.other.push(f);
+    }
+    return lp;
   }
-  presetSel.addEventListener('change', () => setPreset(presetSel.value));
+  const kind = lp => lp.steps.length ? 'Lesson plan' : lp.quiz ? 'Quiz' : 'Notice';
 
+  // ----- readable keypad version: one short SMS
+  function keypadText(lp, id) {
+    if (kind(lp) === 'Lesson plan') {
+      const ur = isUrdu(lp.title);
+      return ur ? `سبق ${id}: ${lp.title}۔ ${lp.time.replace('minutes', 'منٹ')}۔ مکمل منصوبہ کلسٹر پیک میں۔ پڑھا دیا تو DONE ${id} لکھ کر ${SHORT_CODE} پر بھیجیں`
+                : `LP ${id}: ${lp.title} (${lp.cls}, ${lp.time}). Full plan in your term pack, p.42. Reply DONE ${id} to ${SHORT_CODE}`;
+    }
+    if (kind(lp) === 'Quiz') return `Quiz ${id}: ${lp.quiz} ` + lp.options.map((o, i) => `${'ABC'[i]}) ${o}`).join(' ') + ` Reply ${id} A/B/C to ${SHORT_CODE}`;
+    return [lp.title, ...lp.notes].join(' ');
+  }
+
+  // ----- Messages app
+  const OTHER_CHATS = [
+    { name: 'Ammi', av: 'A', text: 'Khana kha liya?', time: '8:02 AM' },
+    { name: 'Jazz', av: 'J', text: 'Your remaining balance is Rs 112.40. Dial *111#…', time: 'Yesterday' },
+    { name: 'Head Teacher', av: 'H', text: 'Kal register le aana', time: 'Mon' },
+    { name: '8171', av: '8', text: 'Aap ki darkhwast mosool ho gayi hai…', time: 'Sun' },
+  ];
+  let sender = { unread: 0, last: '', time: '', exists: false };
+  function renderConvos() {
+    convosEl.innerHTML = '';
+    const rows = [];
+    if (sender.exists) rows.push({ name: 'TALEEM', av: 'T', text: sender.last, time: sender.time, unread: sender.unread, me: true });
+    rows.push(...OTHER_CHATS);
+    for (const r of rows) {
+      const li = $$('li', 'convo' + (r.unread ? ' unread' : '') + (r.me ? ' me' : ''));
+      li.append($$('span', 'avatar' + (r.me ? ' av-sender' : ''), r.av));
+      const mid = $$('span', 'c-mid'); mid.append($$('b', 'c-name', r.name), $$('span', 'c-text', r.text)); li.append(mid);
+      const right = $$('span', 'c-right'); right.append($$('small', 'c-time', r.time));
+      if (r.unread) right.append($$('span', 'badge', String(r.unread)));
+      li.append(right);
+      if (r.me) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.addEventListener('click', openThread); li.addEventListener('keydown', e => { if (e.key === 'Enter') openThread(); }); }
+      convosEl.append(li);
+    }
+  }
+  function openThread() { vList.hidden = true; vThread.hidden = false; sender.unread = 0; renderConvos(); threadEl.scrollTop = threadEl.scrollHeight; }
+  function closeThread() { vThread.hidden = true; vList.hidden = false; }
+  $('back').addEventListener('click', closeThread);
+
+  function bubble(text, cls = 'in', meta = '') {
+    const ph = threadEl.querySelector('.placeholder'); if (ph) ph.remove();
+    const b = $$('div', `bubble ${cls}`);
+    b.append($$('span', 'b-text', text));
+    const m = $$('span', 'meta', (meta ? meta + ' · ' : '') + clock() + (cls.startsWith('out') ? ' · Sent' : ''));
+    b.append(m);
+    threadEl.append(b); threadEl.scrollTop = threadEl.scrollHeight;
+    if (cls.startsWith('in')) { sender.exists = true; sender.last = text; sender.time = clock(); if (vThread.hidden) sender.unread++; }
+    else { sender.last = 'You: ' + text; }
+    renderConvos();
+  }
+  let bannerTimer = 0;
+  function notify(title, text) {
+    banner.innerHTML = '';
+    const ic = $$('span', 'bn-icon', 'LP');
+    const body = $$('span', 'bn-body'); body.append($$('b', '', title), $$('span', '', text));
+    banner.append(ic, body); banner.hidden = false;
+    clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { banner.hidden = true; }, 4500);
+  }
+
+  // ----- Lesson Plans app
+  const library = [
+    { title: 'Fractions: halves and quarters', meta: 'Grade 3, Maths · Week 13', done: true },
+    { title: 'Reading a short story aloud', meta: 'Grade 2 · English · Week 13', done: true },
+  ];
+  function lpHome(extra) {
+    lpBack.hidden = true;
+    lpBody.innerHTML = '';
+    if (extra) lpBody.append(extra);
+    lpBody.append($$('p', 'lp-section', 'This week'));
+    if (!library.some(x => x.fresh)) lpBody.append($$('p', 'lp-empty', 'Waiting for new lesson plans from TALEEM by SMS. No internet needed.'));
+    for (const item of library.filter(x => x.fresh)) lpBody.append(lpRow(item));
+    lpBody.append($$('p', 'lp-section', 'Earlier'));
+    for (const item of library.filter(x => !x.fresh)) lpBody.append(lpRow(item));
+  }
+  function lpRow(item) {
+    const row = $$('button', 'lp-row' + (item.fresh ? ' fresh' : ''));
+    row.type = 'button';
+    const t = $$('span', 'lp-row-title', item.title); t.dir = 'auto';
+    row.append(t, $$('span', 'lp-row-meta', item.meta + (item.done ? ' · Taught' : item.fresh ? ' · New' : '')));
+    if (item.lp) row.addEventListener('click', () => lpDetail(item)); else row.disabled = true;
+    return row;
+  }
+  function chip(text, cls = '') { return $$('span', 'chip ' + cls, text); }
+  function lpDetail(item) {
+    const { lp, id } = item;
+    lpBack.hidden = false;
+    lpBody.innerHTML = '';
+    const head = $$('div', 'lp-head');
+    head.append($$('span', 'lp-kind', kind(lp) + ' · ' + id));
+    const h = $$('h4', 'lp-title', lp.title || kind(lp)); h.dir = 'auto'; head.append(h);
+    const chips = $$('div', 'chips');
+    if (lp.cls) chips.append(chip(lp.cls)); if (lp.time) chips.append(chip(lp.time));
+    chips.append(chip('Signature checked', 'ok'));
+    head.append(chips); lpBody.append(head);
+
+    const block = (label, node) => { const s = $$('div', 'lp-block'); s.append($$('p', 'lp-label', label), node); lpBody.append(s); };
+    const para = t => { const p = $$('p', 'lp-text', t); p.dir = 'auto'; return p; };
+    if (lp.objective) block('Objective', para(lp.objective));
+    if (lp.materials.length) { const ul = $$('ul', 'lp-materials'); lp.materials.forEach(m => { const li = $$('li', '', m); li.dir = 'auto'; ul.append(li); }); block('Materials', ul); }
+    if (lp.steps.length) {
+      const ol = $$('ol', 'lp-steps');
+      lp.steps.forEach(s => { const li = $$('li'); if (s.min) li.append($$('span', 'min', s.min + ' min')); const t = $$('span', 'st', s.text); t.dir = 'auto'; li.append(t); ol.append(li); });
+      const total = lp.steps.reduce((a, s) => a + (s.min || 0), 0);
+      block(`Steps${total ? ` · ${total} min` : ''}`, ol);
+    }
+    if (lp.homework) block('Homework', para(lp.homework));
+    lp.notes.forEach(n => block('Note', para(n)));
+    lp.other.forEach(n => block('Other', para(n)));
+    if (lp.quiz) {
+      const q = $$('div', 'lp-quiz');
+      q.append(para(lp.quiz));
+      const opts = $$('div', 'quiz-opts');
+      const fb = $$('p', 'quiz-fb');
+      lp.options.forEach((o, i) => {
+        const b = $$('button', 'quiz-opt'); b.type = 'button';
+        b.append($$('span', 'q-letter', 'ABC'[i] || String(i + 1)), Object.assign($$('span', '', o), { dir: 'auto' }));
+        b.disabled = item.answered != null;
+        if (item.answered === i) b.classList.add(i + 1 === lp.answer ? 'right' : 'wrong');
+        b.addEventListener('click', () => {
+          item.answered = i;
+          opts.querySelectorAll('button').forEach(x => { x.disabled = true; });
+          b.classList.add(i + 1 === lp.answer ? 'right' : 'wrong');
+          const reply = `${id} ${'ABC'[i]}`;
+          bubble(reply, 'out', 'to ' + SHORT_CODE);
+          ui.log(`Teacher answered ${'ABC'[i]}. Reply SMS "${reply}" sent to ${SHORT_CODE} (free for teachers if the short code is zero-rated).`);
+          fb.textContent = i + 1 === lp.answer ? 'Correct. Your answer was sent by SMS.' : `Not quite: the answer is ${'ABC'[lp.answer - 1]}. Your answer was sent by SMS.`;
+        });
+        opts.append(b);
+      });
+      q.append(opts, fb);
+      block('Quiz · answer to reply by SMS', q);
+    }
+    if (kind(lp) === 'Lesson plan') {
+      const done = $$('button', 'button lp-done', item.done ? 'Marked as taught' : 'Mark as taught');
+      done.type = 'button'; done.disabled = !!item.done;
+      done.addEventListener('click', () => {
+        item.done = true; done.disabled = true; done.textContent = 'Marked as taught';
+        bubble(`DONE ${id}`, 'out', 'to ' + SHORT_CODE);
+        ui.log(`Teacher marked the lesson as taught. Reply SMS "DONE ${id}" sent.`);
+      });
+      lpBody.append(done);
+    }
+    lpBody.scrollTop = 0;
+  }
+  lpBack.addEventListener('click', () => lpHome());
+
+  // ----- the receiver's view inside the app
+  let receivingCard = null;
+  const ui = {
+    log(text, cls) { const li = $$('li', cls || '', text); logEl.append(li); logEl.scrollTop = logEl.scrollHeight; },
+    parts(r) {
+      partsEl.innerHTML = '';
+      const strip = $$('div', 'rc-parts');
+      for (let i = 1; i <= r.total; i++) {
+        const st = r.parts.has(i) ? 'got' : r.bad.has(i) ? 'bad' : '';
+        partsEl.append($$('span', 'part ' + st, `Part ${i} ${r.parts.has(i) ? 'received' : r.bad.has(i) ? 'damaged' : 'waiting'}`));
+        strip.append($$('span', 'rc-dot ' + st, String(i)));
+      }
+      if (!receivingCard) { receivingCard = $$('div', 'rc'); lpHome(receivingCard); }
+      receivingCard.innerHTML = '';
+      receivingCard.append($$('b', '', 'Receiving a message from TALEEM'), $$('span', 'rc-sub', `${r.parts.size} of ${r.total} parts`), strip);
+    },
+    show(fields) {
+      const lp = parseLP(fields);
+      const item = { title: lp.title || kind(lp), meta: [lp.cls, kind(lp)].filter(Boolean).join(' · '), lp, id: receiver.msgid, fresh: true };
+      library.unshift(item);
+      receivingCard = null;
+      notify('Lesson Plans', `New ${kind(lp).toLowerCase()} ready: ${item.title}`);
+      lpDetail(item);
+      bubbleAck(item);
+    },
+    reject() {
+      receivingCard = null;
+      const card = $$('div', 'rc bad');
+      card.append($$('b', '', 'Message rejected'), $$('span', 'rc-sub', 'The signature did not match, so this was altered or fake. Nothing is shown, and the attempt is recorded.'));
+      lpHome(card);
+    },
+  };
+  function bubbleAck(item) { ui.log(`Lesson plan saved on the phone. It can be opened any time, offline.`, 'ok'); }
+  const receiver = new Receiver(ui);
+
+  // ----- sender side
+  function setPreset(name) { msg.value = PRESETS[name]; presetSel.value = name; updateStats(); }
+  presetSel.addEventListener('change', () => setPreset(presetSel.value));
   let statsTimer = 0;
   function updateStats() {
     clearTimeout(statsTimer);
@@ -239,57 +490,19 @@
       const text = msg.value.trim();
       if (!text) { stats.textContent = 'Type a message.'; return; }
       const p = plainSegments(text);
-      if (!supported) {
-        stats.innerHTML = `Sent as plain text: <b>${p.n} SMS</b> (${p.mode}).<br><span class="bad">This browser lacks the compression and signing features the demo needs. Please try a newer browser.</span>`;
-        return;
-      }
-      const e = await encodeMessage(text); counter = (counter - 1) & 0xFFFF; // preview only
+      if (!supported) { stats.innerHTML = `As plain text: <b>${p.n} SMS</b>.<br><span class="bad">This browser lacks the features the demo needs. Please try a newer browser.</span>`; return; }
+      const e = await encodeMessage(text); counter = (counter - 1) & 0xFFFF;
       const s = n => n === 1 ? '1 SMS' : `${n} SMS`;
-      stats.innerHTML = `Sent as plain text: <b>${s(p.n)}</b> (${p.mode}, ${text.length} characters).<br>` +
-        `Sent in TA1 format: <b>${s(e.lines.length)}</b> (${e.utf8Len} bytes compressed to ${e.deflLen}, plus 8 bytes of header and 8 of signature).`;
+      stats.innerHTML = `As plain text: <b>${s(p.n)}</b> (${p.mode}).<br>In TA1 format for the app: <b>${s(e.lines.length)}</b>, about Rs ${(e.lines.length * 3.5).toFixed(2)} at Rs 3.50 per SMS.`;
     }, 150);
   }
   msg.addEventListener('input', updateStats);
 
-  const ui = {
-    log(text, cls) { const li = document.createElement('li'); li.textContent = text; if (cls) li.className = cls; logEl.append(li); logEl.scrollTop = logEl.scrollHeight; },
-    parts(r) {
-      partsEl.innerHTML = '';
-      for (let i = 1; i <= r.total; i++) {
-        const s = document.createElement('span');
-        s.className = 'part' + (r.parts.has(i) ? ' got' : r.bad.has(i) ? ' bad' : '');
-        s.textContent = `Part ${i} ${r.parts.has(i) ? 'received' : r.bad.has(i) ? 'damaged' : 'waiting'}`;
-        partsEl.append(s);
-      }
-    },
-    show(fields) {
-      const [title, ...rest] = fields.length > 1 ? fields : ['Message', ...fields];
-      resultEl.innerHTML = '';
-      const card = document.createElement('div'); card.className = 'result-card';
-      const h = document.createElement('h4'); h.textContent = title; h.dir = 'auto'; card.append(h);
-      rest.forEach(f => { const d = document.createElement('span'); d.className = 'field'; d.dir = /[\u0600-\u06FF]/.test(f[0] || '') ? 'rtl' : 'auto'; d.textContent = f; card.append(d); });
-      resultEl.append(card);
-    },
-    reject() {
-      resultEl.innerHTML = '<div class="notice reject"><b>Message rejected.</b> Nothing is shown to the user. The app records the attempt and can alert the sender.</div>';
-    },
-  };
-  const receiver = new Receiver(ui);
-
-  function bubble(text, cls = 'in', meta = '') {
-    const ph = inbox.querySelector('.placeholder'); if (ph) ph.remove();
-    const b = document.createElement('div');
-    b.className = `bubble ${cls}`;
-    b.textContent = text;
-    if (meta) { const m = document.createElement('span'); m.className = 'meta'; m.textContent = meta; b.append(m); }
-    inbox.append(b); inbox.scrollTop = inbox.scrollHeight;
-  }
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   let run = 0;
-
   async function deliver(list, myRun) {
     for (const item of list) {
-      await sleep(650);
+      await sleep(700);
       if (myRun !== run) return false;
       bubble(item.line, item.fake ? 'in fake' : 'in', item.note || '');
       await receiver.receive(item.line);
@@ -302,22 +515,26 @@
     if (!text || !supported) return;
     const myRun = ++run;
     sendBtn.disabled = true;
-    inbox.innerHTML = ''; logEl.innerHTML = ''; resultEl.innerHTML = ''; partsEl.innerHTML = '';
+    logEl.innerHTML = ''; partsEl.innerHTML = ''; receivingCard = null;
     receiver.reset();
-
+    lpHome();
     const e = await encodeMessage(text);
-    ui.log(`Sender: message ${e.msgid} split into ${e.lines.length} ${e.lines.length === 1 ? 'part' : 'parts'}.`);
+    const lp = parseLP(e.fields);
+    const kp = keypadText(lp, e.msgid);
+    kpText.textContent = kp; kpText.dir = isUrdu(kp) ? 'rtl' : 'ltr';
+    const kpn = plainSegments(kp).n;
+    kpNote.textContent = `Keypad phones cannot run the app, so they get this one readable SMS (${kpn} SMS when sent) and use the printed term pack for the full plan.`;
+    ui.log(`Sender: ${kind(lp).toLowerCase()} ${e.msgid} compressed and signed, then split into ${e.lines.length} ${e.lines.length === 1 ? 'SMS' : 'SMS'}.`);
+    openThread();
     let list = e.lines.map((line, i) => ({ line, seq: i + 1 }));
 
     if ($('opt-tamper').checked) {
       const i = list.length > 1 ? 1 : 0;
-      const orig = list[i].line;
-      const m = LINE_RE.exec(orig);
-      const chunk = m[5];
-      const pos = Math.min(10, chunk.length - 1);
+      const m = LINE_RE.exec(list[i].line);
+      const chunk = m[5], pos = Math.min(10, chunk.length - 1);
       const flipped = chunk.slice(0, pos) + (chunk[pos] === 'A' ? 'B' : 'A') + chunk.slice(pos + 1);
       const pre = `#TA1.${m[1]}.${m[2]}/${m[3]}.${m[4]}.${flipped}`;
-      list[i] = { line: `${pre}.${crc3(pre)}`, seq: list[i].seq, fake: true, note: 'altered on the way, checksum recalculated to hide it' };
+      list[i] = { line: `${pre}.${crc3(pre)}`, seq: list[i].seq, fake: true, note: 'altered on the way' };
     }
     let lost = null;
     if ($('opt-lose').checked) {
@@ -334,30 +551,24 @@
     if (!(await deliver(list, myRun))) return;
 
     if (lost && !receiver.done) {
-      if (!receiver.msgid) {
-        ui.log('Nothing arrived, so the app cannot know this message exists. The sender resends when no acknowledgement comes back.', 'err');
-        sendBtn.disabled = false; return;
-      }
+      if (!receiver.msgid) { ui.log('Nothing arrived, so the app cannot know the message exists. The sender resends when no acknowledgement comes back.', 'err'); sendBtn.disabled = false; return; }
       await sleep(500);
       if (myRun !== run) return;
       const miss = receiver.missing();
       const nack = `#TA1.${receiver.msgid}.N.${miss.join(',')}`;
       ui.log(`Waited long enough: part ${miss.join(', ')} still missing.`, 'err');
-      resultEl.innerHTML = '';
-      const box = document.createElement('div'); box.className = 'notice';
-      box.innerHTML = `<b>Part ${miss.join(', ')} is missing.</b><br>The app can reply with a short SMS that asks only for that part:<br><code></code><br>`;
-      box.querySelector('code').textContent = nack;
-      const btn = document.createElement('button'); btn.className = 'button secondary'; btn.type = 'button'; btn.textContent = 'Request the missing part';
-      box.append(btn); resultEl.append(box);
+      const card = $$('div', 'rc warn');
+      card.append($$('b', '', `Part ${miss.join(', ')} is missing`), $$('span', 'rc-sub', 'The app can ask the sender for just that part with one short SMS.'));
+      const btn = $$('button', 'button', 'Ask for the missing part'); btn.type = 'button';
+      card.append(btn);
+      receivingCard = null; lpHome(card);
       btn.addEventListener('click', async () => {
         btn.disabled = true;
-        bubble(nack, 'out', 'sent by the app to the sender');
+        bubble(nack, 'out', 'sent by the app');
         ui.log(`App to sender: ${nack}`);
-        await sleep(700);
+        await sleep(800);
         if (myRun !== run) return;
-        resultEl.innerHTML = '';
-        const resend = miss.map(s => ({ line: e.lines[s - 1], seq: s, note: 'sent again' }));
-        await deliver(resend, myRun);
+        await deliver(miss.map(s => ({ line: e.lines[s - 1], seq: s, note: 'sent again' })), myRun);
         sendBtn.disabled = false;
       });
       return;
@@ -365,5 +576,7 @@
     sendBtn.disabled = false;
   });
 
-  setPreset('card');
+  renderConvos();
+  lpHome();
+  setPreset('lp-maths');
 })();

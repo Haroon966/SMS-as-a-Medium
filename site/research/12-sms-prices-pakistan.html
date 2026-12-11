@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 — Cheapest legitimate way to send SMS to teachers in Pakistan (real prices) | Research files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="../index.html">Lesson Plans by SMS</a>
+    <span class="site-meta">Full research file · <code>findings/12-sms-prices-pakistan.md</code></span>
+  </div>
+</header>
+<div class="container layout">
+<nav class="toc" aria-label="Research files">
+  <details class="toc-box" open>
+  <summary class="toc-title">Research files</summary>
+  <ol>
+    <li><a href="../index.html">← Back to the explainer</a></li>
+    <li><a href="summary.html">Lesson Plans by SMS: Research Summary</a></li>
+    <li><a href="01-platform-feasibility.html">01 — Platform Feasibility: Can an App Read SMS?</a></li>
+    <li><a href="02-message-format.html">02 — Message format, encoding and &quot;compiler&quot; design</a></li>
+    <li><a href="03-github-setup-draft.html">03: GitHub monorepo setup (draft)</a></li>
+    <li><a href="03-prior-art-github.html">03: Prior art, open-source building blocks, GitHub landscape</a></li>
+    <li><a href="04-gateways-cost-alternatives.html">04 — Sending side, cost, regulation, alternatives and use cases</a></li>
+    <li><a href="06-edu-precedents-evidence.html">06 — Teaching by SMS and phone call: programs and evidence</a></li>
+    <li><a href="07-remote-users-coverage.html">07 — Who and where: remote users and the network in Pakistan</a></li>
+    <li><a href="08-delivery-models-cost.html">08 — Delivery models and economics (educational content, voice/SMS-only areas)</a></li>
+    <li><a href="09-operators-pakistan.html">09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery)</a></li>
+    <li><a href="10-teachers-remote-pakistan.html">10 — The teachers: who they are, their phones, and what works when supporting them remotely</a></li>
+    <li><a href="11-images-over-sms.html">11 — Images: can lesson plans and quizzes carry pictures?</a></li>
+    <li><a href="12-sms-prices-pakistan.html" class="active">12 — Cheapest legitimate way to send SMS to teachers in Pakistan (real prices)</a></li>
+  </ol>
+  </details>
+</nav>
+<main class="content doc">
+<h1 id="12-cheapest-legitimate-way-to-send-sms-to-teachers-in-pakistan-real-prices">12 — Cheapest legitimate way to send SMS to teachers in Pakistan (real prices)</h1>
+<p>Research date: 2026-12-12. All prices are in PKR and <strong>exclude tax</strong> unless stated otherwise. Prices are date-stamped by the date I checked the page, or by the page's own date where it has one.
+Scope: domestic only. Text SMS goes from a Pakistani sender to teachers on Jazz, Zong, PTML (Ufone + ex-Telenor) and SCOM.
+This file extends <code>findings/04</code> (gateway table, worked example) and <code>findings/09</code> (operators, the 200-in-15-min rule, consumer bundles). It does not repeat them.
+<strong>Research was cut short on instruction.</strong> Anything I did not reach is marked "not checked". Anything that rests on one weak source is marked "unverified".</p>
+<h2 id="summary">Summary</h2>
+<ol>
+<li><strong>The cheapest published all-network A2P rates are about Rs 1.7–2.0 per SMS at volume.</strong> Retail branded resellers charge Rs 3.5–4.8. The two lowest credible published tables are:
+   - <strong>Hajana One</strong> "promotional" SMS at Rs 1.96 (10k) down to Rs 1.73 (1M+). Its "transactional" SMS is Rs 2.88 down to Rs 2.53 (<strong>unverified</strong>: a small vendor, and the totals on its page contain errors).
+   - <strong>Telenor's own Corporate Call &amp; SMS (CCSMS)</strong>, all-network "Premium Plus": Rs 3.10 pay-as-you-go, Rs 2.70 (10k), Rs 2.40 (25k), Rs 2.20 (100k), Rs 2.00 (160k–500k), Rs 1.95 (1M) and Rs 1.85 (1M+) per month. <strong>This is an archived June 2024 snapshot.</strong> The live page returned 403, and Telenor has since merged into PTML.</li>
+<li><strong>Most retail resellers cluster at Rs 3.5–4.1 per SMS</strong> (SendPK, LifetimeSMS), plus a sender-ID ("mask") fee of about Rs 2,500–5,000 one-time and Rs 5,000 a year. Offers below Rs 1 per SMS exist (Rs 0.06–0.32), but they are on stale pages (2016–2019) that still list Warid. Treat them as grey-route or defunct.</li>
+<li><strong>Jazz, Zong and Ufone publish no bulk-SMS prices.</strong> They quote on request. Historic operator rates were much lower: Zong Rs 0.10 (2013), PTCL Rs 0.42–0.70 (2014). Old rates are no guide to today's, but they show there is negotiating room.</li>
+<li><strong>Tax adds at least 19.5%.</strong> Sales tax on telecom services is 19.5%. A 15% advance income tax is also deducted on mobile recharges. Whether that 15% applies to corporate SMS credit is <strong>unverified</strong>; PTCL applied both in 2014.</li>
+<li><strong>Consumer SIM bundles cost Rs 0.004–0.02 per SMS</strong> (Ufone 20,000/month for Rs 80+tax; Telenor 10,000/month for Rs 60). Using them to broadcast is P2P-for-A2P, which operators prohibit, and the PTA 200-identical-in-15-min rule applies (see 09). That makes them suitable only for a tiny pilot, accepting the risk.</li>
+<li><strong>Replying costs teachers Rs 1.80–2.50 + tax per SMS at standard rates.</strong> That is about Rs 2.15–2.50 including tax. On a bundle it is near zero. Free replies need an operator zero-rating deal; none has been published.</li>
+<li><strong>Recommendation:</strong>
+   - <strong>Pilot:</strong> a pay-as-you-go A2P account, at Rs 3.1–3.5 per SMS, roughly Rs 15–17k a month. Do not use SIM bundles for the broadcast itself.
+   - <strong>Scale:</strong> get written quotes from PTML (ex-Telenor CCSMS), Jazz Business and Zong CBS, plus 2–3 CVAS aggregators. Use Rs 2.0 at 160k+/month as the ceiling to beat, and target Rs 1.5 or lower. That gives roughly Rs 0.5–0.67M a month for 10,000 teachers, before tax.</li>
+</ol>
+<h2 id="1-pakistani-bulk-sms-companies-sorted-cheapest-first">1. Pakistani bulk SMS companies, sorted cheapest first</h2>
+<p>Rates are the per-SMS price at the stated volume, excluding tax. "Checked" is the date I read the page.</p>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>#</th>
+<th>Company</th>
+<th>Product</th>
+<th>Cheapest rate (volume)</th>
+<th>Entry rate</th>
+<th>Setup / sender ID</th>
+<th>Validity</th>
+<th>Urdu counting</th>
+<th>Network differences</th>
+<th>API</th>
+<th>Checked / source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td>pakistansms.com</td>
+<td>"Non branded"</td>
+<td>Rs 0.06 (100k for Rs 6,000)</td>
+<td>Rs 0.06</td>
+<td>—</td>
+<td>5–45 days</td>
+<td>not stated</td>
+<td>"All networks"</td>
+<td>not stated</td>
+<td>2026-12-12. <strong>Page about 7 years old; implausible, so treat as grey route</strong> (<a href="https://pakistansms.com/pricing/" rel="noopener" target="_blank">pakistansms.com/pricing</a>)</td>
+</tr>
+<tr>
+<td>—</td>
+<td>SMSDAAK</td>
+<td>"Branded"</td>
+<td>Rs 0.28 (100k)</td>
+<td>Rs 0.32 (25k)</td>
+<td>"Free masking"</td>
+<td>6–24 months</td>
+<td>not stated</td>
+<td>Lists <strong>Warid</strong> (defunct since 2016)</td>
+<td>yes</td>
+<td>2026-12-12. <strong>Copyright 2016; stale, so treat as grey route or defunct</strong> (<a href="https://www.smsdaak.com/branded-sms-marketing-for-pakistan.html" rel="noopener" target="_blank">smsdaak.com</a>)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Nino Systems</td>
+<td>Masked, OTP allowed</td>
+<td>Rs 1.30 (100k, listed as $462)</td>
+<td>—</td>
+<td><strong>Rs 125,500 one-time setup.</strong> Masking Rs 75,500, or +Rs 95,500 without NTN</td>
+<td>1 year</td>
+<td>not stated</td>
+<td>"All network"</td>
+<td>yes</td>
+<td>2026-12-12 (<a href="https://ninosystems.org.pk/sms-packages/" rel="noopener" target="_blank">ninosystems.org.pk</a>). Setup fee kills it below about 200k SMS. <strong>Unverified</strong> small vendor</td>
+</tr>
+<tr>
+<td>2</td>
+<td>MarketSMS.pk</td>
+<td>Non-branded</td>
+<td>Rs 1.50 (100k for Rs 150,000), min 10k</td>
+<td>Rs 2.30</td>
+<td>not stated</td>
+<td>60 days</td>
+<td>not stated</td>
+<td>—</td>
+<td>—</td>
+<td>Search-result snippet only; page has an expired TLS certificate and redirects (<strong>unverified</strong>) (<a href="http://www.marketsms.pk/non-branded-sms-pricing.php" rel="noopener" target="_blank">marketsms.pk</a>)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Hajana One</strong></td>
+<td>Promotional</td>
+<td><strong>Rs 1.73 (1M)</strong>; 1.84 (100k); 1.90 (50k)</td>
+<td><strong>Rs 1.96 (10k–40k)</strong></td>
+<td>Sender mask Rs 2,500 one-time</td>
+<td><strong>1 month</strong></td>
+<td>not stated</td>
+<td>not stated</td>
+<td>yes</td>
+<td>2026-12-12 (<a href="https://www.hajanaone.com/branded-bulk-sms-service.php" rel="noopener" target="_blank">hajanaone.com</a>). The page says its totals are "reproduced from your supplied pricing sheet" and flags a wrong 500k total. <strong>Unverified</strong></td>
+</tr>
+<tr>
+<td>3b</td>
+<td>Hajana One</td>
+<td>Transactional</td>
+<td>Rs 2.53 (1M); 2.65 (50k–500k)</td>
+<td>Rs 2.88 (10k–40k)</td>
+<td>same</td>
+<td>1 month</td>
+<td>—</td>
+<td>—</td>
+<td>yes</td>
+<td>same</td>
+</tr>
+<tr>
+<td>4</td>
+<td>LifetimeSMS</td>
+<td>Short code / OTP, high volume</td>
+<td>Rs 3.50 (200k for Rs 700,000)</td>
+<td>Rs 4.80</td>
+<td>—</td>
+<td>1 year</td>
+<td>not stated</td>
+<td>all networks</td>
+<td>yes</td>
+<td>2026-12-12 (<a href="https://lifetimesms.com/short-code-pricing" rel="noopener" target="_blank">lifetimesms.com/short-code-pricing</a>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>LifetimeSMS</td>
+<td>Branded, high volume / PAYG</td>
+<td><strong>Rs 3.50 PAYG (Rs 2,000 a month)</strong>; Rs 3.50 at Rs 1.2M a year</td>
+<td>Rs 3.90 (Rs 7,000 for 1,800)</td>
+<td>Rs 5,000 per extra mask; 1–7 masks free on big plans</td>
+<td>1 month (PAYG) to 1 year</td>
+<td>not stated</td>
+<td>"All network"</td>
+<td>yes</td>
+<td>2026-12-12 (<a href="https://lifetimesms.com/branded-sms" rel="noopener" target="_blank">lifetimesms.com/branded-sms</a>). The non-branded page loaded without prices (not checked)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SendPK (also bulksms.com.pk)</td>
+<td>Branded (own sender ID)</td>
+<td>Rs 3.80 (Rs 100k for 26,315)</td>
+<td>Rs 3.90</td>
+<td><strong>Mask approval Rs 5,000 + Rs 5,000 a year</strong> (due 30 June); needs NTN</td>
+<td>1 year</td>
+<td>not stated</td>
+<td><strong>Not delivered to ported (MNP) or DND numbers by default</strong></td>
+<td>yes</td>
+<td>2026-12-12 (<a href="https://sendpk.com/price.php" rel="noopener" target="_blank">sendpk.com/price.php</a>)</td>
+</tr>
+<tr>
+<td>6b</td>
+<td>SendPK</td>
+<td>Semi-branded (shared sender)</td>
+<td>Rs 4.00</td>
+<td>Rs 4.10</td>
+<td>none; CNIC + face ID</td>
+<td>1–5 months</td>
+<td>—</td>
+<td>same MNP/DND limits; <strong>not allowed for transactional</strong></td>
+<td>yes</td>
+<td>same</td>
+</tr>
+<tr>
+<td>6c</td>
+<td>SendPK</td>
+<td>Short code 8584 (OTP)</td>
+<td>Rs 4.70</td>
+<td>Rs 4.80</td>
+<td>NTN + OTP form</td>
+<td>1 year</td>
+<td>—</td>
+<td>Reaches ported and DND numbers; "~99%" delivery</td>
+<td>yes</td>
+<td>same</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Robo SMS</td>
+<td>Marketing plans</td>
+<td>Rs 5.00 (4,000 for Rs 20,000/month)</td>
+<td>Rs 6.00</td>
+<td>Mask Rs 5,000 + Rs 5,000/yr. Short code: Rs 25,000 setup + Rs 8,000/month</td>
+<td>monthly</td>
+<td>not stated</td>
+<td>all networks</td>
+<td>yes</td>
+<td>2026-12-12 (<a href="https://robosms.pk/" rel="noopener" target="_blank">robosms.pk</a>)</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Eocean</td>
+<td>SMS API</td>
+<td>quote only</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>yes</td>
+<td>Pricing page shows $0 calculator (<a href="https://eocean.net/pricing/" rel="noopener" target="_blank">eocean.net/pricing</a>)</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Outreach</td>
+<td>—</td>
+<td>quote only</td>
+<td>—</td>
+<td>"No hidden cost"</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>(<a href="https://outreach.pk/" rel="noopener" target="_blank">outreach.pk</a>)</td>
+</tr>
+<tr>
+<td>—</td>
+<td>SMS4Connect</td>
+<td>Masked</td>
+<td>quote only</td>
+<td>—</td>
+<td>"No set up charges or fees"</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>(<a href="https://sms4connect.com/" rel="noopener" target="_blank">sms4connect.com</a>)</td>
+</tr>
+<tr>
+<td>—</td>
+<td>BrandedSMS Pakistan</td>
+<td>—</td>
+<td>quote only (form tiers 5k–100k)</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>(<a href="https://www.brandedsmspakistan.com/pricing" rel="noopener" target="_blank">brandedsmspakistan.com</a>)</td>
+</tr>
+<tr>
+<td>—</td>
+<td>ITS / Intellexal</td>
+<td>Corporate, short code, location-based</td>
+<td>quote only</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>(<a href="https://its.com.pk/" rel="noopener" target="_blank">its.com.pk</a>)</td>
+</tr>
+<tr>
+<td>—</td>
+<td>WorldCall (CVAS licensee)</td>
+<td>Branded, short code</td>
+<td>quote only; "prices exclusive of all taxes"</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>yes</td>
+<td>(<a href="https://www.worldcall.net.pk/SMS" rel="noopener" target="_blank">worldcall.net.pk/SMS</a>)</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Veevo Tech</td>
+<td>—</td>
+<td><strong>not checked</strong> (JavaScript-only site)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td>MySMS.pk</td>
+<td>—</td>
+<td><strong>not checked</strong> (domain did not resolve 2026-12-12)</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td>Telecard</td>
+<td>—</td>
+<td><strong>not checked</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Notes on the table:
+- <strong>Urdu:</strong> no vendor page I read states its Urdu rule. The industry standard is 70 characters for a single Urdu SMS and 67 per part, each part billed as one SMS (see 04). Assume Urdu is charged per part. Confirm in each quote that the same per-SMS price applies to Unicode.
+- <strong>Network:</strong> no reseller lists different prices per network. The one exception is Telenor's own "Telenor only" tier (below). SendPK's MNP/DND exclusions mean some teachers silently get nothing on its cheaper routes. Ask every vendor about MNP, DND and <strong>SCOM (0355)</strong> delivery.
+- <strong>Promotional vs transactional:</strong> Hajana's promotional route is about Rs 0.9 cheaper than its transactional route. Promotional traffic is limited to 09:00–21:00, skips DND-registered numbers, and needs opt-in (see 04/09). Lesson plans to enrolled teachers are arguably service traffic, but they can fit in the promotional window if sent during the day. Get the classification agreed in writing.</p>
+<h2 id="2-operators-own-corporate-bulk-sms">2. Operators' own corporate / bulk SMS</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Operator</th>
+<th>Product</th>
+<th>Published rate</th>
+<th>Source / date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Telenor (now PTML)</strong></td>
+<td>Corporate Call &amp; SMS (CCSMS), "Premium Plus – All Network". Monthly validity, rates excl. tax, Rs 3,000 minimum credit</td>
+<td>PAYG <strong>Rs 3.10</strong>; 10k Rs 27,000 (2.70); 25k Rs 60,000 (2.40); 50k Rs 115,000 (2.30); 100k Rs 220,000 (2.20); 160k Rs 320,000 (<strong>2.00</strong>); 500k Rs 1,000,000 (2.00); 1M Rs 1,950,000 (1.95); 1M+ <strong>Rs 1.85</strong></td>
+<td>Wayback snapshot 2024-06-23 of <a href="https://www.telenor.com.pk/business/a2p-solution/ccsms" rel="noopener" target="_blank">telenor.com.pk CCSMS</a> (<a href="http://web.archive.org/web/20240623103102/https://www.telenor.com.pk/business/a2p-solution/ccsms" rel="noopener" target="_blank">archive</a>). The live page returned 403 on 2026-12-12, so <strong>current availability under PTML is unverified</strong>. The page's FAQ also says "pricing is determined on case to case basis". English + Urdu. API available. Handset delivery reports only for Telenor numbers via the portal. Ported numbers "in most cases"</td>
+</tr>
+<tr>
+<td>Telenor (PTML)</td>
+<td>CCSMS "Premium – Telenor only" (on-net)</td>
+<td>10k 2.35; 25k 2.25; 50k 2.15; 100k 1.95; 250k 1.90</td>
+<td>same snapshot. On-net only, so useless for an all-network audience</td>
+</tr>
+<tr>
+<td>Jazz</td>
+<td>Jazz Business Campaign Management Tool (CMT): bulk SMS + voice, web/API, send and receive</td>
+<td><strong>No price published</strong></td>
+<td>Archived page 2025-06-16 (<a href="http://web.archive.org/web/20250616115234/https://jazz.com.pk/business/solutions/messaging-solutions/bulk-messages-and-notifications" rel="noopener" target="_blank">Jazz CMT</a>). The live site returned 403</td>
+</tr>
+<tr>
+<td>Zong</td>
+<td>Corporate Bulk SMS (CBS): web, SMPP/HTTPS, two-way, Urdu</td>
+<td><strong>No price.</strong> "Request for Quotation" form. Historic: Rs 0.10/SMS with a 100k minimum (2013)</td>
+<td><a href="https://www.zong.com.pk/business/corporate-bulk-sms" rel="noopener" target="_blank">zong.com.pk</a> checked 2026-12-12; <a href="https://propakistani.pk/2013/01/29/zong-revamps-its-corporate-bulk-sms-service/" rel="noopener" target="_blank">ProPakistani 2013</a></td>
+</tr>
+<tr>
+<td>Ufone (PTML)</td>
+<td>Business SMS (bilingual, prepaid one-way) and Group SMS</td>
+<td><strong>No price.</strong> Request a quotation</td>
+<td><a href="https://www.ufone.com/business/?p=23" rel="noopener" target="_blank">ufone.com/business/?p=23</a> checked 2026-12-12</td>
+</tr>
+<tr>
+<td>PTCL</td>
+<td>Corporate SMS (2014, historic)</td>
+<td>Rs 0.70 (1k) to <strong>Rs 0.42 (12k)</strong>, any network. Setup Rs 1,000. 30 days. Tax added: 19.5% FED/sales + 15% income tax</td>
+<td><a href="https://propakistani.pk/?p=49565" rel="noopener" target="_blank">ProPakistani 2014-03-14</a>. <strong>Outdated</strong>, shown only as a negotiation reference</td>
+</tr>
+<tr>
+<td>SCOM</td>
+<td>Business SMS</td>
+<td><strong>Not found / not checked</strong></td>
+<td>Contact sco.gov.pk (see 09)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Context: PTA may regulate corporate SMS prices.</strong> A PTA consultation paper (2026-06-04) proposes treating corporate SMS as a relevant market. Its preliminary view is that each operator has significant market power over delivery to its own subscribers. Comments closed 2026-06-19, and no decision has been found. The paper publishes no prices. Buying routes are either direct from an operator or through a licensed CVAS aggregator (<a href="https://pakera.pk/corporate-bulk-sms-pta-market-review-cvas-aggregator-pakistan/" rel="noopener" target="_blank">pakera.pk, 2026-10-17</a>; <a href="https://www.pta.gov.pk/assets/media/2026-06-04-2026-06-04-~-Consultation-Paper-Corporate-SMS-Relevant-Market-SMP-Determination-Final.pdf" rel="noopener" target="_blank">PTA paper PDF</a>, which I could not open because of a TLS error). If PTA follows through, operator wholesale rates could come down. That gives you a reason to sign short contracts.</p>
+<p><strong>Tax:</strong> 19.5% sales tax on mobile services, a 15% advance income tax on recharges, and a 2.5% regulatory duty. That is a 37% total burden on consumers according to Frontier Economics, May 2026 (<a href="https://profit.pakistantoday.com.pk/2026/05/26/pakistans-37-tax-on-mobile-services-among-worlds-highest-uk-consultancy-warns" rel="noopener" target="_blank">Profit 2026-05-26</a>). The 2026-27 budget left the rates in place: operators were still asking for cuts after it (<a href="https://propakistani.pk/2026/06/15/telcos-welcome-new-budget-but-ask-govt-to-cut-mobile-taxes/" rel="noopener" target="_blank">ProPakistani 2026-06-15</a>). For corporate SMS, assume <strong>+19.5%</strong>. The 15% advance tax may also apply (<strong>unverified</strong>), although it is normally adjustable against income tax for tax-filers and may not apply to a tax-exempt NGO.</p>
+<h2 id="3-consumer-sim-bundles-effective-rs-per-sms">3. Consumer SIM bundles: effective Rs per SMS</h2>
+<p>These are retail prices from ProPakistani package pages. Those pages show "last updated 2026-06-06" under a "December 2026" title, and their figures conflict internally. Treat them as approximate.</p>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Network</th>
+<th>Bundle</th>
+<th>Price</th>
+<th>SMS</th>
+<th>Validity</th>
+<th>Rs/SMS</th>
+<th>Scope</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ufone</td>
+<td>Monthly SMS (code 607)</td>
+<td>Rs 80 + tax (≈Rs 95.6)</td>
+<td>20,000</td>
+<td>30 days</td>
+<td><strong>≈0.005</strong></td>
+<td>all networks (per page body)</td>
+<td><a href="https://propakistani.pk/packages/ufone-packages/ufone-sms-packages/" rel="noopener" target="_blank">ProPakistani Ufone</a></td>
+</tr>
+<tr>
+<td>Ufone</td>
+<td>Weekly SMS (608)</td>
+<td>Rs 10 + tax (≈Rs 11.95)</td>
+<td>1,200</td>
+<td>7 days</td>
+<td>≈0.010</td>
+<td>all networks</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Ufone</td>
+<td>Daily on-net (611)</td>
+<td>Rs 2 + tax</td>
+<td>500</td>
+<td>1 day</td>
+<td>≈0.005</td>
+<td><strong>on-net only</strong> (Ufone, Telenor, PTCL)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Telenor</td>
+<td>Monthly SMS Bundle</td>
+<td>Rs 60</td>
+<td>10,000</td>
+<td>30 days</td>
+<td><strong>0.006</strong></td>
+<td>scope not stated</td>
+<td><a href="https://propakistani.pk/packages/telenor-packages/telenor-sms-packages/" rel="noopener" target="_blank">ProPakistani Telenor</a></td>
+</tr>
+<tr>
+<td>Telenor</td>
+<td>Weekly SMS Bundle</td>
+<td>Rs 17</td>
+<td>2,000</td>
+<td>7 days</td>
+<td>0.0085</td>
+<td>not stated</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Jazz</td>
+<td>Weekly SMS + WhatsApp</td>
+<td>Rs 34 incl. tax</td>
+<td>1,500</td>
+<td>7 days</td>
+<td>0.023</td>
+<td>all networks (per 04)</td>
+<td><a href="https://propakistani.pk/packages/mobilink-jazz-packages/mobilink-sms-packages/" rel="noopener" target="_blank">ProPakistani Jazz</a>. Jazz monthly SMS prices conflict (Rs 60–180), <strong>unverified</strong></td>
+</tr>
+<tr>
+<td>Zong</td>
+<td>Weekly SMS + WhatsApp</td>
+<td>Rs 60</td>
+<td>1,300</td>
+<td>7 days</td>
+<td>0.046</td>
+<td>not stated</td>
+<td><a href="https://propakistani.pk/packages/zong-packages/zong-sms-packages/" rel="noopener" target="_blank">ProPakistani Zong</a></td>
+</tr>
+<tr>
+<td>Zong</td>
+<td>Monthly 500/day (see 04/09)</td>
+<td>Rs 150</td>
+<td>~15,000</td>
+<td>30 days</td>
+<td>0.010</td>
+<td>—</td>
+<td>see 09</td>
+</tr>
+<tr>
+<td>SCOM</td>
+<td>Monthly 20,000 SMS + 300MB WhatsApp</td>
+<td>Rs 50</td>
+<td>20,000</td>
+<td>30 days</td>
+<td>0.0025</td>
+<td>not stated</td>
+<td><a href="https://skardu.pk/?p=6050" rel="noopener" target="_blank">skardu.pk 2024-04-22</a>, <strong>unverified / stale</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Limits that make these unusable for broadcast at scale:</strong>
+- The PTA 200-identical-SMS-in-15-minutes rule leads to SMS suspension, then a permanent block on repeat (see 09).
+- "Fair-usage" clauses apply.
+- Many bundles are on-net only, or don't say.
+- Operators prohibit P2P-for-A2P traffic (see 04/09).
+- The 150-teacher pilot needs about <strong>225 SMS/day</strong> (see section 5). On one SIM, that is above the "≤150 recipients/SIM/day" guideline in 09. On 2 SIMs (2 CNICs), paced at under 100 per 15 minutes, it fits under the PTA rule. It is still against operator terms.</p>
+<h2 id="4-reply-side-what-teachers-pay">4. Reply side: what teachers pay</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Route</th>
+<th>Teacher pays (per SMS)</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long number (normal 03xx), no bundle</td>
+<td><strong>Jazz Rs 2.50</strong>; <strong>Zong Rs 1.80 + tax</strong>; <strong>Telenor Rs 1.80 + tax</strong>; <strong>Ufone Rs 2.03 + tax</strong>. With 19.5% tax: about Rs 2.15–2.50</td>
+<td><a href="https://www.techjuice.pk/pta-data-exposes-pakistans-punishing-prepaid-rates-jazz-charges-rs5-per-mb-telenor-rs4/" rel="noopener" target="_blank">TechJuice, citing PTA tariff data updated 2026-09-30</a>. On-net vs off-net not distinguished. Also, 15% withholding tax is taken off every recharge</td>
+</tr>
+<tr>
+<td>Long number, on a bundle</td>
+<td>about Rs 0.005–0.05 (section 3). On-net-only bundles do not cover a reply to another network's number</td>
+<td>section 3</td>
+</tr>
+<tr>
+<td>Short code (8xxx/9xxx)</td>
+<td>Set by each operator's SLA with the CVAS holder: zero-rated, standard or premium. <strong>No published rate found.</strong> A Wikipedia claim of Rs 5–25 is unsourced</td>
+<td><a href="https://en.wikipedia.org/wiki/Short_code" rel="noopener" target="_blank">Wikipedia: Short code</a> (unverified); PTA SOP in 09</td>
+</tr>
+<tr>
+<td>Vendor short codes (SendPK 8584, LifetimeSMS)</td>
+<td>Sold as one-way OTP. Inbound/MO pricing <strong>not checked</strong></td>
+<td><a href="https://sendpk.com/price.php" rel="noopener" target="_blank">sendpk.com/price.php</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>At 1 reply per school day (22 a month), a teacher without a bundle pays about <strong>Rs 47–55 a month</strong>. That is a real barrier for a teacher in a remote area.</p>
+<p><strong>Options for free or cheap replies:</strong>
+1. <strong>Negotiate a zero-rated (toll-free MO) short code</strong> with each operator. Uganda's EduTrac did this (see 04). Ask for it in every operator quote. No Pakistani price was found.
+2. <strong>Receive on your own long-number SIM</strong> in a modem (inbound is legitimate, per 09), and <strong>reimburse teachers</strong>: a monthly airtime top-up, or paying for a cheap SMS bundle (Ufone Rs 95.6 or Telenor Rs 60 a month). How to do bulk airtime top-up is not checked.
+3. <strong>Missed-call acknowledgement:</strong> the teacher gives a missed call to a number, which is free because unanswered calls are not charged. This only carries a yes/no "received" signal. SendPK sells "missed call verification, free until the call is answered" (<a href="https://sendpk.com/" rel="noopener" target="_blank">sendpk.com</a>). Its suitability as an acknowledgement channel is <strong>unverified</strong>.
+4. A toll-free 0800 IVR for voice replies is free from mobiles since Feb 2026 (see 09). This is voice, not SMS.</p>
+<h2 id="5-monthly-cost-table">5. Monthly cost table</h2>
+<p><strong>Load assumptions:</strong>
+- 22 school days a month.
+- Teachers split 50% Android and 50% keypad. <strong>This split is my assumption; replace it with real numbers.</strong>
+- Android teachers get 2 coded SMS a day, each one segment (≤160 GSM-7 characters), so 44 segments a month.
+- Keypad teachers get 1 Urdu SMS a day of ≤70 characters, one segment, so 22 a month. If an Urdu message runs to 2 parts, the keypad cost doubles.
+- Average: <strong>33 billable SMS per teacher per month</strong>.</p>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Teachers</th>
+<th>SMS/day</th>
+<th>SMS/month</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>150 (pilot)</td>
+<td>75×2 + 75×1 = 225</td>
+<td>225 × 22 = <strong>4,950</strong></td>
+</tr>
+<tr>
+<td>1,000</td>
+<td>1,500</td>
+<td><strong>33,000</strong></td>
+</tr>
+<tr>
+<td>10,000</td>
+<td>15,000</td>
+<td><strong>330,000</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>All costs below exclude tax. Add 19.5% for sales tax.</p>
+<h3 id="pilot-150-teachers-4950-smsmonth">Pilot: 150 teachers, 4,950 SMS/month</h3>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Route</th>
+<th>Math</th>
+<th>Rs/month</th>
+<th>Incl. 19.5%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Own SIM bundles (2 Ufone SIMs, monthly 20k bundle each)</td>
+<td>2 × Rs 95.6 (tax incl.)</td>
+<td><strong>≈Rs 191</strong></td>
+<td>(incl.)</td>
+</tr>
+<tr>
+<td>Telenor/PTML CCSMS PAYG @ 3.10 (2024 rate)</td>
+<td>4,950 × 3.10</td>
+<td><strong>Rs 15,345</strong></td>
+<td>Rs 18,337</td>
+</tr>
+<tr>
+<td>LifetimeSMS PAYG @ 3.50</td>
+<td>4,950 × 3.50</td>
+<td>Rs 17,325</td>
+<td>Rs 20,703</td>
+</tr>
+<tr>
+<td>SendPK branded @ 3.82 (Rs 50k package lasts about 2.6 months)</td>
+<td>4,950 × 3.82 (+ Rs 5,000 mask, once)</td>
+<td>Rs 18,909</td>
+<td>Rs 22,596</td>
+</tr>
+<tr>
+<td>Hajana promotional, 10k minimum package (half unused)</td>
+<td>1 × Rs 19,550 (1-month validity)</td>
+<td>Rs 19,550 (effective 3.95/SMS)</td>
+<td>Rs 23,362</td>
+</tr>
+</tbody>
+</table></div>
+<p>Own SIMs are about 80x cheaper, but they break operator terms. They also risk suspension of the SIMs that teachers reply to. Use them at most for a 2–4 week technical trial with about 20–50 teachers.</p>
+<h3 id="1000-teachers-33000-smsmonth">1,000 teachers: 33,000 SMS/month</h3>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Route</th>
+<th>Math</th>
+<th>Rs/month</th>
+<th>Incl. 19.5%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hajana promotional, 40k package (<strong>unverified</strong>)</td>
+<td>1 × Rs 78,200 (1.96 × 40k; 7k unused)</td>
+<td><strong>Rs 78,200</strong> (effective 2.37)</td>
+<td>Rs 93,449</td>
+</tr>
+<tr>
+<td>Telenor/PTML CCSMS (2024 rates)</td>
+<td>25k package Rs 60,000 + 8,000 PAYG × 3.10 = Rs 24,800</td>
+<td><strong>Rs 84,800</strong> (effective 2.57)</td>
+<td>Rs 101,336</td>
+</tr>
+<tr>
+<td>Hajana transactional, 40k package</td>
+<td>Rs 115,000</td>
+<td>Rs 115,000</td>
+<td>Rs 137,425</td>
+</tr>
+<tr>
+<td>LifetimeSMS @ 3.50</td>
+<td>33,000 × 3.50</td>
+<td>Rs 115,500</td>
+<td>Rs 138,023</td>
+</tr>
+<tr>
+<td>SendPK branded @ 3.80</td>
+<td>33,000 × 3.80</td>
+<td>Rs 125,400</td>
+<td>Rs 149,853</td>
+</tr>
+<tr>
+<td>Operator direct, negotiated (target Rs 1.50, <strong>hypothetical</strong>)</td>
+<td>33,000 × 1.50</td>
+<td>Rs 49,500</td>
+<td>Rs 59,153</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="10000-teachers-330000-smsmonth">10,000 teachers: 330,000 SMS/month</h3>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Route</th>
+<th>Math</th>
+<th>Rs/month</th>
+<th>Incl. 19.5%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nino Systems @ 1.30 (<strong>unverified</strong>; + Rs 125,500 setup, once)</td>
+<td>330,000 × 1.30</td>
+<td>Rs 429,000</td>
+<td>Rs 512,655</td>
+</tr>
+<tr>
+<td>Hajana promotional (<strong>unverified</strong>)</td>
+<td>3 × 100k @ 1.84 (Rs 552,000) + 30k @ 1.96 (Rs 58,650)</td>
+<td><strong>Rs 610,650</strong> (effective 1.85)</td>
+<td>Rs 729,727</td>
+</tr>
+<tr>
+<td>Telenor/PTML CCSMS (2024 rates)</td>
+<td>2 × 160k @ 2.00 (Rs 640,000) + 10k package Rs 27,000</td>
+<td><strong>Rs 667,000</strong> (effective 2.02)</td>
+<td>Rs 797,065</td>
+</tr>
+<tr>
+<td>Hajana transactional</td>
+<td>3 × 100k @ 2.65 (Rs 793,500) + 30k @ 2.88 (Rs 86,250)</td>
+<td>Rs 879,750</td>
+<td>Rs 1,051,301</td>
+</tr>
+<tr>
+<td>LifetimeSMS high volume @ 3.50</td>
+<td>330,000 × 3.50</td>
+<td>Rs 1,155,000</td>
+<td>Rs 1,380,225</td>
+</tr>
+<tr>
+<td>SendPK branded @ 3.80</td>
+<td>330,000 × 3.80</td>
+<td>Rs 1,254,000</td>
+<td>Rs 1,498,530</td>
+</tr>
+<tr>
+<td>Operator direct, negotiated (target Rs 1.50, <strong>hypothetical</strong>)</td>
+<td>330,000 × 1.50</td>
+<td>Rs 495,000</td>
+<td>Rs 591,525</td>
+</tr>
+<tr>
+<td>Operator direct, negotiated (Rs 1.00, <strong>hypothetical</strong>)</td>
+<td>330,000 × 1.00</td>
+<td>Rs 330,000</td>
+<td>Rs 394,350</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The biggest lever is design, not the vendor.</strong> If Urdu keypad messages run to 2 parts, the 10,000-teacher bill rises by 50% (the average goes from 33 to 44 SMS per teacher). If you send Android coded SMS only to devices that have not synced recently (see 04), it can fall by half or more.</p>
+<h2 id="6-cheapest-option-recommendation">6. Cheapest option: recommendation</h2>
+<p><strong>Pilot (150 teachers):</strong>
+- Open a <strong>pay-as-you-go A2P account</strong> with no monthly minimum. Candidates:
+  - PTML/Telenor CCSMS at about Rs 3.10 if still sold. Its minimum is Rs 3,000 credit.
+  - LifetimeSMS at Rs 3.50.
+  - Hajana once its rates are verified. Its 10k minimum makes it <strong>not</strong> cheaper at pilot volume.
+- Budget <strong>about Rs 15–20k a month (Rs 18–23k with tax)</strong>.
+- Skip the branded mask at first. A mask costs Rs 2,500–5,000, takes time, and Ufone/Telenor rewrite alphanumeric IDs anyway (04). The app should authenticate by message body, not sender ID.
+- For replies, use one long-number SIM in a modem and reimburse teachers with a monthly SMS bundle, about Rs 60–96 per teacher (Rs 9–14k for 150).
+- Own-SIM broadcast is the absolute cheapest, at about Rs 200 a month. It is <strong>not legitimate</strong> for A2P, so limit it to a short technical test.</p>
+<p><strong>Scale (1,000 to 10,000 teachers):</strong> a direct operator or CVAS contract. Published all-network floors are about <strong>Rs 2.0 at 160k+/month</strong> (Telenor CCSMS 2024) and <strong>Rs 1.73–1.96</strong> (Hajana promotional, unverified). Expected spend for 10,000 teachers is <strong>Rs 0.6–0.67M a month before tax</strong> at published rates. A negotiated Rs 1.0–1.5 would bring it to Rs 0.33–0.5M.</p>
+<p><strong>How to negotiate lower:</strong>
+1. <strong>Quote round.</strong> Send the same written RFQ to PTML (CCSMS/Ufone Business), Jazz Business (CMT), Zong CBS, and 3+ CVAS aggregators: Hajana One, LifetimeSMS, Eocean, ITS, Outreach, WorldCall. Include the monthly volume, Urdu share, required <strong>SCOM, MNP and DND delivery</strong>, two-way needs, and an annual commitment. Use Telenor's published Rs 2.00 at 160k as the anchor to beat.
+2. <strong>Commit volume.</strong> Monthly-validity packages waste unused credit. Ask for annual validity, or a monthly commitment with rollover.
+3. <strong>Non-masking or shared sender.</strong> Non-branded and promotional routes are listed at 30–50% less: Hajana promotional 1.96 vs transactional 2.88; MarketSMS non-branded 1.50 vs about Rs 3.8 branded. Since the app ignores the sender ID, accept a numeric or shared sender if delivery reports hold up.
+4. <strong>Ask for a transactional/service classification</strong> so messages are not held to 9am–9pm and DND. Be aware it is priced higher at Hajana. Weigh that against sending lesson SMS in daytime on the cheaper promotional route.
+5. <strong>Education/NGO rate.</strong> No published NGO or education discount was found (<strong>not checked in depth</strong>). Ask operators' CSR/foundation arms (Jazz has education precedents; see 09), and ask for zero-rated replies in the same deal.
+6. <strong>Keep contracts short (6–12 months)</strong> while PTA's corporate-SMS market review is pending. A regulated wholesale rate could reduce prices.
+7. <strong>Pilot-test delivery before committing.</strong> The cheapest routes (SendPK-style semi-branded, sub-Rs 1 offers) skip ported and DND numbers or look like grey routes. A route that silently drops 10% of teachers is not cheaper.</p>
+<h2 id="gaps-not-checked-or-unverified">Gaps (not checked or unverified)</h2>
+<ul>
+<li>Live (2026) Telenor/PTML CCSMS prices.</li>
+<li>Jazz, Zong, Ufone and SCOM quotes.</li>
+<li>Veevo Tech, Telecard, MySMS.pk, Eocean SMS rates.</li>
+<li>LifetimeSMS non-branded prices.</li>
+<li>Each vendor's Urdu/Unicode billing rule.</li>
+<li>Inbound/short-code MO prices.</li>
+<li>Whether the 15% advance tax applies to corporate SMS.</li>
+<li>NGO discounts.</li>
+<li>Final status of PTA's corporate-SMS market decision.</li>
+</ul>
+<p class="note">Rendered from <code>findings/12-sms-prices-pakistan.md</code>. Every factual claim links to its source;
+claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>
+</main>
+</div>
+</body>
+</html>

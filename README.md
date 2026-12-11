@@ -30,6 +30,7 @@ See `reports/SUMMARY.md`.
 9. `findings/09-operators-pakistan.md`: every Pakistani operator, private SIMs, spam
 10. `findings/10-teachers-remote-pakistan.md`: remote teachers, their phones and needs, teacher-support evidence
 11. `findings/11-images-over-sms.md`: whether lesson plans and quizzes can carry pictures
+12. `findings/12-sms-prices-pakistan.md`: real SMS prices, cheapest option
 
 Outputs: `reports/SUMMARY.md` (verdict + recommendation), `SETUP.md` (GitHub/dev setup), and
 `site/`: an explainer website with a live demo and every research file rendered in full (`site/research/`, built by

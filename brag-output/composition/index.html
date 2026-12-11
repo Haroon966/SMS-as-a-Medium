@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Lesson Plans by SMS — brag</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Source Serif 4"; src: url("assets/fonts/SourceSerif4-var.woff2") format("woff2"); font-weight: 200 900; }
+      @font-face { font-family: "IBM Plex Sans"; src: url("assets/fonts/IBMPlexSans-var.woff2") format("woff2"); font-weight: 100 700; }
+      @font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/IBMPlexMono-500-latin.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Noto Naskh Arabic"; src: url("assets/fonts/NotoNaskhArabic-var.woff2") format("woff2"); font-weight: 400 700; }
+
+      :root {
+        --paper: #fbfaf7; --white: #ffffff; --ink: #1c2130; --ink-2: #4b5264; --ink-3: #6c7283;
+        --rule: #e3dfd5; --accent: #0d6e57; --tint: #e5f1ec; --mid: #95580a; --mid-tint: #fbf1e1;
+        --serif: "Source Serif 4", Georgia, serif;
+        --sans: "IBM Plex Sans", system-ui, sans-serif;
+        --mono: "IBM Plex Mono", monospace;
+        --urdu: "Noto Naskh Arabic", serif;
+      }
+      body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--paper); }
+      .clip { position: absolute; inset: 0; }
+      .inner { position: absolute; inset: 0; }
+
+      /* shared */
+      .eyebrow { font-family: var(--sans); font-weight: 600; font-size: 28px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 22px; }
+      .h { font-family: var(--serif); font-weight: 600; font-size: 84px; line-height: 1.08; letter-spacing: -0.015em; margin: 0; color: var(--ink); }
+      .sub { font-family: var(--sans); font-size: 34px; line-height: 1.4; color: var(--ink-2); margin: 26px 0 0; }
+
+      /* scene 1 */
+      #s1 .inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 56px; padding-bottom: 120px; }
+      .bars { display: flex; align-items: flex-end; gap: 22px; height: 220px; }
+      .bar { width: 54px; border-radius: 10px; background: var(--rule); position: relative; overflow: hidden; }
+      .bar .fill { position: absolute; inset: 0; background: var(--accent); }
+      .pill { display: inline-block; font-family: var(--sans); font-size: 38px; font-weight: 500; color: var(--ink-3); border: 2px solid var(--rule); border-radius: 999px; padding: 12px 34px; position: relative; }
+      .pill .strike { position: absolute; left: 18px; right: 18px; top: 50%; height: 4px; margin-top: -2px; background: #b3261e; border-radius: 2px; transform-origin: left center; }
+      .row1 { display: flex; align-items: center; gap: 48px; }
+      #s1 .h { font-size: 104px; text-align: center; }
+
+      /* phone scenes */
+      .split { display: flex; align-items: center; justify-content: center; gap: 120px; padding: 0 120px 140px; height: 100%; box-sizing: border-box; }
+      .copy { width: 720px; }
+      .phone { width: 520px; height: 820px; border-radius: 56px; background: var(--ink); padding: 16px; box-sizing: border-box; flex: none; }
+      .screen { width: 100%; height: 100%; border-radius: 42px; background: #f3f1ec; overflow: hidden; position: relative; }
+      .ph-head { height: 96px; background: var(--white); border-bottom: 1px solid var(--rule); display: flex; align-items: center; gap: 16px; padding: 0 28px; }
+      .avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: var(--white); font-family: var(--sans); font-weight: 600; font-size: 22px; display: flex; align-items: center; justify-content: center; }
+      .ph-name { font-family: var(--sans); font-weight: 600; font-size: 26px; color: var(--ink); }
+      .ph-meta { font-family: var(--sans); font-size: 18px; color: var(--ink-3); }
+      .msgs { position: absolute; left: 22px; right: 22px; top: 126px; }
+      .bubble { position: absolute; left: 0; width: 440px; background: var(--white); border: 1px solid var(--rule); border-radius: 22px 22px 22px 6px; padding: 18px 22px; box-sizing: border-box; font-family: var(--mono); font-size: 25px; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+      .bubble b { color: var(--accent); font-weight: 500; }
+      .bubble .t { display: block; font-family: var(--sans); font-size: 16px; color: var(--ink-3); margin-top: 8px; }
+
+      /* compiled card */
+      .card { position: absolute; left: 22px; right: 22px; top: 140px; background: var(--white); border: 1px solid var(--rule); border-radius: 26px; padding: 30px 32px; box-sizing: border-box; direction: rtl; text-align: right; }
+      .card .ttl { font-family: var(--urdu); font-weight: 700; font-size: 33px; line-height: 1.6; color: var(--ink); margin: 0 0 8px; }
+      .card .ln { font-family: var(--urdu); font-size: 28px; line-height: 1.9; color: var(--ink-2); margin: 0; border-top: 1px solid var(--rule); padding-top: 6px; }
+      .card .ln span { color: var(--accent); font-weight: 600; }
+      .ok { position: absolute; left: 22px; right: 22px; top: 560px; display: flex; justify-content: center; }
+      .ok span { font-family: var(--sans); font-weight: 600; font-size: 28px; color: var(--accent); background: var(--tint); border-radius: 999px; padding: 12px 28px; }
+
+      /* scene 4 */
+      #s4 .inner { display: flex; flex-direction: column; justify-content: center; padding: 0 220px 150px; }
+      .cost { margin-top: 70px; display: flex; flex-direction: column; gap: 56px; }
+      .lbl { font-family: var(--sans); font-size: 32px; color: var(--ink-2); margin: 0 0 14px; }
+      .track { display: flex; align-items: center; gap: 28px; height: 84px; }
+      .cbar { height: 84px; border-radius: 12px; flex: none; transform-origin: left center; }
+      .amt { font-family: var(--serif); font-weight: 600; font-size: 64px; color: var(--ink); }
+
+      /* scene 5 */
+      #s5 .inner { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 140px; }
+      #s5 .h { font-size: 128px; text-align: center; }
+      .rule { width: 160px; height: 6px; border-radius: 3px; background: var(--accent); margin: 40px 0 0; transform-origin: center; }
+      #s5 .sub { text-align: center; font-size: 38px; }
+
+      /* captions */
+      .cap { position: absolute; top: auto; left: 0; right: 0; bottom: 52px; display: flex; justify-content: center; align-items: flex-end; }
+      .cap p { margin: 0; direction: rtl; font-family: var(--urdu); font-size: 46px; line-height: 1.7; color: var(--ink); background: rgba(255,255,255,0.92); border: 1px solid var(--rule); border-radius: 18px; padding: 6px 36px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="25">
+
+      <!-- Scene 1: Signal -->
+      <section id="s1" class="clip" data-start="0" data-duration="5.8" data-track-index="0">
+        <div class="inner" id="s1i">
+          <div class="row1">
+            <div class="bars">
+              <div class="bar" style="height:60px"><div class="fill" id="b1"></div></div>
+              <div class="bar" style="height:100px"><div class="fill" id="b2"></div></div>
+              <div class="bar" style="height:140px"><div class="fill" id="b3"></div></div>
+              <div class="bar" style="height:180px"><div class="fill" id="b4"></div></div>
+              <div class="bar" style="height:220px"><div class="fill" id="b5"></div></div>
+            </div>
+            <div class="pill" id="pill">Mobile data<div class="strike" id="strike"></div></div>
+          </div>
+          <h1 class="h" id="s1h">No internet. Still a signal.</h1>
+        </div>
+      </section>
+
+      <!-- Scene 2: Parts arrive -->
+      <section id="s2" class="clip" data-start="5.8" data-duration="5.2" data-track-index="0">
+        <div class="inner" id="s2i">
+          <div class="split">
+            <div class="copy" id="s2c">
+              <p class="eyebrow">How it travels</p>
+              <h2 class="h">One lesson plan, three coded SMS.</h2>
+              <p class="sub">Parts can arrive in any order. The app keeps each one by its number.</p>
+            </div>
+            <div class="phone" id="s2p">
+              <div class="screen">
+                <div class="ph-head" data-layout-ignore><div class="avatar">TA</div><div><div class="ph-name">Lesson SMS</div><div class="ph-meta">Text message</div></div></div>
+                <div class="msgs" data-layout-ignore>
+                  <div class="bubble" id="m2" style="top:0"><b>#TA1.K7Q2.2/3</b>.R.F4CfWqmTTMF-IkeefprdJnC3EcOBf…<span class="t">9:41</span></div>
+                  <div class="bubble" id="m1" style="top:190px"><b>#TA1.K7Q2.1/3</b>.R.AQFrHAtAEJJNj8FKw0AQhh9l5wWC…<span class="t">9:41</span></div>
+                  <div class="bubble" id="m3" style="top:380px"><b>#TA1.K7Q2.3/3</b>.R.RLu8YMnXo6gIB7lOoFJRkpcU1GUr…<span class="t">9:42</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 3: Compile -->
+      <section id="s3" class="clip" data-start="11" data-duration="4.2" data-track-index="0">
+        <div class="inner" id="s3i">
+          <div class="split">
+            <div class="copy">
+              <p class="eyebrow">Compiled in the app</p>
+              <h2 class="h">Joined, checked, ready to teach.</h2>
+              <p class="sub">A signature check stops fake messages.</p>
+            </div>
+            <div class="phone">
+              <div class="screen">
+                <div class="ph-head" data-layout-ignore><div class="avatar">TA</div><div><div class="ph-name">Lesson SMS</div><div class="ph-meta">3 of 3 parts</div></div></div>
+                <div class="msgs" id="s3m" data-layout-ignore>
+                  <div class="bubble" id="n2" style="top:0"><b>#TA1.K7Q2.2/3</b>.R.F4CfWqmTTMF-IkeefprdJnC3EcOBf…<span class="t">9:41</span></div>
+                  <div class="bubble" id="n1" style="top:190px"><b>#TA1.K7Q2.1/3</b>.R.AQFrHAtAEJJNj8FKw0AQhh9l5wWC…<span class="t">9:41</span></div>
+                  <div class="bubble" id="n3" style="top:380px"><b>#TA1.K7Q2.3/3</b>.R.RLu8YMnXo6gIB7lOoFJRkpcU1GUr…<span class="t">9:42</span></div>
+                </div>
+                <div class="card" id="card">
+                  <p class="ttl">سبق ۷: دو ہندسوں کی جمع</p>
+                  <p class="ln"><span>مقصد:</span> بچے دو ہندسوں کی جمع کریں</p>
+                  <p class="ln"><span>سرگرمی:</span> دس منٹ، جوڑیوں میں</p>
+                  <p class="ln"><span>کوئز:</span> تین سوال</p>
+                </div>
+                <div class="ok" id="ok"><span>✓ 3/3 parts · verified</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 4: Cost -->
+      <section id="s4" class="clip" data-start="15.2" data-duration="4.5" data-track-index="0">
+        <div class="inner" id="s4i">
+          <p class="eyebrow">Cost per teacher, per month</p>
+          <h2 class="h">Load once. Unlock by SMS.</h2>
+          <div class="cost">
+            <div>
+              <p class="lbl">Full lesson plans as plain Urdu SMS</p>
+              <div class="track"><div class="cbar" id="cb1" style="width:1140px;background:var(--mid)"></div><div class="amt" id="ca1">Rs 380</div></div>
+            </div>
+            <div>
+              <p class="lbl">Load once + unlock by SMS (Android)</p>
+              <div class="track"><div class="cbar" id="cb2" style="width:90px;background:var(--accent)"></div><div class="amt" id="ca2">Rs 30</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 5: Outro -->
+      <section id="s5" class="clip" data-start="19.7" data-duration="5.3" data-track-index="0">
+        <div class="inner" id="s5i">
+          <h1 class="h" id="s5h">Lesson Plans by SMS</h1>
+          <div class="rule" id="s5r"></div>
+          <p class="sub" id="s5s">Next: an 8-week pilot with about 150 remote teachers</p>
+        </div>
+      </section>
+
+      <!-- Urdu captions (mirror the voiceover) -->
+      <div id="c1" class="clip cap" data-start="0.3" data-duration="5.4" data-track-index="1"><p id="c1p">دور کے اسکولوں میں انٹرنیٹ نہیں، مگر فون کا سگنل موجود ہے</p></div>
+      <div id="c2" class="clip cap" data-start="6" data-duration="4.9" data-track-index="1"><p id="c2p">اس لیے سبق ایس ایم ایس میں آتا ہے، کئی ٹکڑوں میں</p></div>
+      <div id="c3" class="clip cap" data-start="11.2" data-duration="3.9" data-track-index="1"><p id="c3p">ایپ یہ ٹکڑے جوڑ کر پورا سبق بنا دیتی ہے</p></div>
+      <div id="c4" class="clip cap" data-start="15.4" data-duration="4.2" data-track-index="1"><p id="c4p">خرچ: صرف تیس روپے فی استاد، ہر مہینے</p></div>
+      <div id="c5" class="clip cap" data-start="19.9" data-duration="4.6" data-track-index="1"><p id="c5p">اگلا قدم: ڈیڑھ سو اساتذہ کے ساتھ تجربہ</p></div>
+
+      <!-- Audio -->
+      <audio id="vo" data-start="0" data-duration="25" data-track-index="3" data-volume="1" src="assets/voiceover.wav"></audio>
+      <audio id="bg-music" data-start="0" data-duration="25" data-track-index="10" data-volume="1"
+        data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0},{"t":0.8,"v":0.13},{"t":23.3,"v":0.13},{"t":23.8,"v":0.3},{"t":24.2,"v":0.3},{"t":25,"v":0}]}]}'
+        src="assets/music/happy-beats-business-moves-vol-12-by-ende-dot-app.mp3"></audio>
+      <audio id="sfx-1" data-start="6.55" data-duration="0.11" data-track-index="11" data-volume="0.55" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-2" data-start="7.55" data-duration="0.19" data-track-index="12" data-volume="0.55" src="assets/sfx/interface/drop_002.ogg"></audio>
+      <audio id="sfx-3" data-start="8.68" data-duration="0.11" data-track-index="13" data-volume="0.55" src="assets/sfx/interface/drop_001.ogg"></audio>
+      <audio id="sfx-4" data-start="22.9" data-duration="0.13" data-track-index="14" data-volume="0.5" src="assets/sfx/interface/bong_001.ogg"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const E = "power3.out";
+
+      // Scene 1 — signal bars fill one by one, data struck through
+            ["#b1", "#b2", "#b3", "#b4", "#b5"].forEach((id, i) => {
+        tl.fromTo(id, { yPercent: 100 }, { yPercent: 0, duration: 0.45, ease: E }, 0.6 + i * 0.28);
+      });
+      tl.fromTo("#pill", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5, ease: E }, 1.4);
+      tl.fromTo("#strike", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power2.inOut" }, 2.3);
+      tl.to("#s1i", { opacity: 0, duration: 0.4 }, 5.4);
+
+      // Scene 2 — coded parts land out of order
+      tl.fromTo("#s2c", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: E }, 5.9);
+      tl.fromTo("#s2p", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: E }, 5.95);
+      // beat-grid: 6.56 / 7.64 ; beat-locked: 8.74s
+      tl.fromTo("#m2", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: E }, 6.56);
+      tl.fromTo("#m1", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: E }, 7.64);
+      tl.fromTo("#m3", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: E }, 8.74);
+      tl.to("#s2c", { opacity: 0, duration: 0.35 }, 10.65);
+
+      // Scene 3 — sort into order, then fold into the lesson plan
+      tl.fromTo("#s3i .copy", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, 11.05);
+      tl.fromTo("#n1", { y: 0 }, { y: -190, duration: 0.55, ease: "power2.inOut" }, 11.3);
+      tl.fromTo("#n2", { y: 0 }, { y: 190, duration: 0.55, ease: "power2.inOut" }, 11.3);
+      tl.to("#s3m", { opacity: 0, scale: 0.92, duration: 0.4, ease: "power2.in" }, 12.1);
+      // beat-grid: 12.55s
+      tl.fromTo("#card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 12.5);
+      tl.fromTo("#ok", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: E }, 12.95);
+      tl.to("#s3i", { opacity: 0, duration: 0.25 }, 14.95);
+
+      // Scene 4 — cost bars
+      tl.fromTo("#s4i", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 15.2);
+      tl.fromTo("#cb1", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: E }, 15.7);
+      tl.fromTo("#ca1", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 16.3);
+      tl.fromTo("#cb2", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: E }, 16.9);
+      tl.fromTo("#ca2", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.4 }, 17.2);
+      tl.to("#s4i", { opacity: 0, duration: 0.35 }, 19.35);
+
+      // Scene 5 — outro
+      tl.fromTo("#s5h", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: E }, 19.85);
+      tl.fromTo("#s5s", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 20.8);
+      // beat-locked: 22.93s
+      tl.fromTo("#s5r", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: E }, 22.93);
+      tl.to("#s5i", { opacity: 0, duration: 0.5 }, 24.5);
+
+      // captions: soft in/out
+      [["#c1p", 0.3, 5.7], ["#c2p", 6, 10.9], ["#c3p", 11.2, 15.1], ["#c4p", 15.4, 19.6], ["#c5p", 19.9, 24.5]].forEach(([id, a, b]) => {
+        tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.25 }, a);
+        tl.to(id, { opacity: 0, duration: 0.2 }, b - 0.2);
+      });
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
