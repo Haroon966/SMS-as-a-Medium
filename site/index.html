@@ -22,6 +22,7 @@
   <details class="toc-box" open>
   <summary class="toc-title">Contents</summary>
   <ol>
+    <li><a href="#video">Video explainer</a></li>
     <li><a href="#reach">The teachers and their network</a></li>
     <li><a href="#design">The design</a></li>
     <li><a href="#evidence">What the evidence says</a></li>
@@ -61,7 +62,33 @@
   <p>It covers the teachers and their network, the two channels, an Android app that turns coded SMS back into lesson plans
   and quizzes, what trials have shown, every operator, cost per teacher, and a recommended design. Every figure links to its
   source, and the <a href="research/index.html">full research files</a> are on this site too.</p>
-  <p><a class="button" href="#design">See the recommended design</a> <a class="button secondary" href="#demo">Try the SMS demo</a></p>
+  <p><a class="button" href="#video">Watch the 3-minute video</a> <a class="button secondary" href="#design">See the recommended design</a> <a class="button secondary" href="#demo">Try the SMS demo</a></p>
+
+  <figure class="video-figure" id="video">
+    <div class="video-frame">
+      <video controls preload="metadata" playsinline poster="media/explainer-poster.jpg" aria-describedby="video-caption">
+        <source src="media/lesson-plans-by-sms-explainer.mp4" type="video/mp4">
+        <a href="media/lesson-plans-by-sms-explainer.mp4">Download the explainer video (MP4, 16 MB)</a>
+      </video>
+    </div>
+    <figcaption id="video-caption">The research in under three minutes: the teachers, the app, keypad phones, pictures, cost, the main risk and the next steps (2:46, English narration).</figcaption>
+    <details class="transcript">
+      <summary>Read the transcript</summary>
+      <p>Pakistan has about two million teachers. More than half of them work in rural areas, and many teach in places with a phone signal, but no mobile internet.</p>
+      <p>So we asked a simple question. Can lesson plans, quizzes and notices reach these teachers by plain SMS? Text only, sent inside Pakistan, to Pakistani numbers.</p>
+      <p>The signal is there. About ninety-four percent of people have mobile coverage. Twenty-eight percent of mobile users are still on 2G. And when Balochistan cut mobile data in 2025, SMS mostly kept working.</p>
+      <p>The core idea is an Android app that watches incoming SMS, picks out coded messages, and puts the parts back together. It compiles them into a lesson plan, a quiz, or a result.</p>
+      <p>Each message starts with a short header: the protocol, a message ID, the part number, and a checksum. Parts can arrive in any order. If one goes missing, the app asks for just that part again, and a signature stops fake messages.</p>
+      <p>There are limits. Google Play doesn&#x27;t allow apps to read SMS, so the app is installed directly. iPhones can&#x27;t do it at all. So the app is for teachers with Android phones.</p>
+      <p>Teachers with keypad phones are not left out. They get readable Urdu SMS: short daily lesson summaries, quiz questions and notices, plus a printed term pack. They reply with simple codes.</p>
+      <p>Pictures are possible too. A simple black and white diagram fits in two to eight SMS. A photo doesn&#x27;t. One fifty kilobyte photo would need about four hundred and seventy-seven messages.</p>
+      <p>Cost decides the design. A full lesson plan as plain Urdu SMS costs about three hundred and eighty rupees per teacher a month. A short daily summary costs about seventy-six. Cheapest of all: load the term&#x27;s content once at a cluster meeting, then unlock it by SMS, for about thirty rupees.</p>
+      <p>The main risk isn&#x27;t technology. It&#x27;s attention. SMS on its own gave only small gains in trials. But in Kenya, lesson plans plus weekly SMS raised literacy by up to point six four standard deviations. So every message should invite a reply, and if a teacher goes quiet for two weeks, the cluster head gets an SMS.</p>
+      <p>Send from one registered sender, through an SMS company that reaches every network: Jazz, PTML, Zong and SCOM. Personal SIMs are fine for a test, but not for a real service.</p>
+      <p>Next, we get real price quotes from the operators. Then we pilot for eight weeks with about one hundred and fifty remote teachers on every network, with a comparison group.</p>
+    </details>
+  </figure>
+
 
   <div class="summary">
     <h2 class="summary-title">Findings in brief</h2>
