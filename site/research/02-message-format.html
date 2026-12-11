@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 — Message format, encoding and &quot;compiler&quot; design | Research files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="../index.html">Lesson Plans by SMS</a>
+    <span class="site-meta">Full research file · <code>findings/02-message-format.md</code></span>
+  </div>
+</header>
+<div class="container layout">
+<nav class="toc" aria-label="Research files">
+  <details class="toc-box" open>
+  <summary class="toc-title">Research files</summary>
+  <ol>
+    <li><a href="../index.html">← Back to the explainer</a></li>
+    <li><a href="summary.html">Lesson Plans by SMS: Research Summary</a></li>
+    <li><a href="01-platform-feasibility.html">01 — Platform Feasibility: Can an App Read SMS?</a></li>
+    <li><a href="02-message-format.html" class="active">02 — Message format, encoding and &quot;compiler&quot; design</a></li>
+    <li><a href="03-github-setup-draft.html">03: GitHub monorepo setup (draft)</a></li>
+    <li><a href="03-prior-art-github.html">03: Prior art, open-source building blocks, GitHub landscape</a></li>
+    <li><a href="04-gateways-cost-alternatives.html">04 — Sending side, cost, regulation, alternatives and use cases</a></li>
+    <li><a href="06-edu-precedents-evidence.html">06 — Teaching by SMS and phone call: programs and evidence</a></li>
+    <li><a href="07-remote-users-coverage.html">07 — Who and where: remote users and the network in Pakistan</a></li>
+    <li><a href="08-delivery-models-cost.html">08 — Delivery models and economics (educational content, voice/SMS-only areas)</a></li>
+    <li><a href="09-operators-pakistan.html">09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery)</a></li>
+    <li><a href="10-teachers-remote-pakistan.html">10 — The teachers: who they are, their phones, and what works when supporting them remotely</a></li>
+    <li><a href="11-images-over-sms.html">11 — Images: can lesson plans and quizzes carry pictures?</a></li>
+  </ol>
+  </details>
+</nav>
+<main class="content doc">
+<h1 id="02-message-format-encoding-and-compiler-design">02 — Message format, encoding and "compiler" design</h1>
+<p>Angle: wire format, encoding density, reliability, security, and the parser/reassembler ("compiler").
+Research date: 2026-12-11. Size figures marked "computed" come from a local Python script (zlib/deflate level 9, raw stream) run on example payloads. They are not taken from a cited source.</p>
+<h2 id="summary">Summary</h2>
+<ol>
+<li><strong>Make every app-level part its own single SMS (160 GSM-7 chars or fewer). Don't rely on carrier concatenation (UDH).</strong> Number the parts and reassemble them in the app. This avoids carrier/handset reassembly bugs, and it lets the app resend one lost part. Out-of-order parts, duplicates and lost parts are all handled by <code>msgid + seq/total</code> plus a stored part table.</li>
+<li><strong>Never put Urdu script on the wire as text.</strong> A single non-GSM character forces the whole SMS into UCS-2: 70 chars per SMS, or 67 per concatenated part. Instead, encode the payload as UTF-8, compress it with raw deflate, and send it as Base64url, which is GSM-7-safe ASCII. Computed results: a 138-char Urdu note takes 3 UCS-2 segments raw but 2 SMS this way, and a 235-char mixed Urdu/English result card takes 4 UCS-2 segments raw but 3 SMS.</li>
+<li><strong>Avoid GSM-7 extension characters in the format.</strong> <code>| ^ { } [ ] ~ \ €</code> each cost 2 septets, and some gateways mangle them. That rules out the <code>|</code> delimiter in the brief and standard Base85/Base91 alphabets. Use <code>.</code> <code>/</code> <code>#</code> <code>-</code> <code>_</code> instead.</li>
+<li><strong>Authenticate every message.</strong> Sender IDs and numbers can be spoofed. Put a truncated HMAC-SHA256 tag (8 bytes) over the reassembled body, plus <code>issuedAt</code> and a counter for replay protection. Per-part CRC-16 (3 chars) only finds which part was mangled. Use per-device keys or an Ed25519 signature (64 bytes) for broadcast, because a key shared by all receivers lets any one of them forge messages.</li>
+<li><strong>Prior art supports positional, schema-driven formats, versioned compression, and a server confirmation SMS</strong> (ODK compact tags, CHT positional JSON forms / Textforms, DHIS2 <code>sms-compression</code>). There is one big warning: ODK removed SMS submission because of Google Play SMS-permission restrictions. Receiving SMS in the background requires default-SMS-handler status or a Play exception, which affects distribution and possibly the format (see §5.4).</li>
+</ol>
+<h2 id="1-sms-limits">1. SMS limits</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Notes / source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single SMS, GSM-7</td>
+<td>160 chars (140 octets × 8/7)</td>
+<td><a href="https://en.wikipedia.org/wiki/Concatenated_SMS" rel="noopener" target="_blank">Wikipedia: Concatenated SMS</a>, <a href="https://www.twilio.com/guidelines/pk/sms" rel="noopener" target="_blank">Twilio PK guidelines</a></td>
+</tr>
+<tr>
+<td>Single SMS, UCS-2 (needed for any Urdu script)</td>
+<td>70 chars</td>
+<td><a href="https://www.sent.dm/resources/pakistan-sms-guide" rel="noopener" target="_blank">sent.dm Pakistan guide</a></td>
+</tr>
+<tr>
+<td>Single SMS, 8-bit binary</td>
+<td>140 bytes</td>
+<td><a href="https://developer.android.com/reference/android/telephony/SmsManager" rel="noopener" target="_blank">SmsManager docs</a>, <a href="https://docs.sms-gate.app/features/data-sms/" rel="noopener" target="_blank">sms-gate data SMS</a></td>
+</tr>
+<tr>
+<td>Concatenated part, 8-bit ref UDH (IEI 0x00, 6 octets)</td>
+<td>153 GSM-7 / 67 UCS-2 / 134 bytes</td>
+<td><a href="https://en.wikipedia.org/wiki/Concatenated_SMS" rel="noopener" target="_blank">Wikipedia</a>, <a href="https://didlogic.com/learn/sms-character-limits-and-concatenation/" rel="noopener" target="_blank">didlogic</a></td>
+</tr>
+<tr>
+<td>Concatenated part, 16-bit ref UDH (IEI 0x08, 7 octets)</td>
+<td>152 GSM-7 / 66 UCS-2</td>
+<td><a href="https://didlogic.com/learn/sms-character-limits-and-concatenation/" rel="noopener" target="_blank">didlogic</a></td>
+</tr>
+<tr>
+<td>Max parts per concatenated message</td>
+<td>255 (1-octet "total" field)</td>
+<td><a href="https://en.wikipedia.org/wiki/User_Data_Header" rel="noopener" target="_blank">Wikipedia: UDH</a>. In practice operators advise 6 parts or fewer (<a href="https://docs.developer.telekom.com/en/messaging/sms/guides/concatenation-and-encoding" rel="noopener" target="_blank">Telekom/Vonage</a>)</td>
+</tr>
+<tr>
+<td>GSM-7 extension chars (cost 2 septets each)</td>
+<td><code>^ { } \ [ ~ ] \| €</code> and form feed</td>
+<td>3GPP TS 23.038 (<a href="https://www.3gpp.org/ftp/specs/" rel="noopener" target="_blank">spec index</a>). Also widely documented by vendors</td>
+</tr>
+<tr>
+<td>Binary SMS with port addressing</td>
+<td>Android <code>sendDataMessage(dest, sc, port, bytes, …)</code>; received via <code>DATA_SMS_RECEIVED</code> + port filter</td>
+<td><a href="https://developer.android.com/reference/android/telephony/SmsManager" rel="noopener" target="_blank">SmsManager</a>. The receive broadcast is not officially documented, and Android O preview breakage was reported (<a href="https://kiwix.lema.org/stackoverflow.com_en_all_2023-11/questions/3757229/how-to-send-and-receive-data-sms-messages" rel="noopener" target="_blank">SO archive</a>). iOS cannot receive these (<a href="https://developer.cisco.com/docs/mobility-services/send-data-sms-to-subscriber" rel="noopener" target="_blank">Cisco</a>)</td>
+</tr>
+<tr>
+<td>SMS Retriever API message</td>
+<td>140 bytes or fewer, must contain an 11-char app hash</td>
+<td><a href="https://developers.google.com/identity/sms-retriever/verify" rel="noopener" target="_blank">Google SMS Retriever</a></td>
+</tr>
+<tr>
+<td>Urdu national language shift table</td>
+<td>Defined in 3GPP TS 23.038 (Rel-8+) and would allow 7-bit Urdu</td>
+<td>Handset/SMSC support in Pakistan is <strong>unverified</strong>. Do not rely on it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Delivery caveats:
+- Parts of a concatenated SMS can arrive out of order or go missing, and some implementations have reassembly bugs (<a href="https://www.wikipedia.org/wiki/Talk:Concatenated_SMS" rel="noopener" target="_blank">Wikipedia talk</a>).
+- SMS has no end-to-end delivery guarantee. Delivery reports, where available, only confirm handset receipt.
+- PTA-directed operator spam filtering exists and has blocked spoofed brand sender IDs (<a href="https://propakistani.pk/2010/05/04/filteration-of-spam-sms-is-being-implemented-by-celcos/amp/" rel="noopener" target="_blank">ProPakistani 2010</a>). Whether filters flag high-entropy Base64 bodies is <strong>unverified</strong> and needs field tests on Jazz, Zong, Telenor/Ufone.
+- Commercial sender IDs must be registered with PTA and the carriers (<a href="https://www.telerivet.com/blog/pakistan-sms-compliance-pta" rel="noopener" target="_blank">Telerivet</a>, <a href="https://clickatell.com/sms-country-regulations/pakistan" rel="noopener" target="_blank">Clickatell</a>).</p>
+<h2 id="2-reliability-design">2. Reliability design</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Problem</th>
+<th>Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Out-of-order parts</td>
+<td><code>seq/total</code> in every part. Store parts keyed by <code>(sender, msgid, seq)</code> and assemble only when all <code>1..total</code> are present.</td>
+</tr>
+<tr>
+<td>Duplicates (carrier retries, sender resends)</td>
+<td>Unique constraint on <code>(sender, msgid, seq)</code>, so inserts are idempotent. Completed <code>msgid</code>s go in a "done" table, and late duplicates are dropped.</td>
+</tr>
+<tr>
+<td>Lost parts</td>
+<td>Per-message timer. After T1 (for example 10 min after the last part arrives), send a NACK reply SMS listing the missing seqs. Give up after T2 (for example 48 h) and mark the message <code>EXPIRED</code>.</td>
+</tr>
+<tr>
+<td>Mangled part (gateway char substitution, truncation)</td>
+<td>Per-part CRC-16 over the header and chunk. A bad CRC is treated as missing, which triggers a NACK for that seq.</td>
+</tr>
+<tr>
+<td>End-to-end integrity and authenticity</td>
+<td>HMAC tag over the whole reassembled body. It also catches a wrong part spliced in from a reused msgid.</td>
+</tr>
+<tr>
+<td>Msgid reuse / collisions</td>
+<td>Msgid is scoped per sender. The sender takes it from a monotonic counter (4 base62 chars ≈ 14.7 M values) and does not reuse it within T2.</td>
+</tr>
+<tr>
+<td>Sender confirmation</td>
+<td>Optional ACK reply <code>#TA1.K7Q2.A</code> after successful compile. DHIS2 uses the same pattern: a server confirmation SMS matched by submission ID (<a href="https://developers.dhis2.org/docs/mobile/android-sdk/sms" rel="noopener" target="_blank">DHIS2 SDK SMS</a>). Make it opt-in per message type (<code>flags</code>), because every ACK costs an SMS from the user's balance.</td>
+</tr>
+<tr>
+<td>Ordering between messages</td>
+<td>Body carries <code>issuedAt</code> and a counter, so the app can show the newest record and ignore stale updates.</td>
+</tr>
+</tbody>
+</table></div>
+<p>NACK/ACK format: <code>#TA1.&lt;msgid&gt;.N.&lt;seq&gt;,&lt;seq&gt;...</code> and <code>#TA1.&lt;msgid&gt;.A</code>. Sender policy: resend only the listed parts, at most 2 rounds, then alert an operator.</p>
+<h2 id="3-encoding-options">3. Encoding options</h2>
+<h3 id="31-alphabets-characters-that-survive-as-gsm-7">3.1 Alphabets (characters that survive as GSM-7)</h3>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Encoding</th>
+<th>Bytes per char</th>
+<th>Payload bytes in 140 chars (one SMS minus a 20-char header)</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw binary SMS (port-addressed)</td>
+<td>1.0 (140 B/SMS)</td>
+<td>140 B (no text header needed; 134 with UDH)</td>
+<td>Carrier/OS support varies, Android only, no inbox fallback</td>
+</tr>
+<tr>
+<td>Base64url (<code>A–Z a–z 0–9 - _</code>)</td>
+<td>0.75</td>
+<td>105 B</td>
+<td>Lowest. All chars are GSM-7 basic and ASCII. <strong>Recommended default</strong></td>
+</tr>
+<tr>
+<td>"Base85-GSM" (custom: 62 alnum + <code>!"#$%&amp;'()*+,-./:;&lt;=&gt;?@_</code>)</td>
+<td>0.80</td>
+<td>112 B</td>
+<td><code>@</code> is GSM 0x00, and some SMSC/C-string stacks truncate at NUL (<strong>unverified</strong>). Quotes may be "smartened" by gateways (<strong>unverified</strong>). Gain is only about 6.7%</td>
+</tr>
+<tr>
+<td>Standard Base85 (Z85/Ascii85) / Base91</td>
+<td>0.80 / ~0.81</td>
+<td>lower in practice</td>
+<td>Alphabets include <code>{ } [ ] ^ ~ \|</code>, which cost 2 septets each. <strong>Avoid</strong></td>
+</tr>
+<tr>
+<td>Raw 7-bit packing using all 128 GSM code points</td>
+<td>0.875</td>
+<td>122 B</td>
+<td>ESC (0x1B), CR/LF, <code>@</code>/NUL and non-ASCII chars get mangled by gateways. Not feasible through text APIs</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-schemas-and-compression">3.2 Schemas and compression</h3>
+<ul>
+<li><strong>Positional fields</strong> (CHT/ODK style). A schema version plus a type code fixes the field order, and only values go on the wire. <code>#TA1.K7Q2.R.A.GBPS-1123.261211.31.4.AK.Two students sick</code> is 56 chars, against 137 for the equivalent JSON (computed).</li>
+<li><strong>CBOR / protobuf.</strong> Good for typed numeric data (varints, no keys). Protobuf needs shared <code>.proto</code> files, the same model Meshtastic uses (<a href="https://github.com/meshtastic/protobufs" rel="noopener" target="_blank">Meshtastic protobufs</a>, details <strong>unverified</strong>). On short records it wins mainly against JSON. Against positional text with a fixed schema the difference is small.</li>
+<li><strong>Deflate (raw, no zlib header).</strong> Weak on very short strings. Computed: 137-byte JSON became 119 bytes, and 249-byte Urdu UTF-8 became 156 bytes (Urdu UTF-8 is redundant, since every letter has a 0xD8–0xDB lead byte).</li>
+<li><strong>Preset dictionary.</strong> Deflate <code>setDictionary</code> or zstd with a trained dictionary built from past messages. This is the biggest lever for short repetitive messages, because school names, subjects and stock Urdu phrases go into the dictionary. Both ends must ship the same dictionary version, so put its ID in the header. Expected gain over plain deflate is 1.5–3× for under-200-byte messages (<strong>unverified</strong>, needs a benchmark on a real corpus).</li>
+<li><strong>smaz / shoco.</strong> Tuned for English text. Not useful for Urdu unless retrained (shoco supports custom models).</li>
+<li><strong>SMS-specific compression prior art.</strong> Serval <code>smac</code> (<a href="https://github.com/kevjc/smac" rel="noopener" target="_blank">fork</a>) and a UCT lossy dictionary method (<a href="https://open.uct.ac.za/items/ed85cca0-3cfe-4189-b92e-13c23d508dbb" rel="noopener" target="_blank">UCT</a>).</li>
+<li><strong>Urdu options:</strong></li>
+<li>(a) UCS-2 raw: simplest, but 70/67 chars per SMS.</li>
+<li>(b) UTF-8 → deflate → Base64url: recommended.</li>
+<li>(c) Custom 1-byte Urdu code page (about 40 letters plus diacritics, digits and punctuation fit in 7 bits), then deflate, then Base64url. Halves the size before compression. Worth it only if Urdu dominates.</li>
+<li>(d) Roman Urdu transliteration: 1 GSM char per letter and widely used informally in Pakistani SMS, but lossy, ambiguous, and harder to read for some users. Fine for labels, not for official text.</li>
+<li>(e) GSM Urdu national shift table: <strong>unverified</strong> support.</li>
+</ul>
+<h3 id="33-character-cost-comparison-computed">3.3 Character-cost comparison (computed)</h3>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Payload</th>
+<th>Raw on wire</th>
+<th>Deflate + Base64url</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Attendance JSON, 137 ASCII chars</td>
+<td>137 chars = 1 SMS (no room for a header)</td>
+<td>159 chars</td>
+<td>Positional text is 56 chars, 1 SMS with room to spare. <strong>Best: positional, no compression</strong></td>
+</tr>
+<tr>
+<td>Urdu note, 138 chars (249 B UTF-8)</td>
+<td>UCS-2: 138 &gt; 134, so <strong>3 concatenated segments</strong></td>
+<td>208 chars, <strong>2 SMS</strong> with v0 header (140 payload chars each)</td>
+<td>Custom code page: about 138 B → 184 chars, also 2 SMS. Dictionary would likely reach 1–2 (<strong>unverified</strong>)</td>
+</tr>
+<tr>
+<td>Result card, mixed Urdu/English, 235 chars (331 B UTF-8)</td>
+<td>UCS-2: <strong>4 segments</strong> (3×67 = 201 &lt; 235)</td>
+<td>285 B blob incl. 6 B header + 8 B HMAC → 380 chars, <strong>3 SMS</strong></td>
+<td>Worked example in §5</td>
+</tr>
+<tr>
+<td>Same card via binary data SMS</td>
+<td>n/a</td>
+<td>285 B → 3 binary SMS (140 B each, minus a small binary header)</td>
+<td>Only if data-SMS delivery is confirmed on PK carriers</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rule of thumb: ASCII-only short records use positional text with no compression. Anything containing Urdu or more than about 150 chars goes UTF-8 → deflate (later with a dictionary) → Base64url.</p>
+<h2 id="4-security">4. Security</h2>
+<ul>
+<li><strong>Spoofing is real.</strong> Number and alphanumeric sender IDs can be faked. Pakistani press has covered fake-sender tools and PTA complaint volumes (over 150k spam/fraud complaints in 2023) (<a href="https://propakistani.pk/2012/09/26/what-is-fake-sms-sender-and-how-to-trace-it/" rel="noopener" target="_blank">ProPakistani 2012</a>, <a href="https://tribune.com.pk/story/2567734/SMS-Blasters:-scam-texts-on-steroids,-Pakistan-may-be-next" rel="noopener" target="_blank">Tribune 2026</a>). SMS blasters (fake base stations) make spoofing easier still. <strong>Never trust the sender field.</strong> Use it only as a routing hint and as a key for the part table.</li>
+<li><strong>Authentication.</strong> Compute <code>tag = HMAC-SHA256(K, "TA1" ‖ msgid ‖ body)[0:8]</code>, appended to the body before encoding.</li>
+<li>64-bit forgery resistance per attempt is plenty for SMS, where an attacker pays for every try.</li>
+<li>A 4-byte tag is acceptable for low-value messages if the app rate-limits failures.</li>
+<li><strong>Key model.</strong></li>
+<li>Server → device: provision a per-device key <code>K_dev</code> at enrolment, by QR code or during one online session.</li>
+<li>Broadcast to many devices: a shared HMAC key lets any device forge messages to the others. Use Ed25519 instead (64-byte signature, about 86 Base64 chars, roughly 0.6 SMS of overhead per message). Alternatively, send per-device-tagged copies.</li>
+<li>Device ↔ device: pairwise keys exchanged by QR code.</li>
+<li><strong>Replay protection.</strong> The authenticated body header carries <code>keyId</code>, <code>issuedAt</code> (uint32 seconds) and <code>counter</code> (uint16). Reject a message if any of these holds:</li>
+<li>its <code>counter</code> is at or below the last accepted counter for that key, allowing a small window for reordering;</li>
+<li>it is older than N days;</li>
+<li>its msgid is already in the done table.</li>
+<li><strong>Optional encryption</strong> (grades, health data). Two options:</li>
+<li>AES-CTR followed by HMAC (encrypt-then-MAC). The nonce is derived from <code>(keyId, counter, msgid)</code>, so it costs zero wire bytes.</li>
+<li>ChaCha20-Poly1305 with an implicit nonce.</li>
+<li>The overhead is just the tag. Never reuse a nonce, which is why the counter must be persisted on the sender.</li>
+<li><strong>Per-part CRC is not security.</strong> It only detects transport damage and finds which part needs a NACK.</li>
+<li><strong>Where to store keys:</strong> Android Keystore. Wipe keys on unenrol.</li>
+</ul>
+<h2 id="5-proposed-wire-format-v0-ta1">5. Proposed wire format v0 ("TA1")</h2>
+<h3 id="51-layout-each-part-one-standalone-sms-of-160-chars-or-fewer-gsm-7-basic-ascii-only">5.1 Layout (each part = one standalone SMS of 160 chars or fewer, GSM-7 basic ASCII only)</h3>
+<pre><code>#TA1.&lt;msgid&gt;.&lt;seq&gt;/&lt;total&gt;.&lt;type&gt;.&lt;chunk&gt;.&lt;crc&gt;
+</code></pre>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Field</th>
+<th>Width</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#TA1</code></td>
+<td>4</td>
+<td>Magic plus protocol version. Lets the app filter cheaply (<code>startsWith("#TA1.")</code>)</td>
+</tr>
+<tr>
+<td><code>msgid</code></td>
+<td>4</td>
+<td>Base62, per-sender monotonic</td>
+</tr>
+<tr>
+<td><code>seq/total</code></td>
+<td>3–5</td>
+<td>Decimal, 1-based, total 99 or fewer (practical cap 10)</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>1</td>
+<td><code>R</code> record, <code>N</code> NACK, <code>A</code> ACK, <code>K</code> key/admin, <code>P</code> plain positional (uncompressed ASCII)</td>
+</tr>
+<tr>
+<td><code>chunk</code></td>
+<td>≤ 140</td>
+<td>Base64url slice of the encoded blob (no padding). No <code>.</code> in the alphabet, so the field is unambiguous</td>
+</tr>
+<tr>
+<td><code>crc</code></td>
+<td>3</td>
+<td>CRC-16/CCITT-FALSE over everything before the final <code>.</code>, as 3 Base64url chars</td>
+</tr>
+</tbody>
+</table></div>
+<p>Overhead is 20 chars per part for single-digit seq/total. A compact fixed-width variant without delimiters, using Base85-GSM, costs about 13 chars, but the gain is small. Defer it to v1 after carrier tests.</p>
+<p>The blob, before Base64url, is:</p>
+<pre><code>body = schemaVer(1) keyId(1) issuedAt(u32 BE) counter(u16 BE) || payload
+payload = rawDeflate( fields joined by 0x1F )      // flag-less in v0; type 'P' = no compression
+blob = body || HMAC-SHA256(K, &quot;TA1&quot; || msgid || body)[0..8]
+</code></pre>
+<h3 id="52-worked-example-computed-with-real-deflate-hmac-and-crc-test-key-0011eeff">5.2 Worked example (computed with real deflate, HMAC and CRC; test key <code>0011…eeff</code>)</h3>
+<p>The record is a result card: school <code>GBPS-1123</code>, <code>Class 5-B</code>, student <code>عائشہ خان</code>, subject marks, position, a 100+ char Urdu teacher remark, and the next PTM date. The content is 235 chars. As UTF-8 that is 331 B, which deflates to 269 B. Adding the 6 B header and 8 B tag gives a 285 B blob, or 380 Base64url chars. Sent as UCS-2 text, the same content would need 4 segments.</p>
+<pre><code>#TA1.K7Q2.1/3.R.AQFrHAtAEJJNj8FKw0AQhh9l5wWCm8S26eZWEfFQCVYfINRgAzEFE8FrxAYPOZU-g7GChk1DQQ8-x2z2ZZytFy_L_LPf___MJTubBDPLth2XnSRhlsHAmjD8whpfsdM.BMj
+#TA1.K7Q2.2/3.R.F4CfWqmTTMF-IkeefprdJnC3EcOBf3988CM_zZ_M4SueRGNn-eZaEd3GYizFnwTKL83iZgnvkHv9PVKVeA6kdqJUudPWn33SB77TBD1XS0G91pTeAUleE7nVl4Kr_Nk.F3x
+#TA1.K7Q2.3/3.R.RLu8YMnXo6gIB7lOoFJRkpcU1GUrV6xsbEA-6ooW-wpSiJ3YExRrrO2FpzIYm-6X9Q0gfWh0etoC-pdGuUNO16wy6ixxyCq6kAhztDy3YshwMfC85_AbHY4AD4EUcX.JuU
+</code></pre>
+<p>Each line is 146–147 chars, so each is a single GSM-7 SMS with no UDH. If part 2 arrives first, it is stored. If part 2 is lost, the app replies <code>#TA1.K7Q2.N.2</code> after T1 and the sender resends only that line. Once all parts are in, the app:
+1. concatenates the chunks by seq and decodes them (285 B);
+2. splits off the last 8 B as the tag (<code>b1d8e000f8114717</code>) and verifies the HMAC;
+3. checks the replay rules;
+4. inflates the payload, splits on 0x1F, and maps the fields via schema <code>R</code>, v1;
+5. renders the result card.</p>
+<h3 id="53-parser-reassembler-compiler-design">5.3 Parser / reassembler ("compiler") design</h3>
+<p>State per message: <code>RECEIVING → COMPLETE → VERIFIED → COMPILED</code>. A message can also end in <code>REJECTED</code> (bad tag, replay or schema) or <code>EXPIRED</code> (T2 elapsed).
+Storage (Room/SQLite):
+- <code>parts(sender, msgid, seq, total, type, chunk, receivedAt, PK(sender,msgid,seq))</code>
+- <code>messages(sender, msgid, state, total, firstSeen, lastSeen, nackCount, resultJson)</code>
+- <code>replay(keyId, lastCounter)</code></p>
+<p>Idempotency comes from the primary keys plus the "done" state check. Timers use WorkManager: a NACK check at T1 and expiry at T2. Every step is resumable after process death, because all state lives in the DB.</p>
+<pre><code class="language-kotlin">// ---- Receive (BroadcastReceiver for SMS_RECEIVED, or the default-SMS-app path) ----
+class SmsIn : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        // A carrier-concatenated SMS arrives as several PDUs in one intent: join per sender.
+        Telephony.Sms.Intents.getMessagesFromIntent(intent)
+            .groupBy { it.originatingAddress ?: &quot;&quot; }
+            .forEach { (sender, pdus) -&gt;
+                val text = pdus.joinToString(&quot;&quot;) { it.messageBody ?: &quot;&quot; }
+                if (text.startsWith(&quot;#TA1.&quot;)) {
+                    val work = OneTimeWorkRequestBuilder&lt;IngestWorker&gt;()
+                        .setInputData(workDataOf(&quot;s&quot; to sender, &quot;t&quot; to text)).build()
+                    WorkManager.getInstance(ctx).enqueue(work)   // keep onReceive fast
+                }
+            }
+    }
+}
+
+// ---- Lexer / part parser ----
+data class Part(val msgId: String, val seq: Int, val total: Int, val type: Char, val chunk: String)
+private val RE = Regex(&quot;&quot;&quot;^#TA1\.([0-9A-Za-z]{4})\.(\d{1,2})/(\d{1,2})\.([A-Z])\.([A-Za-z0-9_-]*)\.([A-Za-z0-9_-]{3})$&quot;&quot;&quot;)
+
+fun parsePart(text: String): Part? {
+    val m = RE.matchEntire(text.trim()) ?: return null
+    val (id, s, t, ty, chunk, crc) = m.destructured
+    val signed = text.trim().substringBeforeLast('.')
+    if (b64c3(crc16Ccitt(signed.toByteArray(Charsets.US_ASCII))) != crc) return null   // treat as missing -&gt; NACK later
+    val seq = s.toInt(); val total = t.toInt()
+    if (seq !in 1..total || total &gt; MAX_PARTS) return null
+    return Part(id, seq, total, ty[0], chunk)
+}
+
+// ---- Reassembler (idempotent) ----
+suspend fun ingest(db: Db, sender: String, text: String) {
+    // NACK/ACK use a different short shape; handled elsewhere
+    val p = parsePart(text) ?: return
+    if (db.messages.isTerminal(sender, p.msgId)) return              // duplicate of finished msg
+    db.withTransaction {
+        db.parts.insertIgnore(sender, p)                              // PK dedups repeats
+        db.messages.upsertReceiving(sender, p.msgId, p.total, now())
+    }
+    scheduleNackCheck(sender, p.msgId, delay = T1)                    // unique work, REPLACE: timer restarts on each part
+    if (db.parts.count(sender, p.msgId) == p.total) compile(db, sender, p.msgId)
+}
+
+// ---- Compiler: assemble -&gt; verify -&gt; decode -&gt; map to schema ----
+suspend fun compile(db: Db, sender: String, msgId: String) {
+    val parts = db.parts.ordered(sender, msgId)
+    if (parts.map { it.total }.distinct().size != 1) return reject(db, sender, msgId, &quot;total mismatch&quot;)
+    val blob = Base64.decode(parts.joinToString(&quot;&quot;) { it.chunk }, Base64.URL_SAFE or Base64.NO_PADDING)
+    if (blob.size &lt; 6 + 8) return reject(db, sender, msgId, &quot;short&quot;)
+    val body = blob.copyOfRange(0, blob.size - 8); val tag = blob.copyOfRange(blob.size - 8, blob.size)
+    val hdr = Header.read(body)                                       // schemaVer, keyId, issuedAt, counter
+    val key = keystore.key(hdr.keyId) ?: return reject(db, sender, msgId, &quot;unknown key&quot;)
+    val expect = hmacSha256(key, &quot;TA1&quot;.toByteArray() + msgId.toByteArray() + body).copyOf(8)
+    if (!MessageDigest.isEqual(expect, tag)) return reject(db, sender, msgId, &quot;bad tag&quot;)
+    if (!db.replay.acceptAndAdvance(hdr.keyId, hdr.counter, hdr.issuedAt)) return reject(db, sender, msgId, &quot;replay&quot;)
+    val payload = body.copyOfRange(Header.SIZE, body.size)
+    val fields = when (parts[0].type) {
+        'R' -&gt; inflateRaw(payload, maxOut = 16_384).toString(Charsets.UTF_8).split('\u001F')  // cap = zip-bomb guard
+        'P' -&gt; payload.toString(Charsets.UTF_8).split('\u001F')
+        else -&gt; return reject(db, sender, msgId, &quot;type&quot;)
+    }
+    val record = Schemas.get(hdr.schemaVer, parts[0].type)?.bind(fields)
+        ?: return reject(db, sender, msgId, &quot;schema&quot;)
+    db.messages.complete(sender, msgId, record.toJson())              // state = COMPILED
+    db.parts.delete(sender, msgId)                                    // keep done-marker only
+    if (record.wantsAck) sendSms(sender, &quot;#TA1.$msgId.A&quot;)
+    notifyUi(record)
+}
+
+// ---- Timers ----
+class NackWorker : CoroutineWorker(...) {           // runs at T1 after the last part
+    override suspend fun doWork(): Result {
+        val m = db.messages.get(sender, msgId) ?: return Result.success()
+        if (m.state != RECEIVING) return Result.success()
+        if (now() - m.firstSeen &gt; T2) { db.messages.expire(sender, msgId); return Result.success() }
+        if (m.nackCount &lt; MAX_NACKS) {
+            val missing = (1..m.total) - db.parts.seqs(sender, msgId).toSet()
+            sendSms(sender, &quot;#TA1.$msgId.N.${missing.joinToString(&quot;,&quot;)}&quot;)
+            db.messages.incNack(sender, msgId); scheduleNackCheck(sender, msgId, T1 * 2)
+        }
+        return Result.success()
+    }
+}
+</code></pre>
+<p>Hardening notes:
+- Cap concurrent <code>RECEIVING</code> messages per sender, and parts per message, to stop flooding.
+- Cap inflate output to guard against zip bombs.
+- Use constant-time tag comparison.
+- Do not send NACKs or ACKs to numbers that have never produced a verified message. Otherwise spoofed parts turn the app into a paid-SMS reflector.
+- Log rejects for diagnostics, and show users only <code>COMPILED</code> records.</p>
+<h3 id="54-platform-constraints-that-affect-the-format">5.4 Platform constraints that affect the format</h3>
+<ul>
+<li><strong>Google Play policy.</strong> RECEIVE_SMS/READ_SMS are allowed only for the default SMS/Phone/Assistant handler or with an approved exception declared in Play Console (<a href="https://support.google.com/googleplay/android-developer/answer/10208820?hl=en" rel="noopener" target="_blank">Play SMS/Call Log policy</a>, <a href="https://developer.android.com/guide/topics/permissions/default-handlers" rel="noopener" target="_blank">Android default handlers</a>). ODK Collect's SMS submission was disabled for this reason (<a href="https://docs.getodk.org/collect-sms-submissions" rel="noopener" target="_blank">ODK docs</a>).</li>
+<li><strong>Options:</strong></li>
+<li>(a) Become the default SMS app.</li>
+<li>(b) Distribute outside Play (sideload/MDM, for example for government school deployments).</li>
+<li>(c) SMS User Consent API: the user approves each message.</li>
+<li>(d) SMS Retriever: requires an 11-char app hash in a message of 140 bytes or fewer, and listens for only about 5 minutes (<a href="https://developers.google.com/identity/sms-retriever/verify" rel="noopener" target="_blank">Google</a>). That makes it a poor fit for streaming, though a v0 part could be trimmed to carry the hash.</li>
+<li>(e) A data SMS to a port. Whether it falls under the same policy is <strong>unverified</strong>.</li>
+<li><strong>Design hedge.</strong> Reserve the option for a part to fit within 140 bytes plus a hash line (type <code>R</code>, chunk ≤ 100 chars). Then the same format works under the User Consent and Retriever paths.</li>
+</ul>
+<h2 id="6-prior-art">6. Prior art</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>System</th>
+<th>What it does</th>
+<th>Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ODK XForms "compact record" SMS</td>
+<td><code>prefix tag value tag value…</code> with a configurable delimiter and backslash escaping. Only fields with a <code>compact_tag</code> are sent. Multipart if over 160 chars, no media. <strong>Disabled due to Play restrictions</strong> (<a href="https://docs.getodk.org/collect-sms-submissions" rel="noopener" target="_blank">ODK docs</a>, <a href="https://forum.getodk.org/t/submit-forms-to-aggregate-using-compact-tag-syntax/14669" rel="noopener" target="_blank">forum</a>)</td>
+<td>Tagged or positional fields, a form prefix, and escaping rules. Platform risk is real</td>
+</tr>
+<tr>
+<td>ODK forum "SMS Compression"</td>
+<td>eHealth Africa built its own compression library for DHIS2 SMS and proposed it for ODK (<a href="https://forum.getodk.org/t/sms-compression/15191" rel="noopener" target="_blank">forum</a>)</td>
+<td>The community converged on binary compression plus text-safe encoding</td>
+</tr>
+<tr>
+<td>DHIS2 <code>sms-compression</code></td>
+<td>One library shared by the Android SDK and the server. Versioned format (v1 aggregate; v2 adds geometry, empty lists, combined enrolment+event). Submission ID with an optional server confirmation SMS. The same compressed string can be rendered as a QR code (<a href="https://developers.dhis2.org/docs/mobile/android-sdk/sms" rel="noopener" target="_blank">DHIS2 SDK</a>, <a href="https://docs.dhis2.org/en/manage/concepts/using-gateways-for-sms-reporting.html" rel="noopener" target="_blank">gateway docs</a>)</td>
+<td>Version the format, share one codec library between server and app, match ACKs by ID, and offer QR as a second transport. Exact wire encoding is <strong>unverified</strong> (not stated in docs)</td>
+</tr>
+<tr>
+<td>CHT (Medic) SMS forms</td>
+<td>Positional JSON forms: <code>N 12345 F 20 Jane Cho</code> with <code>position</code> per field. App forms compact to ODK compact or a custom <code>xml2sms</code> format (<a href="https://docs.communityhealthtoolkit.org/building/tutorials/sms-forms/" rel="noopener" target="_blank">tutorial</a>, <a href="https://docs.communityhealthtoolkit.org/building/reference/app-settings/forms/" rel="noopener" target="_blank">forms ref</a>, <a href="https://docs.communityhealthtoolkit.org/building/forms/configuring/app-form-sms/" rel="noopener" target="_blank">app-form-sms</a>, <a href="https://github.com/medic/cht-core/issues/4812" rel="noopener" target="_blank">issue #4812</a>)</td>
+<td>A form code plus positional fields is the field-proven, human-typable baseline (our type <code>P</code>)</td>
+</tr>
+<tr>
+<td>Medic Textforms / Muvuku</td>
+<td>Textforms: field+value pairs separated by <code>#</code>, e.g. <code>RPT AGE32 # NAME Dave # STATUS 3</code>. Muvuku was a SIM-toolkit app that produced its own structured SMS (<a href="https://lists.launchpad.net/dhis2-devs/msg28314.html" rel="noopener" target="_blank">launchpad thread</a>, <a href="https://groups.google.com/g/medic-users/c/lFNKaGhH5jU" rel="noopener" target="_blank">medic-users</a>). The exact Muvuku wire syntax is <strong>unverified</strong></td>
+<td>SIM apps generated machine-format SMS long before smartphones</td>
+</tr>
+<tr>
+<td><code>medic/gammu-json</code></td>
+<td>Gateway layer that leaves message matching and concatenation to a higher layer (<a href="https://github.com/medic/gammu-json" rel="noopener" target="_blank">GitHub</a>)</td>
+<td>Keep reassembly in the application, as proposed</td>
+</tr>
+<tr>
+<td>RapidPro / TextIt</td>
+<td>Keyword-triggered conversational flows over SMS, integrated with CHT (<a href="https://docs.communityhealthtoolkit.org/building/integrations/rapidpro/" rel="noopener" target="_blank">CHT RapidPro</a>)</td>
+<td>Good for server-side SMS orchestration, but not a compact data protocol (<strong>unverified</strong> for binary use)</td>
+</tr>
+<tr>
+<td>RapidSMS-XForms</td>
+<td>Keyword plus <code>+tag value</code> submissions (<a href="https://rapidsms-xforms.readthedocs.io/en/latest/submissions.html" rel="noopener" target="_blank">docs</a>)</td>
+<td>Same family as ODK compact</td>
+</tr>
+<tr>
+<td>OpenSRP</td>
+<td>No public SMS wire format found</td>
+<td><strong>unverified</strong></td>
+</tr>
+<tr>
+<td>Meshtastic</td>
+<td>Protobuf-framed packets over LoRa with small MTU (about 200+ B) (<a href="https://github.com/meshtastic/protobufs" rel="noopener" target="_blank">protobufs</a>)</td>
+<td>Compact schema-first binary for tiny MTUs. Payload limits <strong>unverified</strong></td>
+</tr>
+<tr>
+<td>Briar</td>
+<td>Uses Bluetooth/Wi-Fi/Tor, not SMS (<strong>unverified</strong>)</td>
+<td>Cited only as a design reference for authenticated compact framing</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-open-questions-next-tests">7. Open questions / next tests</h2>
+<ol>
+<li>On Jazz, Zong, Telenor and Ufone: do 147-char Base64url SMS arrive intact, unflagged and in time? Does port-addressed data SMS work P2P and from an aggregator?</li>
+<li>Build a real message corpus, train a deflate/zstd dictionary, and measure SMS per message.</li>
+<li>Choose a distribution path given the Play SMS policy (§5.4). This decides the receive API, and possibly a 100-char chunk limit.</li>
+<li>Key provisioning UX (QR at enrolment) and the broadcast signature choice (Ed25519 vs per-device copies).</li>
+</ol>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>https://en.wikipedia.org/wiki/Concatenated_SMS</li>
+<li>https://en.wikipedia.org/wiki/User_Data_Header</li>
+<li>https://www.wikipedia.org/wiki/Talk:Concatenated_SMS</li>
+<li>https://didlogic.com/learn/sms-character-limits-and-concatenation/</li>
+<li>https://docs.developer.telekom.com/en/messaging/sms/guides/concatenation-and-encoding</li>
+<li>https://developer.android.com/reference/android/telephony/SmsManager</li>
+<li>https://docs.sms-gate.app/features/data-sms/</li>
+<li>https://kiwix.lema.org/stackoverflow.com_en_all_2023-11/questions/3757229/how-to-send-and-receive-data-sms-messages</li>
+<li>https://developer.cisco.com/docs/mobility-services/send-data-sms-to-subscriber</li>
+<li>https://developers.google.com/identity/sms-retriever/verify</li>
+<li>https://support.google.com/googleplay/android-developer/answer/10208820?hl=en</li>
+<li>https://developer.android.com/guide/topics/permissions/default-handlers</li>
+<li>https://docs.getodk.org/collect-sms-submissions</li>
+<li>https://forum.getodk.org/t/submit-forms-to-aggregate-using-compact-tag-syntax/14669</li>
+<li>https://forum.getodk.org/t/sms-compression/15191</li>
+<li>https://developers.dhis2.org/docs/mobile/android-sdk/sms</li>
+<li>https://docs.dhis2.org/en/manage/concepts/using-gateways-for-sms-reporting.html</li>
+<li>https://docs.communityhealthtoolkit.org/building/tutorials/sms-forms/</li>
+<li>https://docs.communityhealthtoolkit.org/building/reference/app-settings/forms/</li>
+<li>https://docs.communityhealthtoolkit.org/building/forms/configuring/app-form-sms/</li>
+<li>https://docs.communityhealthtoolkit.org/building/integrations/rapidpro/</li>
+<li>https://github.com/medic/cht-core/issues/4812</li>
+<li>https://github.com/medic/gammu-json</li>
+<li>https://lists.launchpad.net/dhis2-devs/msg28314.html</li>
+<li>https://groups.google.com/g/medic-users/c/lFNKaGhH5jU</li>
+<li>https://rapidsms-xforms.readthedocs.io/en/latest/submissions.html</li>
+<li>https://github.com/kevjc/smac</li>
+<li>https://open.uct.ac.za/items/ed85cca0-3cfe-4189-b92e-13c23d508dbb</li>
+<li>https://github.com/meshtastic/protobufs</li>
+<li>https://www.twilio.com/guidelines/pk/sms</li>
+<li>https://www.sent.dm/resources/pakistan-sms-guide</li>
+<li>https://www.telerivet.com/blog/pakistan-sms-compliance-pta</li>
+<li>https://clickatell.com/sms-country-regulations/pakistan</li>
+<li>https://propakistani.pk/2010/05/04/filteration-of-spam-sms-is-being-implemented-by-celcos/amp/</li>
+<li>https://propakistani.pk/2012/09/26/what-is-fake-sms-sender-and-how-to-trace-it/</li>
+<li>https://tribune.com.pk/story/2567734/SMS-Blasters:-scam-texts-on-steroids,-Pakistan-may-be-next</li>
+</ul>
+<p class="note">Rendered from <code>findings/02-message-format.md</code>. Every factual claim links to its source;
+claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>
+</main>
+</div>
+</body>
+</html>

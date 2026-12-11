@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SMS as a Medium: Research</title>
-<meta name="description" content="Research on an app that uses ordinary SMS as a data channel. Formatted messages are collected, joined and shown as results in an app. Covers feasibility, message format, cost, rules in Pakistan and a recommendation.">
+<title>Lesson Plans by SMS: Research</title>
+<meta name="description" content="Research on getting lesson plans, quizzes and notices to teachers in remote Pakistan by SMS, as text with optional pictures: the teachers, an Android app that assembles coded SMS, readable SMS for keypad phones, evidence, every operator, cost per teacher and a recommended design.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="site-title" href="#top">SMS as a Medium</a>
+    <a class="site-title" href="#top">Lesson Plans by SMS</a>
     <span class="site-meta">Research write-up, December 2026</span>
   </div>
 </header>
@@ -22,22 +22,30 @@
   <details class="toc-box" open>
   <summary class="toc-title">Contents</summary>
   <ol>
-    <li><a href="#idea">The idea</a></li>
-    <li><a href="#why">Why SMS</a></li>
-    <li><a href="#assembly">How the app assembles messages</a></li>
+    <li><a href="#reach">The teachers and their network</a></li>
+    <li><a href="#design">The design</a></li>
+    <li><a href="#evidence">What the evidence says</a></li>
+    <li><a href="#learner-cost">Cost per teacher</a></li>
+    <li><a href="#images">Images</a></li>
+    <li><a href="#private-sim">Private SIMs and spam</a></li>
+    <li><a href="#operators">Operators</a></li>
+    <li><a href="#app-part">The SMS app for Android</a></li>
+    <li><a href="#idea">How the app works</a></li>
+    <li><a href="#assembly">Assembling messages</a></li>
     <li><a href="#demo">Working demo</a></li>
     <li><a href="#format">Message format</a></li>
     <li><a href="#urdu">Fitting Urdu into SMS</a></li>
     <li><a href="#reliability">Lost, repeated and fake messages</a></li>
     <li><a href="#platforms">Can an app read SMS?</a></li>
-    <li><a href="#sending">Sending from Pakistan</a></li>
-    <li><a href="#cost">Cost</a></li>
-    <li><a href="#channels">Other channels</a></li>
+    <li><a href="#sending">Sending SMS in Pakistan</a></li>
+    <li><a href="#cost">SMS cost calculator</a></li>
+    <li><a href="#channels">All channels compared</a></li>
     <li><a href="#prior">Earlier projects</a></li>
     <li><a href="#recommendation">Recommendation</a></li>
     <li><a href="#next">Next steps</a></li>
     <li><a href="#faq">Questions</a></li>
     <li><a href="#sources">Sources</a></li>
+    <li><a href="research/index.html">Full research files</a></li>
   </ol>
   </details>
 </nav>
@@ -45,15 +53,221 @@
 <main class="content" data-visuals="1">
 
 <section class="intro">
-  <h1>Using ordinary SMS to deliver data to an app</h1>
-  <p class="lead">A sender turns information such as a result card or a timetable into a few specially
-  formatted text messages. An app on the phone picks those messages out of the normal SMS inbox, puts the
-  pieces back together, checks them, and shows the result as a proper screen. No internet connection is
-  needed at any point.</p>
-  <p>This page explains how that works, what stands in the way, what it would cost in Pakistan, and what
-  we recommend. Every figure links to its source at the bottom of the page.</p>
-  <p><a class="button" href="#demo">Try the working demo</a></p>
+  <h1>Lesson plans and quizzes for teachers, by SMS, where the internet doesn't reach</h1>
+  <p class="lead">Teachers in remote parts of Pakistan often have a phone signal but no mobile internet, and many use a keypad
+  phone. This research asks how to get lesson plans, quizzes and notices to them as text, with pictures where possible, using
+  SMS sent from within Pakistan to Pakistani numbers.</p>
+  <p>It covers the teachers and their network, the two channels, an Android app that turns coded SMS back into lesson plans
+  and quizzes, what trials have shown, every operator, cost per teacher, and a recommended design. Every figure links to its
+  source, and the <a href="research/index.html">full research files</a> are on this site too.</p>
+  <p><a class="button" href="#design">See the recommended design</a> <a class="button secondary" href="#demo">Try the SMS demo</a></p>
+
+  <div class="summary">
+    <h2 class="summary-title">Findings in brief</h2>
+    <dl>
+      <dt>Teachers</dt>
+      <dd>They can read Urdu, so SMS text works even on keypad phones. Some remote teachers have Android phones and others have keypad phones.</dd>
+      <dt>The app</dt>
+      <dd>Android only, installed directly rather than from Google Play. A term's lesson plans are loaded once, and SMS carries only short
+      codes and updates. This costs about Rs 30 per teacher a month. It cannot run on iPhones or keypad phones.</dd>
+      <dt>SMS</dt>
+      <dd>For keypad phones: short Urdu lesson summaries, reminders, and replies with attendance or quiz answers. A full lesson plan as Urdu
+      text costs about Rs 380 per teacher a month.</dd>
+      <dt>Images</dt>
+      <dd>Pictures go in the content loaded onto the phone, and SMS sends only the picture's number. Simple black-and-white diagrams can
+      also travel in 2 to 8 SMS. Keypad phones show text only.</dd>
+      <dt>Risk</dt>
+      <dd>Text sent on its own is often left unread. Quizzes with replies, and follow-up on the data teachers send back, keep it in use.</dd>
+      <dt>Sending</dt>
+      <dd>Use a registered Pakistani SMS company that reaches Jazz, Zong, Ufone/Telenor and SCOM. A personal SIM is fine for a test with a
+      few dozen teachers, but not for the service.</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="reach">
+  <h2>The teachers and their network</h2>
+  <p>This is for teachers in remote Pakistan, often in single-teacher and multigrade schools in Balochistan, the merged districts
+  of KP, Gilgit-Baltistan, AJK, Thar and Cholistan. These places have a phone signal but no usable mobile internet. About 94%
+  of people in Pakistan are within reach of a signal. The gap is data. 28% of mobile users are still on 2G, and about 50 million
+  subscriptions are not on 3G or 4G at all. Most of the roughly 6% of people with no signal live in these same areas.</p>
+  <figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 760 212" style="min-width:600px" role="img" aria-label="Phone signal, 2G use and phone ownership in Pakistan"><title>Phone signal, 2G use and phone ownership in Pakistan</title><line x1="300.0" y1="10" x2="300.0" y2="184" stroke="#e3dfd5"/><text x="300.0" y="202" text-anchor="middle" class="t3">0%</text><line x1="395.0" y1="10" x2="395.0" y2="184" stroke="#e3dfd5"/><text x="395.0" y="202" text-anchor="middle" class="t3">25%</text><line x1="490.0" y1="10" x2="490.0" y2="184" stroke="#e3dfd5"/><text x="490.0" y="202" text-anchor="middle" class="t3">50%</text><line x1="585.0" y1="10" x2="585.0" y2="184" stroke="#e3dfd5"/><text x="585.0" y="202" text-anchor="middle" class="t3">75%</text><line x1="680.0" y1="10" x2="680.0" y2="184" stroke="#e3dfd5"/><text x="680.0" y="202" text-anchor="middle" class="t3">100%</text><g><title>PTA FY2025-26: about 94% of people have a cellular signal</title><text x="288" y="36" text-anchor="end">People with any mobile signal</text><path d="M300,22 h353.2 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-353.2 z" fill="#257de0"/><text x="665.2" y="37" class="b">94%</text></g><g><title>Economic Survey 2025-26: 28% of mobile users on 2G</title><text x="288" y="76" text-anchor="end">Mobile users still on 2G</text><path d="M300,62 h102.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-102.4 z" fill="#257de0"/><text x="414.4" y="77" class="b">28%</text></g><g><title>GSMA 2025: 46% of rural adults own an internet-capable phone</title><text x="288" y="116" text-anchor="end">Rural adults, internet-capable phone</text><path d="M300,102 h170.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-170.8 z" fill="#257de0"/><text x="482.8" y="117" class="b">46%</text></g><g><title>GSMA: 68% of women own a phone, against 93% of men</title><text x="288" y="156" text-anchor="end">Women owning a phone</text><path d="M300,142 h254.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-254.4 z" fill="#257de0"/><text x="566.4" y="157" class="b">68%</text></g></svg></div><figcaption>Most of Pakistan has a phone signal, but much of the rural population has only 2G or a keypad phone. Sources: PTA, Economic Survey 2025-26, GSMA. Figures for teachers specifically are in the <a href="research/10-teachers-remote-pakistan.html">research file on teachers</a>.</figcaption></figure>
+  <table class="compact">
+    <caption>Teachers in Pakistan (2023-24 unless noted)</caption>
+    <tbody>
+      <tr><th>All teachers</th><td>2,024,463 across all sectors. 53% rural, 60% women</td></tr>
+      <tr><th>Government teachers</th><td>About 0.77 million: Punjab 329,754, KP 184,996, Sindh 159,352, Balochistan 48,841</td></tr>
+      <tr><th>One-teacher schools</th><td>52% of schools enrolling girls in Balochistan, and 51% in Sindh, have a single teacher. In KP, 42% of government primary schools have two teachers or fewer</td></tr>
+      <tr><th>Phones</th><td>No survey of rural teachers exists. In peri-urban KP about 70% had a smartphone. In remote schools perhaps half use keypad or shared phones (an estimate, unconfirmed)</td></tr>
+      <tr><th>Existing channels</th><td>No government channel in Pakistan sends lesson content to teachers by SMS. SMS is used only for monitoring, such as attendance alerts in Sindh</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>Teachers can read.</strong> Many rural people can't, but teachers read Urdu. Text by SMS works for them, even on
+    keypad phones.</li>
+    <li><strong>Phones vary.</strong> Some remote teachers have Android phones and others have keypad phones. The design must serve both,
+    and the app should be optional. In a KP trial, an optional teacher app did better than a required one: +0.19 SD against +0.10 SD.</li>
+    <li><strong>Female teachers.</strong> Women are less likely to own a phone (68% against 93% for men), and some share one with
+    family. Every message should be fine for anyone in the household to see.</li>
+    <li><strong>Shutdowns.</strong> In 2025 Balochistan cut mobile data in all districts. SMS mostly kept working,
+    though not everywhere.</li>
+    <li><strong>Cost to the teacher.</strong> Receiving SMS is believed to be free (unconfirmed).
+    Teachers should never pay to receive content or to report back.</li>
+  </ul>
+</section>
+
+<section id="design">
+  <h2>The design: two channels, text only</h2>
+  <p class="highlight">Everything is text: lesson plans, quizzes, notices and teacher reports, with pictures where they fit. On Android
+  phones the app holds the whole term's material, and SMS only unlocks and updates it. Keypad phones get short, readable Urdu SMS.
+  Teachers reply by SMS, and the replies show who is using the content.</p>
+  <table>
+    <thead><tr><th>Teacher's phone</th><th>Channel</th><th>What it carries</th></tr></thead>
+    <tbody>
+      <tr class="row-mark"><td><strong>Android phone</strong></td><td>Load once, unlock by SMS. The term's lesson plans, quizzes and
+      pictures go onto the phone once, at a cluster meeting by Bluetooth or memory card, or on a trip to town. The app reads coded
+      SMS.</td><td>Unlock codes, the week's plan, corrections, new short lesson plans and quizzes, and small diagrams. Data also goes back,
+      such as attendance, quiz answers and test results. This is the original SMS-compiler idea, shown in the demo below.</td></tr>
+      <tr><td><strong>Keypad phone</strong></td><td>Readable Urdu SMS from one registered sender or short code</td><td>Short daily
+      lesson plan summaries, quiz questions, reminders and notices. Teachers reply with attendance or quiz answers (A, B or C).</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Send everything from <strong>one registered sender or short code</strong>. Introduce it through the education department or
+    district office so teachers trust it, and ask them never to block it. Teachers tend to ignore unknown short codes as promotions.</li>
+    <li><strong>Make replies part of the routine:</strong> a weekly quiz, a daily attendance count, a "done" after each lesson plan.
+    Replies show who is reading, and a supervisor can follow up by SMS with teachers who go quiet.</li>
+    <li>Send <strong>3 to 5 SMS a week</strong> to keypad phones, alongside a printed or preloaded term pack, plus a weekly self-check quiz.</li>
+    <li>Replies use short codes for lesson progress, class level counts and problems. Never send student names by SMS.</li>
+    <li>If a teacher sends no reply for two weeks, the cluster head gets an SMS. Each reply gets an automatic answer.</li>
+    <li>Use the cluster meetings teachers already attend to hand out booklets, load the app content and sort out problems.</li>
+    <li>Keep the workload light. Teachers should not feel the system is mainly there to monitor them.</li>
+  </ul>
+</section>
+
+
+
+<section id="evidence">
+  <h2>What the evidence says</h2>
+  <p>Text messaging has a track record with teachers and schools. The trials also show its limit: text sent on its own is often left
+  unread, so the design builds in replies and follow-up.</p>
+  <ul>
+    <li><strong>Kenya, HALI.</strong> Semi-scripted lesson plans for teachers plus weekly SMS raised literacy by up to 0.64 SD. This is the
+    closest match to this project.</li>
+    <li><strong>Côte d'Ivoire.</strong> Two text or audio reminders a week to teachers, with no lesson plans attached, had no effect. Reminders alone are not enough.</li>
+    <li><strong>Sindh school committees.</strong> A World Bank study in 287 schools found that text messaging improved school functioning and
+    teacher attendance more than the other approaches tested.</li>
+    <li><strong>Uganda, EduTrac.</strong> About 10,000 teachers in more than 3,800 schools reported by SMS. Operators agreed to make the replies free.</li>
+    <li><strong>Punjab, SMS to parents of girls.</strong> Three to four texts a week raised re-enrolment by 6 points and scores by about 0.2 SD.</li>
+    <li><strong>Six trials, published in <em>Nature</em> in 2026.</strong> SMS practice problems on their own raised maths by only 0.08 SD on
+    average. Programmes that added personal follow-up did far better. Text needs a reason to be read and a way to reply.</li>
+  </ul>
+  <p>The details, and the evidence on supporting teachers at a distance, are in the <a href="research/06-edu-precedents-evidence.html">research
+  file on programmes and evidence</a> and the <a href="research/10-teachers-remote-pakistan.html">research file on teachers</a>.</p>
+</section>
+
+<section id="learner-cost">
+  <h2>Cost per teacher</h2>
+  <p>These figures assume 20 lesson plans a month and a 300-character Urdu text for each plan, which is 5 SMS when sent as Urdu text.
+  Each SMS costs Rs 3.80 through a registered Pakistani SMS company.</p>
+  <figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 760 212" style="min-width:600px" role="img" aria-label="Cost per teacher per month by delivery model, in rupees"><title>Cost per teacher per month by delivery model, in rupees</title><line x1="300.0" y1="10" x2="300.0" y2="184" stroke="#e3dfd5"/><text x="300.0" y="202" text-anchor="middle" class="t3">Rs 0</text><line x1="395.0" y1="10" x2="395.0" y2="184" stroke="#e3dfd5"/><text x="395.0" y="202" text-anchor="middle" class="t3">Rs 100</text><line x1="490.0" y1="10" x2="490.0" y2="184" stroke="#e3dfd5"/><text x="490.0" y="202" text-anchor="middle" class="t3">Rs 200</text><line x1="585.0" y1="10" x2="585.0" y2="184" stroke="#e3dfd5"/><text x="585.0" y="202" text-anchor="middle" class="t3">Rs 300</text><line x1="680.0" y1="10" x2="680.0" y2="184" stroke="#e3dfd5"/><text x="680.0" y="202" text-anchor="middle" class="t3">Rs 400</text><g><title>5 SMS per lesson plan x 20 a month x Rs 3.80</title><text x="288" y="36" text-anchor="end">Full lesson plan as plain Urdu SMS</text><path d="M300,22 h357.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-357.0 z" fill="#257de0"/><text x="669.0" y="37" class="b">Rs 380</text></g><g><title>4 SMS per plan after compression</title><text x="288" y="76" text-anchor="end">Same plan as coded SMS into app</text><path d="M300,62 h284.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-284.8 z" fill="#257de0"/><text x="596.8" y="77" class="b">Rs 304</text></g><g><title>1 SMS x 20 days x Rs 3.80, for keypad phones</title><text x="288" y="116" text-anchor="end">Short Urdu summary, 1 SMS a day</text><path d="M300,102 h68.2 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-68.2 z" fill="#257de0"/><text x="380.2" y="117" class="b">Rs 76</text></g><g><title>Lesson plans loaded once on Android; SMS carries only keys</title><text x="288" y="156" text-anchor="end">Load once, unlock by SMS</text><path d="M300,142 h24.5 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-24.5 z" fill="#257de0"/><text x="336.5" y="157" class="b">Rs 30</text></g></svg></div><figcaption>Monthly cost per teacher. Loading content once and unlocking it by SMS is by far the cheapest. A one-SMS daily summary is the cheapest option for keypad phones. Source: <a href="research/08-delivery-models-cost.html">research file on delivery models and cost</a>.</figcaption></figure>
+  <table class="compact">
+    <thead><tr><th>Model</th><th>Per teacher a month</th><th>1,000 teachers</th><th>10,000 teachers</th><th>100,000 teachers</th></tr></thead>
+    <tbody>
+      <tr><td>Full lesson plan as plain Urdu SMS</td><td>Rs 380</td><td>Rs 0.38M</td><td>Rs 3.8M</td><td>Rs 38M</td></tr>
+      <tr><td>Coded SMS into the app</td><td>Rs 304</td><td>Rs 0.30M</td><td>Rs 3.0M</td><td>Rs 30M</td></tr>
+      <tr><td>Short Urdu summary, 1 SMS a day (keypad)</td><td>Rs 76</td><td>Rs 0.08M</td><td>Rs 0.8M</td><td>Rs 7.6M</td></tr>
+      <tr class="row-mark"><td>Load once, unlock by SMS (Android)</td><td>Rs 30 (about Rs 147 in year one with a memory card)</td><td>Rs 0.03M</td><td>Rs 0.3M</td><td>Rs 3M</td></tr>
+    </tbody>
+  </table>
+  <p>Ways to pay less: a reply short code that is free for teachers (PTA made SMS to the Ehsaas code 8171 free on all networks in 2020),
+  operator support for education (Jazz carried the UNESCO literacy SMS), and volume prices from SMS companies.</p>
+</section>
+
+<section id="images">
+  <h2>Images</h2>
+  <p>Pictures are possible on Android phones, if they are kept small or loaded in advance. Keypad phones show text only.</p>
+  <table class="compact">
+    <thead><tr><th>Image</th><th>Size</th><th>SMS needed</th><th>Cost</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr class="row-mark"><td>Picture already loaded on the phone, sent as a number</td><td>2 to 3 bytes</td><td>part of one SMS</td><td>about Rs 0</td><td class="yes">Use this</td></tr>
+      <tr><td>Simple black-and-white line drawing, 128 by 128</td><td>about 200 bytes</td><td>2 to 3</td><td>Rs 8 to 11</td><td class="yes">Workable</td></tr>
+      <tr><td>Diagram sent as drawing commands and drawn by the app</td><td>100 to 300 bytes (estimate)</td><td>1 to 3</td><td>Rs 4 to 11</td><td class="yes">Workable</td></tr>
+      <tr><td>Busier black-and-white diagram</td><td>500 to 800 bytes (estimate)</td><td>5 to 8</td><td>Rs 19 to 30</td><td class="mid">Occasionally</td></tr>
+      <tr><td>Small greyscale photo</td><td>1.5 to 3 KB (estimate)</td><td>15 to 30</td><td>Rs 57 to 114</td><td class="mid">Rarely worth it</td></tr>
+      <tr><td>Ordinary photo</td><td>about 50 KB</td><td>about 477</td><td>about Rs 1,800</td><td class="no">No</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Keep a <strong>picture library</strong> in the content loaded once: subject icons, common diagrams and maps. Lesson plans and quizzes
+    point to pictures by number, so a picture never needs sending twice.</li>
+    <li>New diagrams can travel as their own signed, multi-part TA1 message with a picture type. The app joins the parts and draws the
+    picture. If a picture part goes missing, the lesson plan still shows.</li>
+    <li>On keypad phones, describe the picture in words or name the textbook page.</li>
+  </ul>
+  <p class="note">Each coded SMS carries about 105 bytes of data. The 200-byte figure comes from compressing a test drawing. Real diagrams with text labels
+  will be larger, so test with 20 diagrams from actual lesson plans. Details are in the <a href="research/11-images-over-sms.html">research file on images</a>.</p>
+</section>
+
+<section id="private-sim">
+  <h2>Private SIMs and spam</h2>
+  <h3>Sending from your own SIM with a package</h3>
+  <p><strong>This is fine for a small test, but not for running the service.</strong></p>
+  <table class="compact">
+    <thead><tr><th>Problem</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td>PTA limit</td><td>A PTA directive (2012, 2014) tells operators to suspend SMS on any SIM that sends 200 identical texts within 15 minutes, and to block it permanently on repeat. How strictly it is enforced today is unconfirmed.</td></tr>
+      <tr><td>Against operator rules</td><td>Operators forbid business or bulk traffic from personal SIMs. Their filters spot it, and the SIM gets blocked, sometimes without warning.</td></tr>
+      <tr><td>Scale</td><td>One 3-part lesson plan a day to 10,000 teachers would need about 70 SIMs, but PTA allows only 5 SIMs per CNIC. One SIM can serve at most about 150 teachers a day.</td></tr>
+      <tr><td>Package limits</td><td>The cheapest bundles found: Telenor 10,000 SMS a month for Rs 60, Jazz 1,500 a week for Rs 34, and Ufone 1,200 a week for Rs 10 plus tax.</td></tr>
+      <tr><td>Looks like spam</td><td>Teachers are more likely to ignore, block or report an unknown mobile number than a registered name, and the spam reporting number 9000 makes reporting easy.</td></tr>
+      <tr><td>Single point of failure</td><td>Everything depends on one phone and one SIM. A flat battery or a block stops all messages, and after a replacement number teachers have to learn to trust the new one.</td></tr>
+    </tbody>
+  </table>
+  <h3>If messages are marked as spam, does the app still work?</h3>
+  <table class="compact">
+    <thead><tr><th>Where it is marked</th><th class="col-status">App</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>The operator's network filter</td><td class="no">Stops</td><td>The message is dropped before it reaches the phone. Nothing arrives.</td></tr>
+      <tr><td>The phone's messaging app (Google Messages, Samsung, Truecaller)</td><td class="yes">Still works</td><td>Android gives every incoming SMS to all apps with SMS permission, so our app gets its own copy. This was checked in the Android source code (<code>InboundSmsHandler</code>). A teacher with a keypad phone may simply never see the message.</td></tr>
+      <tr><td>The sender is on the phone's block list</td><td class="no">Stops</td><td>Android deletes the message before any app sees it, and our app cannot read or change that list.</td></tr>
+    </tbody>
+  </table>
+  <p>The protection: send through a registered sender name or short code from a Pakistani SMS company, ask teachers never to block it,
+  and have the app check the code inside each message rather than the sender name. Phone makers' own versions of Android may behave
+  differently (unconfirmed), so test on the common brands.</p>
+</section>
+
+<section id="operators">
+  <h2>Operators</h2>
+  <p>Pakistan has 212.5 million mobile subscriptions (October 2026) on four networks. Teachers are spread across all of them, so
+  messages must go through a Pakistani SMS company that delivers to every network, SCOM included.</p>
+  <figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 760 212" style="min-width:600px" role="img" aria-label="Share of mobile subscriptions by operator, October 2026"><title>Share of mobile subscriptions by operator, October 2026</title><line x1="300.0" y1="10" x2="300.0" y2="184" stroke="#e3dfd5"/><text x="300.0" y="202" text-anchor="middle" class="t3">0%</text><line x1="395.0" y1="10" x2="395.0" y2="184" stroke="#e3dfd5"/><text x="395.0" y="202" text-anchor="middle" class="t3">10%</text><line x1="490.0" y1="10" x2="490.0" y2="184" stroke="#e3dfd5"/><text x="490.0" y="202" text-anchor="middle" class="t3">20%</text><line x1="585.0" y1="10" x2="585.0" y2="184" stroke="#e3dfd5"/><text x="585.0" y="202" text-anchor="middle" class="t3">30%</text><line x1="680.0" y1="10" x2="680.0" y2="184" stroke="#e3dfd5"/><text x="680.0" y="202" text-anchor="middle" class="t3">40%</text><g><title>Jazz (VEON): 36.3% of 212.5M subscriptions</title><text x="288" y="36" text-anchor="end">Jazz</text><path d="M300,22 h340.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-340.8 z" fill="#257de0"/><text x="652.8" y="37" class="b">36.3%</text></g><g><title>PTML (Ufone and Telenor, merged July 2026): 36.0%</title><text x="288" y="76" text-anchor="end">PTML: Ufone + former Telenor</text><path d="M300,62 h338.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-338.0 z" fill="#257de0"/><text x="650.0" y="77" class="b">36.0%</text></g><g><title>Zong (CMPak): 26.6%</title><text x="288" y="116" text-anchor="end">Zong</text><path d="M300,102 h248.7 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-248.7 z" fill="#257de0"/><text x="560.7" y="117" class="b">26.6%</text></g><g><title>SCOM: about 1%, but the strongest network in AJK and GB</title><text x="288" y="156" text-anchor="end">SCOM (AJK and Gilgit-Baltistan)</text><path d="M300,142 h5.5 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-5.5 z" fill="#257de0"/><text x="317.5" y="157" class="b">about 1%</text></g></svg></div><figcaption>Share of subscriptions by operator. Ufone and Telenor merged into one company, PTML, in July 2026. Source: PTA, in the <a href="research/09-operators-pakistan.html">research file on operators</a>.</figcaption></figure>
+  <table class="compact">
+    <thead><tr><th>Operator</th><th>Network</th><th>For this project</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Jazz</strong> (VEON)</td><td>2G and 4G. It switched off 3G in November 2024</td><td>Largest network. It has run SMS literacy programmes, Bakhabar Kissan and NDMA flood alerts by SMS. It came last in PTA's 2026 survey for AJK and Gilgit-Baltistan.</td></tr>
+      <tr><td><strong>Zong</strong> (CMPak)</td><td>2G, 3G and 4G</td><td>Publishes the most usable business SMS product. Bulk SMS works over standard sending systems, supports replies and Urdu, and reaches all networks.</td></tr>
+      <tr><td><strong>Ufone and Telenor</strong> (PTML)</td><td>2G, 3G and 4G</td><td>Telenor Pakistan merged into PTML around 1 July 2026. Telenor SIMs and packages still work, and the migration comes later. Wait for the migration to settle before building deep links with PTML.</td></tr>
+      <tr><td><strong>SCOM</strong> (SCO)</td><td>AJK and Gilgit-Baltistan</td><td>Ranked first in every category of PTA's Q2 2026 survey in AJK and GB, including 12 out of 12 on SMS. Numbers start with 0355. A pilot site in GB or AJK must include SCOM.</td></tr>
+      <tr><td><strong>Onic</strong></td><td>Ufone's digital brand</td><td>PTA ordered new sales halted in September 2026 as an unlicensed virtual operator. Pakistan has no licensed virtual operators.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>No operator publishes bulk SMS prices. All are by quote, so ask each one.</li>
+    <li>No operator has announced a 2G switch-off, so SMS over 2G remains the delivery layer in remote areas.</li>
+    <li>Useful numbers: forward spam to <strong>9000</strong>, register for do-not-call at <strong>3627</strong>, block nuisance numbers with <strong>*420#</strong>.
+    Since 2022 promotional SMS needs opt-in and an opt-out, so lesson messages to enrolled teachers should be classed as transactional.</li>
+  </ul>
+</section>
+
+<section id="app-part">
+  <h2>The SMS app for Android</h2>
+  <p>The rest of this page covers the original idea in detail. An app on an Android phone picks coded messages out of the SMS
+  inbox, puts the parts together, checks them and shows the result. In the design above it carries unlock codes, lesson plan updates,
+  quizzes and results for teachers with Android phones.</p>
 <figure class="figure before-after" aria-label="Three coded SMS become one result card">
+
   <div class="ba-col">
     <p class="ba-label">What arrives in the SMS inbox</p>
     <div class="slip">#TA1.K7Q2.2/3.R.F4CfWqmTTMF-Ikeefprd…F3x</div>
@@ -73,33 +287,12 @@
   </div>
   <figcaption>Three coded messages, which may arrive in any order, become one readable result card in the app.</figcaption>
 </figure>
-
-
-  <div class="summary">
-    <h2 class="summary-title">Findings in brief</h2>
-    <dl>
-      <dt>Android</dt>
-      <dd>Works, as long as the app is installed directly from a file or through a school's device
-      management. Google Play does not allow ordinary apps to read SMS.</dd>
-      <dt>iPhone</dt>
-      <dd>Not possible. Apple gives no app access to incoming SMS.</dd>
-      <dt>Keypad phones</dt>
-      <dd>They receive the messages but cannot run the app, so users see the coded text as it is.</dd>
-      <dt>Message design</dt>
-      <dd>Solved. Splitting, reordering, checking and re-requesting parts are well understood, and a
-      working format is shown below.</dd>
-      <dt>Cost</dt>
-      <dd>About Rs 3.80 per SMS through a registered sender. A three-part daily message to 10,000
-      teachers comes to roughly Rs 2.5 million a month.</dd>
-      <dt>Advice</dt>
-      <dd>Use SMS as the backup channel for small, urgent updates inside an app that otherwise syncs
-      over the internet whenever a signal appears.</dd>
-    </dl>
-  </div>
 </section>
 
+
+
 <section id="idea">
-  <h2>The idea</h2>
+  <h2>How the app works</h2>
   <p>SMS is the transport, much like a postal service. The app acts like a compiler: it receives many
   small coded pieces and builds one meaningful result from them.</p>
 
@@ -150,24 +343,24 @@
     app are new.</figcaption>
   </figure>
 
-  <p>Good candidates for this channel are small, structured and time sensitive:</p>
+  <p>For teachers with Android phones, good uses are small, structured and time sensitive:</p>
   <ul>
-    <li>timetable changes, exam dates and circulars that need an acknowledgement</li>
-    <li>result cards and assessment summaries</li>
+    <li>unlock codes for lesson plans already on the phone, timetable changes, exam dates and circulars</li>
+    <li>quiz results, progress cards and assessment summaries</li>
     <li>short quizzes and their answer keys</li>
     <li>pointers to content already on the phone, for example "open lesson 4721", so the bulky lesson
     travels once and later updates stay tiny</li>
-    <li>uploads in the other direction, such as daily attendance counts written as <code>ATT 23 21 2</code></li>
+    <li>data sent back by the teacher, such as daily attendance written as <code>ATT 23 21 2</code>, or quiz answers</li>
   </ul>
-  <p>Long documents, pictures and video are a poor fit. SMS carries about 140 bytes per message and
-  every message costs money.</p>
+  <p>Long documents and photos are a poor fit. SMS carries about 140 bytes per message and every message costs money.
+  Small diagrams can fit; see <a href="#images">Images</a>.</p>
 </section>
 
 <section id="why">
   <h2>Why SMS</h2>
   <p>Mobile phones are almost universal in Pakistan, but mobile internet is not. About 96% of households
   own a mobile phone, yet only about 29% of people used mobile internet in 2025, according to GSMA.
-  SMS works on every handset and every network, needs no data bundle, and receiving it is free.</p>
+  SMS works on every handset and every network and needs no data bundle. Receiving an SMS is believed to be free (unconfirmed).</p>
   <p>Structured SMS has also been used at scale before. In Uganda, about 53,000 health workers send weekly
   coded reports by SMS, and a sister system collected school data from about 10,000 teachers. In Sindh,
   a World Bank study across 287 schools found text messaging was the most effective way to improve school
@@ -390,7 +583,7 @@ crc     = CRC-16/CCITT-FALSE over the line up to the last '.', as 3 Base64url ch
         <td><strong>Keypad phones</strong></td>
         <td class="mid">Receive only</td>
         <td>The messages arrive normally, but the app cannot run, so nothing is joined or decoded. Where these
-        users matter, messages should also make sense to a person reading them, or USSD menus and voice calls
+        users matter, messages should also make sense to a person reading them, or USSD menus
         should be used instead.</td>
       </tr>
     </tbody>
@@ -415,7 +608,7 @@ crc     = CRC-16/CCITT-FALSE over the line up to the last '.', as 3 Base64url ch
 </section>
 
 <section id="sending">
-  <h2>Sending from Pakistan</h2>
+  <h2>Sending SMS in Pakistan</h2>
   <h3>Can a special number send without being blocked?</h3>
   <p>Yes. A registered sender is the legal way to send messages in bulk, and operators deliver its traffic with
   priority. It solves the sending side only. It does not change Google's rule about apps reading SMS, because
@@ -458,19 +651,14 @@ crc     = CRC-16/CCITT-FALSE over the line up to the last '.', as 3 Base64url ch
   </div>
 
   <table class="compact">
-    <caption>Where messages can be sent from (prices checked December 2026)</caption>
-    <thead><tr><th>Option</th><th>Price per SMS to Pakistan</th><th>Replies</th><th>Notes</th></tr></thead>
+    <caption>Ways to send to Pakistani numbers (prices checked December 2026)</caption>
+    <thead><tr><th>Option</th><th>Price per SMS</th><th>Replies</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr><td>Local SMS company, e.g. SendPK</td><td>from Rs 3.80 (about $0.014)</td><td>Short code plans</td><td>Registered and the best value; volume prices by quote</td></tr>
-      <tr><td>Operator business SMS</td><td>By quote</td><td>Short codes on request</td><td>Direct agreement with Jazz, Zong or Ufone</td></tr>
-      <tr><td>D7 Networks</td><td>$0.02 on local routes</td><td>No</td><td>Local price probably requires a local company (unconfirmed)</td></tr>
-      <tr><td>Plivo</td><td>$0.26 to $0.47</td><td>On request</td><td>10 to 15 times the local price</td></tr>
-      <tr><td>Twilio</td><td>$0.47</td><td>No local numbers (unconfirmed)</td><td>Most expensive option</td></tr>
-      <tr><td>Phone with a SIM bundle</td><td>about Rs 0.02</td><td>Yes</td><td>Not allowed for business bulk sending; fine for small tests</td></tr>
+      <tr><td>Pakistani SMS company, e.g. SendPK</td><td>from Rs 3.80</td><td>Short code plans</td><td>Registered, reaches every network, best value. Volume prices by quote.</td></tr>
+      <tr><td>Operator business SMS (Zong, Jazz, PTML)</td><td>By quote</td><td>Short codes on request</td><td>A direct agreement with each operator. Zong's Bulk SMS supports replies and Urdu.</td></tr>
+      <tr><td>Own SIM with an SMS package</td><td>Rs 0.006 to 0.02</td><td>Yes</td><td>Only for small tests. See <a href="#private-sim">Private SIMs and spam</a>.</td></tr>
     </tbody>
   </table>
-
-<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 800 202" style="min-width:600px" role="img" aria-label="Price of one SMS to Pakistan by provider, in rupees"><title>Price of one SMS to Pakistan by provider, in rupees</title><line x1="260.0" y1="10" x2="260.0" y2="176" stroke="#e3dfd5"/><text x="260.0" y="194" text-anchor="middle" class="t3">Rs 0</text><line x1="360.0" y1="10" x2="360.0" y2="176" stroke="#e3dfd5"/><text x="360.0" y="194" text-anchor="middle" class="t3">Rs 35</text><line x1="460.0" y1="10" x2="460.0" y2="176" stroke="#e3dfd5"/><text x="460.0" y="194" text-anchor="middle" class="t3">Rs 70</text><line x1="560.0" y1="10" x2="560.0" y2="176" stroke="#e3dfd5"/><text x="560.0" y="194" text-anchor="middle" class="t3">Rs 105</text><line x1="660.0" y1="10" x2="660.0" y2="176" stroke="#e3dfd5"/><text x="660.0" y="194" text-anchor="middle" class="t3">Rs 140</text><g><title>Local SMS company (SendPK): Rs 3.80 per SMS</title><text x="248" y="36" text-anchor="end">Local SMS company (SendPK)</text><path d="M260.0,22.0 h6.9 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-6.9 z" fill="#257de0"/><text x="278.9" y="37" class="b">Rs 3.80</text></g><g><title>D7 Networks, local route: about Rs 5.60 per SMS</title><text x="248" y="76" text-anchor="end">D7 Networks, local route</text><path d="M260.0,62.0 h12.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-12.0 z" fill="#257de0"/><text x="284.0" y="77" class="b">about Rs 5.60</text></g><g><title>Plivo: Rs 73 to 132 per SMS</title><text x="248" y="116" text-anchor="end">Plivo</text><rect x="260" y="102" width="206.0" height="20" fill="#257de0"/><path d="M468.0,102.0 h164.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-164.0 z" fill="#a9cbf3"/><text x="644.0" y="117" class="b">Rs 73 to 132</text></g><g><title>Twilio: about Rs 132 per SMS</title><text x="248" y="156" text-anchor="end">Twilio</text><path d="M260.0,142.0 h372.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-372.0 z" fill="#257de0"/><text x="644.0" y="157" class="b">about Rs 132</text></g></svg></div><figcaption>Price of one SMS to Pakistan. International providers cost 15 to 35 times more than a local registered company. Dollar prices converted at Rs 280. The light part of Plivo's bar shows its price range across networks.</figcaption></figure>
 </section>
 
 <section id="cost">
@@ -511,19 +699,18 @@ crc     = CRC-16/CCITT-FALSE over the line up to the last '.', as 3 Base64url ch
 
 <section id="channels">
   <h2>Other channels</h2>
-  <p>SMS is one option among several, and the strongest design combines them.</p>
-<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 860 328" style="min-width:680px" role="img" aria-label="How SMS compares with other channels on five qualities"><title>How SMS compares with other channels on five qualities</title><text x="370" y="22" text-anchor="middle" class="b">Keypad phones</text><text x="475" y="22" text-anchor="middle" class="b">Replies</text><text x="580" y="22" text-anchor="middle" class="b">Large content</text><text x="685" y="22" text-anchor="middle" class="b">Easy setup</text><text x="790" y="22" text-anchor="middle" class="b">Low cost</text><rect x="0" y="36" width="860" height="32" rx="4" fill="#e5f1ec"/><text x="10" y="57" class="b">Structured SMS and app</text><g><title>Structured SMS and app, Keypad phones: partly</title><circle cx="370" cy="52" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M370,44 A8,8 0 0 0 370,60 Z" fill="#4b5264"/></g><g><title>Structured SMS and app, Replies: yes</title><circle cx="475" cy="52" r="8" fill="#4b5264"/></g><g><title>Structured SMS and app, Large content: no</title><circle cx="580" cy="52" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Structured SMS and app, Easy setup: partly</title><circle cx="685" cy="52" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M685,44 A8,8 0 0 0 685,60 Z" fill="#4b5264"/></g><g><title>Structured SMS and app, Low cost: partly</title><circle cx="790" cy="52" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M790,44 A8,8 0 0 0 790,60 Z" fill="#4b5264"/></g><text x="10" y="93" class="">Offline app with sync</text><g><title>Offline app with sync, Keypad phones: no</title><circle cx="370" cy="88" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Offline app with sync, Replies: yes</title><circle cx="475" cy="88" r="8" fill="#4b5264"/></g><g><title>Offline app with sync, Large content: yes</title><circle cx="580" cy="88" r="8" fill="#4b5264"/></g><g><title>Offline app with sync, Easy setup: partly</title><circle cx="685" cy="88" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M685,80 A8,8 0 0 0 685,96 Z" fill="#4b5264"/></g><g><title>Offline app with sync, Low cost: yes</title><circle cx="790" cy="88" r="8" fill="#4b5264"/></g><text x="10" y="129" class="">USSD menus</text><g><title>USSD menus, Keypad phones: yes</title><circle cx="370" cy="124" r="8" fill="#4b5264"/></g><g><title>USSD menus, Replies: yes</title><circle cx="475" cy="124" r="8" fill="#4b5264"/></g><g><title>USSD menus, Large content: no</title><circle cx="580" cy="124" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>USSD menus, Easy setup: no</title><circle cx="685" cy="124" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>USSD menus, Low cost: partly</title><circle cx="790" cy="124" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M790,116 A8,8 0 0 0 790,132 Z" fill="#4b5264"/></g><text x="10" y="165" class="">Voice calls (IVR)</text><g><title>Voice calls (IVR), Keypad phones: yes</title><circle cx="370" cy="160" r="8" fill="#4b5264"/></g><g><title>Voice calls (IVR), Replies: yes</title><circle cx="475" cy="160" r="8" fill="#4b5264"/></g><g><title>Voice calls (IVR), Large content: partly</title><circle cx="580" cy="160" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M580,152 A8,8 0 0 0 580,168 Z" fill="#4b5264"/></g><g><title>Voice calls (IVR), Easy setup: partly</title><circle cx="685" cy="160" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M685,152 A8,8 0 0 0 685,168 Z" fill="#4b5264"/></g><g><title>Voice calls (IVR), Low cost: partly</title><circle cx="790" cy="160" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M790,152 A8,8 0 0 0 790,168 Z" fill="#4b5264"/></g><text x="10" y="201" class="">WhatsApp Business</text><g><title>WhatsApp Business, Keypad phones: no</title><circle cx="370" cy="196" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>WhatsApp Business, Replies: yes</title><circle cx="475" cy="196" r="8" fill="#4b5264"/></g><g><title>WhatsApp Business, Large content: yes</title><circle cx="580" cy="196" r="8" fill="#4b5264"/></g><g><title>WhatsApp Business, Easy setup: yes</title><circle cx="685" cy="196" r="8" fill="#4b5264"/></g><g><title>WhatsApp Business, Low cost: yes</title><circle cx="790" cy="196" r="8" fill="#4b5264"/></g><text x="10" y="237" class="">Cell broadcast</text><g><title>Cell broadcast, Keypad phones: yes</title><circle cx="370" cy="232" r="8" fill="#4b5264"/></g><g><title>Cell broadcast, Replies: no</title><circle cx="475" cy="232" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Cell broadcast, Large content: no</title><circle cx="580" cy="232" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Cell broadcast, Easy setup: no</title><circle cx="685" cy="232" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Cell broadcast, Low cost: no</title><circle cx="790" cy="232" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><text x="10" y="273" class="">Bluetooth sharing</text><g><title>Bluetooth sharing, Keypad phones: no</title><circle cx="370" cy="268" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/></g><g><title>Bluetooth sharing, Replies: partly</title><circle cx="475" cy="268" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M475,260 A8,8 0 0 0 475,276 Z" fill="#4b5264"/></g><g><title>Bluetooth sharing, Large content: yes</title><circle cx="580" cy="268" r="8" fill="#4b5264"/></g><g><title>Bluetooth sharing, Easy setup: partly</title><circle cx="685" cy="268" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M685,260 A8,8 0 0 0 685,276 Z" fill="#4b5264"/></g><g><title>Bluetooth sharing, Low cost: yes</title><circle cx="790" cy="268" r="8" fill="#4b5264"/></g><circle cx="380" cy="310" r="8" fill="#4b5264"/><text x="394" y="315">Yes</text><circle cx="460" cy="310" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><path d="M460,302 A8,8 0 0 0 460,318 Z" fill="#4b5264"/><text x="474" y="315">Partly</text><circle cx="550" cy="310" r="7.25" fill="#fff" stroke="#4b5264" stroke-width="1.5"/><text x="564" y="315">No</text></svg></div><figcaption>Each channel rated from the comparison table below. Structured SMS is the only option that reaches every phone while also feeding an app, but it carries little data per message.</figcaption></figure>
+  <p>SMS is one option among several for getting text to phones. This project uses SMS and, on Android, content loaded once.</p>
 
-  <details>
-    <summary>Full comparison table with costs</summary>
+
+  <details open>
+    <summary>Comparison table with costs</summary>
     <table class="compact">
     <thead><tr><th>Channel</th><th>Cost</th><th>Keypad phones</th><th>Capacity</th><th>Replies</th><th>Setup</th></tr></thead>
     <tbody>
       <tr class="row-mark"><td>Structured SMS and app (this idea)</td><td>Rs 1 to 4 per part</td><td>Text only</td><td>About 140 bytes per part</td><td>Yes</td><td>Medium</td></tr>
       <tr><td>Offline app that syncs when a signal appears</td><td>Data only, a few rupees per MB</td><td>No</td><td>High</td><td>Yes</td><td>Medium, and the best default</td></tr>
       <tr><td>USSD menus such as *123#</td><td>Per session, negotiated</td><td>Yes</td><td>182 characters per screen</td><td>Yes</td><td>Hard, operators mostly reserve it for banks</td></tr>
-      <tr><td>Voice calls (IVR)</td><td>Per minute, by quote</td><td>Yes, and suits low literacy</td><td>Audio</td><td>Keypad input</td><td>Medium</td></tr>
-      <tr><td>WhatsApp Business</td><td>About $0.015 per message</td><td>No</td><td>High, including media</td><td>Yes</td><td>Low to medium, needs data</td></tr>
+            <tr><td>WhatsApp Business</td><td>About $0.015 per message</td><td>No</td><td>High, including media</td><td>Yes</td><td>Low to medium, needs data</td></tr>
       <tr><td>Cell broadcast</td><td>Not offered</td><td>Yes</td><td>93 characters per page</td><td>No</td><td>Not available to organisations</td></tr>
       <tr><td>Bluetooth or Wi-Fi Direct sharing</td><td>Free</td><td>No</td><td>High, nearby only</td><td>Delayed</td><td>Unreliable for users</td></tr>
     </tbody>
@@ -533,7 +720,7 @@ crc     = CRC-16/CCITT-FALSE over the line up to the last '.', as 3 Base64url ch
 
 <section id="prior">
   <h2>Earlier projects</h2>
-  <p>This pattern has been used before. What would be new is a receiving app built for teachers in Pakistan.</p>
+  <p>Structured SMS services have been used before. What would be new is combining them for teachers in remote Pakistan. Learning results from phone-based teaching are in <a href="#evidence">What the evidence says</a>.</p>
 <figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 820 162" style="min-width:640px" role="img" aria-label="People reached by earlier structured SMS services, logarithmic scale"><title>People reached by earlier structured SMS services, logarithmic scale</title><line x1="300" y1="10" x2="300" y2="136" stroke="#e3dfd5"/><text x="300" y="154" text-anchor="middle" class="t3">1,000</text><line x1="400" y1="10" x2="400" y2="136" stroke="#e3dfd5"/><text x="400" y="154" text-anchor="middle" class="t3">10,000</text><line x1="500" y1="10" x2="500" y2="136" stroke="#e3dfd5"/><text x="500" y="154" text-anchor="middle" class="t3">100,000</text><line x1="600" y1="10" x2="600" y2="136" stroke="#e3dfd5"/><text x="600" y="154" text-anchor="middle" class="t3">1 million</text><line x1="700" y1="10" x2="700" y2="136" stroke="#e3dfd5"/><text x="700" y="154" text-anchor="middle" class="t3">10 million</text><g><title>EduTrac, Uganda: teachers: about 10,000</title><text x="288" y="36" text-anchor="end">EduTrac, Uganda: teachers</text><path d="M300.0,22.0 h96.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-96.0 z" fill="#257de0"/><text x="408.0" y="37" class="b">about 10,000</text></g><g><title>mTrac, Uganda: health workers: about 52,946</title><text x="288" y="76" text-anchor="end">mTrac, Uganda: health workers</text><path d="M300.0,62.0 h168.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-168.4 z" fill="#257de0"/><text x="480.4" y="77" class="b">about 52,946</text></g><g><title>Bakhabar Kissan, Pakistan: farmers: about 3,000,000</title><text x="288" y="116" text-anchor="end">Bakhabar Kissan, Pakistan: farmers</text><path d="M300.0,102.0 h343.7 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-343.7 z" fill="#257de0"/><text x="655.7" y="117" class="b">about 3,000,000</text></g></svg></div><figcaption>People reached by earlier SMS services. The scale is logarithmic: each gridline is ten times the one before.</figcaption></figure>
 
   <table class="compact">
@@ -554,18 +741,17 @@ crc     = CRC-16/CCITT-FALSE over the line up to the last '.', as 3 Base64url ch
 
 <section id="recommendation">
   <h2>Recommendation</h2>
-  <p>The idea is sound for the right job. SMS reaches places mobile data does not, and assembling coded
-  messages into results is a solved problem. Four decisions shape whether it succeeds.</p>
+  <p>The goal can be met with text alone. Teachers can read, so SMS works for them, and the app gives Android teachers whole lesson
+  plans, quizzes and pictures at very low cost. Four decisions shape whether it succeeds.</p>
   <ol class="steps">
-    <li><strong>Choose distribution first.</strong> If the programme can install the app on teachers' phones itself,
-    through an APK or device management, the idea works. If it has to be a public Google Play app, automatic
-    reading of SMS cannot ship, and only sharing messages into the app remains.</li>
-    <li><strong>Keep SMS as the backup channel.</strong> Build an app that works offline and syncs over the
-    internet whenever a signal appears, and use SMS for small, urgent updates.</li>
-    <li><strong>Keep messages readable where possible</strong>, so that people on keypad phones still get value.</li>
-    <li><strong>Test on Pakistani networks and phones before building much.</strong></li>
+    <li><strong>Serve both kinds of phone.</strong> Android teachers get the app, with the term's plans loaded once and SMS for unlock codes and
+    updates. Keypad teachers get readable Urdu SMS summaries. Install the app directly, not through Google Play.</li>
+    <li><strong>Build replies into everything.</strong> Weekly quizzes, attendance counts and "done" replies show who is reading. A supervisor
+    follows up by SMS with teachers who go quiet. Text sent with no reply expected is often left unread.</li>
+    <li><strong>Load pictures with the content.</strong> Send only small diagrams by SMS, and refer to everything else by number.</li>
+    <li><strong>Send through a registered Pakistani SMS company and pilot first.</strong> Pilot for 8 weeks with about 150 teachers on all networks, with a comparison group.</li>
   </ol>
-  
+  <p>The diagram below shows the app's part: content arrives over the internet when there is a signal for data, and through coded SMS when there is not.</p>
 <figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 860 290" style="min-width:700px" role="img" aria-label="Recommended design: internet sync as the main channel and SMS as the backup"><title>Recommended design: internet sync as the main channel and SMS as the backup</title><defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6c7283"/></marker>
 <marker id="ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d7a4f"/></marker>
@@ -586,22 +772,28 @@ crc     = CRC-16/CCITT-FALSE over the line up to the last '.', as 3 Base64url ch
 
 <section id="next">
   <h2>Next steps</h2>
-<figure class="figure"><div class="viz-scroll"><svg class="viz" viewBox="0 0 860 222" style="min-width:680px" role="img" aria-label="Four-week plan of tests before deciding"><title>Four-week plan of tests before deciding</title><line x1="300" y1="10" x2="300" y2="214" stroke="#e3dfd5"/><text x="355.0" y="24" text-anchor="middle" class="t3">Week 1</text><line x1="410" y1="10" x2="410" y2="214" stroke="#e3dfd5"/><text x="465.0" y="24" text-anchor="middle" class="t3">Week 2</text><line x1="520" y1="10" x2="520" y2="214" stroke="#e3dfd5"/><text x="575.0" y="24" text-anchor="middle" class="t3">Week 3</text><line x1="630" y1="10" x2="630" y2="214" stroke="#e3dfd5"/><text x="685.0" y="24" text-anchor="middle" class="t3">Week 4</text><line x1="740" y1="10" x2="740" y2="214" stroke="#e3dfd5"/><text x="795.0" y="24" text-anchor="middle" class="t3">After</text><line x1="850" y1="10" x2="850" y2="214" stroke="#e3dfd5"/><g><title>Decide how the app is distributed: Week 1 to Week 1</title><text x="288" y="57" text-anchor="end">Decide how the app is distributed</text><rect x="304" y="44" width="102" height="18" rx="4" fill="#257de0"/></g><g><title>Test coded SMS on Jazz, Zong, Ufone: Week 1 to Week 2</title><text x="288" y="93" text-anchor="end">Test coded SMS on Jazz, Zong, Ufone</text><rect x="304" y="80" width="212" height="18" rx="4" fill="#257de0"/></g><g><title>Test a receiver on common phones: Week 2 to Week 3</title><text x="288" y="129" text-anchor="end">Test a receiver on common phones</text><rect x="414" y="116" width="212" height="18" rx="4" fill="#257de0"/></g><g><title>Measure compression and cost: Week 3 to Week 4</title><text x="288" y="165" text-anchor="end">Measure compression and cost</text><rect x="524" y="152" width="212" height="18" rx="4" fill="#257de0"/></g><g><title>Decision after week 4</title><text x="288" y="201" text-anchor="end" class="b">Decide: proceed, adjust or switch</text><path d="M795.0,186 l11,11 l-11,11 l-11,-11 z" fill="#1c2130"/></g></svg></div><figcaption>Four weeks of small tests, then a decision. Details for each step are in the table below.</figcaption></figure>
-
   <table class="compact">
     <thead><tr><th>When</th><th>What</th></tr></thead>
     <tbody>
-      <tr><td>Week 1</td><td>Decide how the app will be distributed. Ask Google whether private apps on managed Google Play may receive SMS.</td></tr>
-      <tr><td>Weeks 1 and 2</td><td>Open a test account with an SMS company and send coded 147-character messages on Jazz, Zong and Ufone. Check they arrive unchanged, on time, and without being flagged as spam.</td></tr>
-      <tr><td>Weeks 2 and 3</td><td>Build a small receiver and test it on 5 to 10 common phones (Infinix, Tecno, Redmi, Oppo, Vivo, Samsung A series) running Android 13 to 16. Measure how many messages are caught while the app is in the background or closed.</td></tr>
-      <tr><td>Weeks 3 and 4</td><td>Collect typical messages, build a compression dictionary, and measure SMS per message and cost.</td></tr>
-      <tr><td>After that</td><td>Decide whether to proceed, adjust the plan, or move to another channel such as WhatsApp, USSD or offline sync.</td></tr>
+      <tr><td>Weeks 1 and 2</td><td>Get quotes from Zong, Jazz, PTML (Ufone and Telenor) and SCOM, and from two Pakistani SMS companies. Ask for the SMS price at your volume,
+      a registered sender name, and a reply short code that is free for teachers.</td></tr>
+      <tr><td>Weeks 1 and 2</td><td>Send test SMS, both readable and coded, to one SIM on each network. Check that they arrive unchanged, on time and without being flagged as spam.</td></tr>
+      <tr><td>Weeks 2 to 4</td><td>Build a small Android receiver with load-once content and SMS unlock. Test it on 5 to 10 common phones (Infinix, Tecno, Redmi, Oppo, Vivo, Samsung A) running Android 13 to 16.</td></tr>
+      <tr><td>Weeks 2 to 4</td><td>Compress 20 real lesson plans and 20 diagrams. Measure how many SMS each needs, and write the short Urdu summaries for keypad phones.</td></tr>
+      <tr><td>Weeks 5 to 12</td><td>Pilot with about 150 remote teachers (keypad and Android) on all networks. Include a site in Gilgit-Baltistan or AJK on SCOM. Use weekly quizzes and supervisor follow-up by SMS, and a comparison group.</td></tr>
+      <tr><td>After that</td><td>Review delivery on each network, how many teachers open the content, reply rates, classroom results and cost per active teacher.
+      Then decide whether to scale up, adjust or stop.</td></tr>
     </tbody>
   </table>
 </section>
 
 <section id="faq">
   <h2>Questions</h2>
+  <details><summary>Can lesson plans include pictures?</summary><p>On Android, yes. Pictures are loaded with the content and SMS refers to them by number. Simple diagrams can also be sent in 2 to 8 SMS. Keypad phones show text only. See <a href="#images">Images</a>.</p></details>
+  <details><summary>Who is this for?</summary><p>Teachers in remote parts of Pakistan where only calls and SMS reach. Keypad phones get readable Urdu SMS. Android phones also get the app with lesson plans, quizzes and pictures.</p></details>
+  <details><summary>Does the teacher pay anything?</summary><p>No, if it is set up correctly. Receiving SMS is believed to be free, and a reply short code can be made free by agreement with the operators, as was done for Ehsaas 8171.</p></details>
+  <details><summary>Can I send from my own SIM with a package?</summary><p>For a small test with a few dozen teachers, yes. For the service, no. PTA rules suspend a SIM that sends 200 identical texts in 15 minutes, and operators forbid bulk sending from personal SIMs. See <a href="#private-sim">Private SIMs and spam</a>.</p></details>
+  <details><summary>If the phone marks our SMS as spam, does the app still work?</summary><p>Yes, if the phone's messaging app filed it as spam, because our app still gets its own copy. No, if the operator's network dropped it or the user blocked the number. See <a href="#private-sim">Private SIMs and spam</a>.</p></details>
   <details><summary>Is this about Google Messages?</summary><p>No. It concerns ordinary SMS in whichever SMS app the phone came with, whether that is Google Messages, Samsung Messages, a Xiaomi app or the inbox of a keypad phone. The SMS itself works everywhere. The only question is whether our separate app may read it.</p></details>
   <details><summary>Does the user have to do anything?</summary><p>On Android, once: install the app, allow the SMS permission, allow restricted settings on Android 15 or later, and switch off battery saving for the app on some brands. After that it runs by itself.</p></details>
   <details><summary>Will coded messages fill up the inbox?</summary><p>Yes, normal text SMS also appear in the built-in inbox, and only a default SMS app can hide them. Binary data SMS stay out of the inbox, but their delivery on Pakistani networks is unconfirmed and people cannot read them.</p></details>
@@ -650,6 +842,18 @@ crc     = CRC-16/CCITT-FALSE over the line up to the last '.', as 3 Base64url ch
         <li><a href="https://www.dawn.com/news/1956789">Dawn on mobile phone ownership</a></li>
       </ul>
     </div>
+    <div>
+      <h3>Teachers, evidence, operators and images</h3>
+      <ul>
+        <li><a href="https://poverty-action.org/sites/default/files/2026-10/s41586-026-10990-x.pdf">Angrist et al., Nature 2026: phone tutoring in five countries</a></li>
+                <li><a href="research/06-edu-precedents-evidence.html">Programmes and evidence, with all sources</a></li>
+        <li><a href="research/07-remote-users-coverage.html">Coverage and phones, with all sources</a></li>
+        <li><a href="research/08-delivery-models-cost.html">Delivery models and cost, with all sources</a></li>
+        <li><a href="research/09-operators-pakistan.html">Operators, with all sources</a></li>
+        <li><a href="research/10-teachers-remote-pakistan.html">Remote teachers, with all sources</a></li>
+        <li><a href="research/11-images-over-sms.html">Images over SMS</a></li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -658,7 +862,7 @@ crc     = CRC-16/CCITT-FALSE over the line up to the last '.', as 3 Base64url ch
 
 <footer class="site-footer">
   <div class="container">
-    <p>SMS as a Medium. An independent research write-up from December 2026, not affiliated with any operator or platform mentioned.</p>
+    <p>Lesson Plans by SMS. An independent research write-up from December 2026, not affiliated with any operator or platform mentioned.</p>
   </div>
 </footer>
 

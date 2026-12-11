@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03: GitHub monorepo setup (draft) | Research files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="../index.html">Lesson Plans by SMS</a>
+    <span class="site-meta">Full research file · <code>findings/03-github-setup-draft.md</code></span>
+  </div>
+</header>
+<div class="container layout">
+<nav class="toc" aria-label="Research files">
+  <details class="toc-box" open>
+  <summary class="toc-title">Research files</summary>
+  <ol>
+    <li><a href="../index.html">← Back to the explainer</a></li>
+    <li><a href="summary.html">Lesson Plans by SMS: Research Summary</a></li>
+    <li><a href="01-platform-feasibility.html">01 — Platform Feasibility: Can an App Read SMS?</a></li>
+    <li><a href="02-message-format.html">02 — Message format, encoding and &quot;compiler&quot; design</a></li>
+    <li><a href="03-github-setup-draft.html" class="active">03: GitHub monorepo setup (draft)</a></li>
+    <li><a href="03-prior-art-github.html">03: Prior art, open-source building blocks, GitHub landscape</a></li>
+    <li><a href="04-gateways-cost-alternatives.html">04 — Sending side, cost, regulation, alternatives and use cases</a></li>
+    <li><a href="06-edu-precedents-evidence.html">06 — Teaching by SMS and phone call: programs and evidence</a></li>
+    <li><a href="07-remote-users-coverage.html">07 — Who and where: remote users and the network in Pakistan</a></li>
+    <li><a href="08-delivery-models-cost.html">08 — Delivery models and economics (educational content, voice/SMS-only areas)</a></li>
+    <li><a href="09-operators-pakistan.html">09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery)</a></li>
+    <li><a href="10-teachers-remote-pakistan.html">10 — The teachers: who they are, their phones, and what works when supporting them remotely</a></li>
+    <li><a href="11-images-over-sms.html">11 — Images: can lesson plans and quizzes carry pictures?</a></li>
+  </ol>
+  </details>
+</nav>
+<main class="content doc">
+<h1 id="03-github-monorepo-setup-draft">03: GitHub monorepo setup (draft)</h1>
+<p>Drafted 2026-12-11. Action versions were checked against each action's latest GitHub release on that date (<code>gh api repos/&lt;x&gt;/releases/latest</code>):</p>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Action</th>
+<th>Latest release</th>
+<th>Pin used below</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>actions/checkout</td>
+<td>v7.0.1 (2026-07-20)</td>
+<td><code>@v7</code></td>
+</tr>
+<tr>
+<td>actions/setup-java</td>
+<td>v6.3.0 (2026-11-14)</td>
+<td><code>@v6</code></td>
+</tr>
+<tr>
+<td>gradle/actions (setup-gradle, dependency-submission)</td>
+<td>v6.4.1 (2026-10-28)</td>
+<td><code>@v6</code></td>
+</tr>
+<tr>
+<td>actions/upload-artifact</td>
+<td>v7.0.2 (2026-10-07)</td>
+<td><code>@v7</code></td>
+</tr>
+<tr>
+<td>actions/download-artifact</td>
+<td>v8.0.2</td>
+<td><code>@v8</code></td>
+</tr>
+<tr>
+<td>softprops/action-gh-release</td>
+<td>v3.0.5 (2026-11-30)</td>
+<td><code>@v3</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Notes from the official docs:
+- The setup-java README now shows <code>actions/setup-java@v6</code> with <code>actions/checkout@v7</code>, <code>distribution: temurin</code>, <code>cache: gradle</code>, and recommends <code>permissions: contents: read</code>. https://github.com/actions/setup-java
+- <code>gradle/actions/setup-gradle@v6</code> <strong>validates the Gradle wrapper by default</strong> (<code>validate-wrappers</code>), so the separate wrapper-validation action is no longer needed. Only default-branch jobs write the cache; other branches are read-only (<code>cache-read-only</code>). Dependency graphs are best done with the separate <code>gradle/actions/dependency-submission</code> action. https://github.com/gradle/actions/blob/main/docs/setup-gradle.md
+- Don't use setup-java's <code>cache: gradle</code> together with setup-gradle, which does its own caching. Pick setup-gradle.
+- Android lint: <code>./gradlew lint</code> runs only the default variant. Use <code>lintDebug</code>/<code>lintRelease</code> explicitly. Reports go to <code>app/build/reports/lint-results-&lt;variant&gt;.html|xml</code>. Configure with <code>android { lint { abortOnError; baseline = file("lint-baseline.xml"); checkDependencies } }</code>. Lint "isn't automatically run as part of your build", so run it in CI. https://developer.android.com/studio/write/lint
+- For better security, pin third-party actions to a full commit SHA. Dependabot will keep the SHAs updated. Tags are used below for readability.</p>
+<h2 id="monorepo-layout">Monorepo layout</h2>
+<pre><code>sms-medium/                      # repo root (name TBD)
+├── android-app/                 # Gradle root for the Android app
+│   ├── settings.gradle.kts
+│   ├── build.gradle.kts
+│   ├── gradle/libs.versions.toml   # version catalog (Dependabot understands it)
+│   ├── gradle/wrapper/…
+│   ├── gradlew, gradlew.bat
+│   ├── app/                     # Compose UI, DI, flavors: `sideload` (SMS perms) + `play` (no SMS perms, DHIS2 pattern)
+│   ├── core-protocol/           # pure Kotlin/JVM module: framing, codec, CRC/HMAC; NO Android deps
+│   ├── core-data/               # Room DB, repositories
+│   ├── feature-inbox/ …         # optional feature modules
+│   ├── config/detekt/detekt.yml
+│   └── lint.xml / app/lint-baseline.xml
+├── protocol/
+│   ├── SPEC.md                  # wire format: header, part numbering, encoding, versioning
+│   ├── schema/*.proto           # if protobuf/Wire is chosen
+│   └── test-vectors/            # *.json: {input_record, expected_sms_parts[]}; consumed by BOTH android and sender tests
+├── sender/                      # server/CLI that encodes + sends via gateway (Kotlin/JVM CLI recommended to reuse core-protocol; or Python/TS)
+│   ├── README.md
+│   └── src/…
+├── docs/
+│   ├── adr/                     # architecture decision records (0001-sms-transport.md, 0002-distribution.md…)
+│   ├── research/                # this research folder can move here
+│   └── pilot/                   # field-test runbooks
+├── .github/
+│   ├── workflows/android.yml
+│   ├── workflows/android-release.yml
+│   ├── workflows/protocol-vectors.yml   # optional, runs sender tests against vectors
+│   ├── workflows/dependency-submission.yml
+│   ├── dependabot.yml
+│   ├── CODEOWNERS
+│   └── pull_request_template.md
+├── .editorconfig                # ktlint reads this
+├── .gitignore
+├── LICENSE                      # decide early: Apache-2.0 lets you reuse capcom6/dhis2 code; avoid copying AGPL code
+└── README.md
+</code></pre>
+<p>Design choice: <code>core-protocol</code> is plain Kotlin/JVM, so the <code>sender/</code> CLI can depend on it, either via Gradle composite build (<code>includeBuild("../android-app")</code>) or by publishing to mavenLocal. That gives one codec implementation in two places. If the sender is written in another language, <code>protocol/test-vectors/</code> becomes the contract.</p>
+<h2 id="gradle-side-assumptions-the-workflows-rely-on">Gradle-side assumptions the workflows rely on</h2>
+<ul>
+<li>Plugins: AGP, Kotlin, <code>org.jlleitschuh.gradle.ktlint</code> (v15.0.1, released 2026-12-10, https://github.com/JLLeitschuh/ktlint-gradle) <strong>or</strong> ktlint CLI 2.0.0 (https://github.com/pinterest/ktlint), and <code>io.gitlab.arturbosch.detekt</code> 1.23.8. Detekt stable is still 1.23.8 (2025-02); 2.0.0-alpha.8 is the newest tag (https://github.com/detekt/detekt). Whether detekt 1.23.8 works with the newest Kotlin 2.x compiler is <strong>unverified</strong>: try 2.0 alpha or drop detekt if it breaks.</li>
+<li>JDK: 17 is the safe floor for current AGP. Use 21 if your AGP version supports it (exact AGP minimum is unverified; check the AGP release notes).</li>
+<li>Release signing reads env vars, so no keystore is ever committed:</li>
+</ul>
+<pre><code class="language-kotlin">// android-app/app/build.gradle.kts (excerpt)
+android {
+    signingConfigs {
+        create(&quot;release&quot;) {
+            val ks = System.getenv(&quot;ANDROID_KEYSTORE_PATH&quot;)
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv(&quot;ANDROID_KEYSTORE_PASSWORD&quot;)
+                keyAlias = System.getenv(&quot;ANDROID_KEY_ALIAS&quot;)
+                keyPassword = System.getenv(&quot;ANDROID_KEY_PASSWORD&quot;)
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile(&quot;proguard-android-optimize.txt&quot;), &quot;proguard-rules.pro&quot;)
+            signingConfig = signingConfigs.getByName(&quot;release&quot;)
+        }
+    }
+    flavorDimensions += &quot;distribution&quot;
+    productFlavors {
+        create(&quot;sideload&quot;) { dimension = &quot;distribution&quot; }   // manifest adds RECEIVE_SMS
+        create(&quot;play&quot;) { dimension = &quot;distribution&quot;; applicationIdSuffix = &quot;.play&quot; } // no SMS permissions
+    }
+    lint {
+        abortOnError = true
+        checkDependencies = true
+        baseline = file(&quot;lint-baseline.xml&quot;)
+        sarifReport = true   // property exists in AGP Lint DSL (unverified for your AGP version)
+    }
+}
+</code></pre>
+<h2 id="githubworkflowsandroidyml-pr-main-ci"><code>.github/workflows/android.yml</code> (PR + main CI)</h2>
+<pre><code class="language-yaml">name: Android CI
+
+on:
+  pull_request:
+    paths:
+      - &quot;android-app/**&quot;
+      - &quot;protocol/**&quot;
+      - &quot;.github/workflows/android.yml&quot;
+  push:
+    branches: [main]
+    paths:
+      - &quot;android-app/**&quot;
+      - &quot;protocol/**&quot;
+      - &quot;.github/workflows/android.yml&quot;
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: android-app
+
+jobs:
+  static-checks:
+    name: ktlint + detekt + Android lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: &quot;17&quot;
+
+      - name: Setup Gradle (caching + wrapper validation)
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          # only main writes the cache; PRs read it
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: ktlint
+        run: ./gradlew ktlintCheck --stacktrace
+
+      - name: detekt
+        run: ./gradlew detekt --stacktrace
+
+      - name: Android lint (sideload debug variant)
+        run: ./gradlew :app:lintSideloadDebug --stacktrace
+
+      - name: Upload lint/detekt reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: static-reports
+          path: |
+            android-app/**/build/reports/lint-results-*.html
+            android-app/**/build/reports/lint-results-*.xml
+            android-app/**/build/reports/detekt/
+            android-app/**/build/reports/ktlint/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  unit-tests:
+    name: Unit tests (incl. protocol test vectors)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: &quot;17&quot;
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Run JVM unit tests
+        # core-protocol tests read ../protocol/test-vectors
+        run: ./gradlew test --stacktrace
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-reports
+          path: android-app/**/build/reports/tests/
+          retention-days: 14
+
+  assemble-debug:
+    name: Assemble debug APK
+    needs: [static-checks, unit-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: &quot;17&quot;
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Assemble sideload debug APK
+        run: ./gradlew :app:assembleSideloadDebug --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-sideload-debug-${{ github.sha }}
+          path: android-app/app/build/outputs/apk/sideload/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+</code></pre>
+<h2 id="githubworkflowsandroid-releaseyml-signed-release-on-tag"><code>.github/workflows/android-release.yml</code> (signed release on tag)</h2>
+<p>Required repository <strong>secrets</strong> (Settings → Secrets and variables → Actions; ideally scoped to a protected <code>release</code> environment that needs reviewer approval):
+- <code>ANDROID_KEYSTORE_BASE64</code>: <code>base64 -w0 release.jks</code>
+- <code>ANDROID_KEYSTORE_PASSWORD</code>, <code>ANDROID_KEY_ALIAS</code>, <code>ANDROID_KEY_PASSWORD</code></p>
+<pre><code class="language-yaml">name: Android Release
+
+on:
+  push:
+    tags:
+      - &quot;android-v*&quot;        # e.g. android-v0.3.0
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build signed APK/AAB and publish GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: release          # protected environment holding the signing secrets
+    permissions:
+      contents: write             # needed to create the GitHub Release
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: &quot;17&quot;
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      - name: Decode keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo &quot;$ANDROID_KEYSTORE_BASE64&quot; | base64 --decode &gt; &quot;$RUNNER_TEMP/release.jks&quot;
+          echo &quot;ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+
+      - name: Test, lint, then build signed artifacts
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew test :app:lintSideloadRelease \
+            :app:assembleSideloadRelease \
+            :app:bundlePlayRelease \
+            --stacktrace
+
+      - name: Checksums
+        run: |
+          cd app/build/outputs
+          sha256sum apk/sideload/release/*.apk bundle/playRelease/*.aab &gt; SHA256SUMS.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ github.ref_name }}
+          path: |
+            android-app/app/build/outputs/apk/sideload/release/*.apk
+            android-app/app/build/outputs/bundle/playRelease/*.aab
+            android-app/app/build/outputs/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (sideload APK for field devices)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            android-app/app/build/outputs/apk/sideload/release/*.apk
+            android-app/app/build/outputs/SHA256SUMS.txt
+          generate_release_notes: true
+          draft: true
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f &quot;$RUNNER_TEMP/release.jks&quot;
+</code></pre>
+<p>Notes:
+- The release is created as a <strong>draft</strong>, so a human publishes it. The APK name and output path depend on the flavor and AGP version, so check them on the first run.
+- Play upload (r0adkll/upload-google-play or the Gradle Play Publisher plugin) is left out on purpose. The Play flavor has no SMS, and Play may be out of scope.
+- <code>r0adkll/sign-android-release</code> (last release 2019) isn't needed: Gradle signing via env vars is simpler and current.</p>
+<h2 id="githubworkflowsdependency-submissionyml-optional-enables-dependabot-alerts-for-gradle-transitive-deps"><code>.github/workflows/dependency-submission.yml</code> (optional, enables Dependabot alerts for Gradle transitive deps)</h2>
+<pre><code class="language-yaml">name: Dependency Submission
+
+on:
+  push:
+    branches: [main]
+    paths: [&quot;android-app/**&quot;]
+
+permissions:
+  contents: write
+
+jobs:
+  dependency-submission:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: &quot;17&quot;
+      - uses: gradle/actions/dependency-submission@v6
+        with:
+          build-root-directory: android-app
+</code></pre>
+<h2 id="githubworkflowsprotocol-vectorsyml-optional-sender-app-contract"><code>.github/workflows/protocol-vectors.yml</code> (optional; sender ↔ app contract)</h2>
+<pre><code class="language-yaml">name: Protocol vectors
+
+on:
+  pull_request:
+    paths: [&quot;protocol/**&quot;, &quot;sender/**&quot;, &quot;android-app/core-protocol/**&quot;]
+  push:
+    branches: [main]
+    paths: [&quot;protocol/**&quot;, &quot;sender/**&quot;, &quot;android-app/core-protocol/**&quot;]
+
+permissions:
+  contents: read
+
+jobs:
+  vectors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: &quot;17&quot;
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Android-side codec against vectors
+        working-directory: android-app
+        run: ./gradlew :core-protocol:test
+      - name: Sender-side codec against vectors
+        working-directory: sender
+        run: ./gradlew test   # or: pip install -e . &amp;&amp; pytest / npm ci &amp;&amp; npm test
+</code></pre>
+<h2 id="gitignore"><code>.gitignore</code></h2>
+<pre><code class="language-gitignore"># --- Gradle ---
+.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
+gradle-app.setting
+.kotlin/
+
+# --- Android Studio / IntelliJ ---
+*.iml
+.idea/*
+!.idea/codeStyles/
+!.idea/inspectionProfiles/
+.navigation/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# --- Local config &amp; secrets (NEVER commit) ---
+local.properties
+keystore.properties
+*.jks
+*.keystore
+!debug.keystore.example
+google-services.json
+secrets.properties
+.env
+.env.*
+
+# --- Build outputs ---
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+mapping.txt
+
+# --- Kotlin / Java ---
+*.class
+*.log
+hs_err_pid*
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+
+# --- Sender (if Python/Node) ---
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+dist/
+</code></pre>
+<h2 id="githubdependabotyml"><code>.github/dependabot.yml</code></h2>
+<pre><code class="language-yaml">version: 2
+updates:
+  - package-ecosystem: &quot;gradle&quot;
+    directory: &quot;/android-app&quot;        # reads settings.gradle.kts, build files and gradle/libs.versions.toml
+    schedule:
+      interval: &quot;weekly&quot;
+      day: &quot;monday&quot;
+      timezone: &quot;Asia/Karachi&quot;
+    open-pull-requests-limit: 10
+    groups:
+      androidx:
+        patterns: [&quot;androidx.*&quot;]
+      kotlin:
+        patterns: [&quot;org.jetbrains.kotlin*&quot;, &quot;org.jetbrains.kotlinx*&quot;, &quot;com.google.devtools.ksp*&quot;]
+      agp:
+        patterns: [&quot;com.android.*&quot;]
+      test:
+        patterns: [&quot;junit*&quot;, &quot;org.junit*&quot;, &quot;io.kotest*&quot;, &quot;io.mockk*&quot;, &quot;app.cash.turbine*&quot;]
+    labels: [&quot;dependencies&quot;, &quot;android&quot;]
+
+  - package-ecosystem: &quot;gradle&quot;
+    directory: &quot;/sender&quot;             # drop if sender isn't Gradle; use &quot;pip&quot; or &quot;npm&quot; instead
+    schedule:
+      interval: &quot;weekly&quot;
+    labels: [&quot;dependencies&quot;, &quot;sender&quot;]
+
+  - package-ecosystem: &quot;github-actions&quot;
+    directory: &quot;/&quot;
+    schedule:
+      interval: &quot;weekly&quot;
+    groups:
+      actions:
+        patterns: [&quot;*&quot;]
+    labels: [&quot;dependencies&quot;, &quot;ci&quot;]
+</code></pre>
+<h2 id="githubcodeowners"><code>.github/CODEOWNERS</code></h2>
+<pre><code># Default reviewers
+*                         @ORG/maintainers
+
+# Protocol changes need sign-off from both app and sender owners
+/protocol/                @ORG/protocol-owners
+/android-app/core-protocol/ @ORG/protocol-owners
+
+/android-app/             @ORG/android
+/sender/                  @ORG/backend
+/.github/                 @ORG/maintainers
+</code></pre>
+<p>(Replace <code>@ORG/...</code> with real team or user handles. These are placeholders.)</p>
+<h2 id="branch-protection-ruleset-for-main">Branch protection / ruleset for <code>main</code></h2>
+<p>Use a repository <strong>ruleset</strong> (Settings → Rules → Rulesets) or classic branch protection:
+- Require a pull request before merging, with 1 approval (2 for <code>/protocol/**</code> via CODEOWNERS), and <strong>Require review from Code Owners</strong>.
+- Dismiss stale approvals on new commits.
+- Required status checks: <code>static-checks</code>, <code>unit-tests</code>, <code>assemble-debug</code> (and <code>vectors</code> if used). Note that path-filtered workflows that don't run leave required checks "pending". Either add a no-op job that always runs, or use rulesets with conditional checks.
+- Require branches to be up to date; require linear history (squash merge).
+- Block force pushes and deletions.
+- Restrict who can push <code>android-v*</code> tags (a tag ruleset) because tags trigger signed releases.
+- Protect the <code>release</code> environment: required reviewers, and deployments only from tags.
+- Turn on secret scanning + push protection, and Dependabot alerts/security updates.</p>
+<h2 id="other-notes">Other notes</h2>
+<ul>
+<li>Set <code>org.gradle.caching=true</code> and <code>org.gradle.configuration-cache=true</code> in <code>android-app/gradle.properties</code> for faster CI. Confirm plugin compatibility first: configuration-cache support in the detekt/ktlint plugins is unverified.</li>
+<li>Add an instrumented-test job later with <code>reactivecircus/android-emulator-runner@v2</code> (v2.38.0). SMS can be injected into an emulator with <code>adb emu sms send &lt;number&gt; &lt;text&gt;</code>, which is handy for end-to-end tests of the receiver.</li>
+<li>License: choose Apache-2.0 or MIT if you want to reuse code from capcom6 (Apache-2.0) and dhis2 (BSD/Apache). Only study AGPL projects (textbee, CHT, Signal).</li>
+</ul>
+<p class="note">Rendered from <code>findings/03-github-setup-draft.md</code>. Every factual claim links to its source;
+claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>
+</main>
+</div>
+</body>
+</html>

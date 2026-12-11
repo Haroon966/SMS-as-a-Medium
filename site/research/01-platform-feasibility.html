@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 — Platform Feasibility: Can an App Read SMS? | Research files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="../index.html">Lesson Plans by SMS</a>
+    <span class="site-meta">Full research file · <code>findings/01-platform-feasibility.md</code></span>
+  </div>
+</header>
+<div class="container layout">
+<nav class="toc" aria-label="Research files">
+  <details class="toc-box" open>
+  <summary class="toc-title">Research files</summary>
+  <ol>
+    <li><a href="../index.html">← Back to the explainer</a></li>
+    <li><a href="summary.html">Lesson Plans by SMS: Research Summary</a></li>
+    <li><a href="01-platform-feasibility.html" class="active">01 — Platform Feasibility: Can an App Read SMS?</a></li>
+    <li><a href="02-message-format.html">02 — Message format, encoding and &quot;compiler&quot; design</a></li>
+    <li><a href="03-github-setup-draft.html">03: GitHub monorepo setup (draft)</a></li>
+    <li><a href="03-prior-art-github.html">03: Prior art, open-source building blocks, GitHub landscape</a></li>
+    <li><a href="04-gateways-cost-alternatives.html">04 — Sending side, cost, regulation, alternatives and use cases</a></li>
+    <li><a href="06-edu-precedents-evidence.html">06 — Teaching by SMS and phone call: programs and evidence</a></li>
+    <li><a href="07-remote-users-coverage.html">07 — Who and where: remote users and the network in Pakistan</a></li>
+    <li><a href="08-delivery-models-cost.html">08 — Delivery models and economics (educational content, voice/SMS-only areas)</a></li>
+    <li><a href="09-operators-pakistan.html">09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery)</a></li>
+    <li><a href="10-teachers-remote-pakistan.html">10 — The teachers: who they are, their phones, and what works when supporting them remotely</a></li>
+    <li><a href="11-images-over-sms.html">11 — Images: can lesson plans and quizzes carry pictures?</a></li>
+  </ol>
+  </details>
+</nav>
+<main class="content doc">
+<h1 id="01-platform-feasibility-can-an-app-read-sms">01 — Platform Feasibility: Can an App Read SMS?</h1>
+<p><em>Research date: 2026-12-11. Scope: whether a phone app can watch incoming SMS, pick out specially formatted messages, put multi-part payloads back together and show structured data. The likely setting is Pakistan, with low or no internet.</em></p>
+<h2 id="summary">Summary</h2>
+<ol>
+<li><strong>Android can do this technically, but Google Play's policy makes it hard.</strong> Reading incoming SMS, whether text or a data SMS sent to a port, needs <code>RECEIVE_SMS</code>/<code>READ_SMS</code>. Play restricts both permissions to default SMS/Phone/Assistant apps and a closed list of exceptions. An "SMS-as-data-transport for school content" app is not on that list.</li>
+<li><strong>The routes Play allows (SMS Retriever and SMS User Consent) are built for one OTP at a time.</strong> Each call waits for <strong>one</strong> message for <strong>5 minutes</strong>. Retriever messages must be ≤140 bytes and carry an 11-char app hash. Consent shows a prompt for every message. Neither can serve as an always-on data channel.</li>
+<li><strong>Sideloading or MDM avoids Play review but brings new friction.</strong> On Android 13–15+, users have to switch on "Allow restricted settings" by hand before a sideloaded app can get SMS permissions. Android developer verification has been enforced in 4 countries since 2026-09-30 and goes global in 2027. Pakistan is not in the first wave, so apps will need a verified developer identity.</li>
+<li><strong>iOS cannot do this.</strong> No third-party API reads the SMS inbox or gets incoming SMS in the background. Message Filter extensions see only unknown senders, cannot write to shared storage and cannot hand data to the app. Shortcuts automations need the user to set them up and are fragile.</li>
+<li><strong>Recommendation: build an Android-first app for sideload/MDM distribution, plus a "human-readable SMS" fallback.</strong> Each payload SMS should make sense on its own in the stock Messages app, and the app adds parsing and structure on top. A paste/share-to-app import works on both Play and iOS. A Play version should be treated as a separate, reduced-capability build.</li>
+</ol>
+<h2 id="verdict-table">Verdict table</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Approach</th>
+<th>Works on Play Store?</th>
+<th>Needs user action?</th>
+<th>Reliability for continuous data feed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RECEIVE_SMS</code> + <code>SMS_RECEIVED</code> BroadcastReceiver (text SMS)</td>
+<td><strong>No</strong> for this use case: restricted permission, not an eligible exception</td>
+<td>One runtime grant (+ "restricted settings" if sideloaded)</td>
+<td><strong>High</strong> on stock Android. The receiver is exempt from implicit-broadcast limits. Medium on aggressive OEMs</td>
+</tr>
+<tr>
+<td>Data SMS on a port (<code>sendDataMessage</code> / <code>DATA_SMS_RECEIVED</code>)</td>
+<td><strong>No</strong>: still needs <code>RECEIVE_SMS</code></td>
+<td>Same as above</td>
+<td>Medium. Does not land in the inbox. Carrier/aggregator support in PK is <strong>unverified</strong> and there is no human-readable fallback</td>
+</tr>
+<tr>
+<td><code>READ_SMS</code> inbox polling (ContentProvider)</td>
+<td><strong>No</strong></td>
+<td>Runtime grant</td>
+<td>High (catches up on missed messages at app open)</td>
+</tr>
+<tr>
+<td>Become the default SMS app (<code>ROLE_SMS</code>)</td>
+<td><strong>Yes in principle</strong>, but you must build a full SMS/MMS client</td>
+<td>User must switch default SMS app</td>
+<td>High, but users rarely keep a niche default SMS app. Huge scope</td>
+</tr>
+<tr>
+<td>SMS Retriever API (app hash)</td>
+<td><strong>Yes</strong>, no permission needed</td>
+<td>None per message</td>
+<td><strong>Low</strong> for a feed: 1 message per 5-min window, ≤140 bytes, has to be re-armed</td>
+</tr>
+<tr>
+<td>SMS User Consent API</td>
+<td><strong>Yes</strong></td>
+<td><strong>A tap on every message</strong></td>
+<td><strong>Low</strong>: 1 message per 5-min window, needs a 4–10-char alphanumeric code</td>
+</tr>
+<tr>
+<td>Sideload APK / MDM (with <code>RECEIVE_SMS</code>)</td>
+<td>N/A (outside Play)</td>
+<td>Install from unknown source + "Allow restricted settings" + battery exemption</td>
+<td>High once set up. Setup friction is the risk. Dev verification will apply from 2027</td>
+</tr>
+<tr>
+<td>Managed Google Play private app</td>
+<td><strong>Unverified</strong> whether SMS policy review applies</td>
+<td>MDM enrollment</td>
+<td>Same as sideload if allowed</td>
+</tr>
+<tr>
+<td>Manual share/paste SMS into app</td>
+<td><strong>Yes</strong> (also iOS)</td>
+<td>Every message (copy/share)</td>
+<td>Depends on the user. Always works</td>
+</tr>
+<tr>
+<td>iOS Message Filter extension</td>
+<td>App Store yes, but <strong>cannot pass data to the app</strong></td>
+<td>Enable in Settings</td>
+<td><strong>Not viable</strong></td>
+</tr>
+<tr>
+<td>iOS Shortcuts "Message" automation</td>
+<td>No app policy issue</td>
+<td>User builds the automation</td>
+<td><strong>Low/fragile</strong></td>
+</tr>
+<tr>
+<td>KaiOS app</td>
+<td>Needs a <strong>certified</strong> app (OEM/KaiOS approval)</td>
+<td>—</td>
+<td>Not realistic</td>
+</tr>
+<tr>
+<td>No-app fallback (read SMS as text)</td>
+<td>N/A</td>
+<td>Read the message</td>
+<td><strong>High</strong>: works on every phone, including feature phones</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="android-detail">Android detail</h2>
+<h3 id="core-apis">Core APIs</h3>
+<ul>
+<li><code>Telephony.Sms.Intents.SMS_RECEIVED_ACTION</code> goes to every app holding <code>RECEIVE_SMS</code>. <code>SMS_DELIVER_ACTION</code> goes only to the default SMS app. <code>DATA_SMS_RECEIVED_ACTION</code> (port-addressed binary SMS) also "requires <code>RECEIVE_SMS</code> to receive." <a href="https://developer.android.com/reference/android/provider/Telephony.Sms.Intents" rel="noopener" target="_blank">Telephony.Sms.Intents</a></li>
+<li>Data SMS manifest pattern: <code>&lt;data android:scheme="sms" android:host="localhost" android:port="NNNN"/&gt;</code>. Data SMS needs <code>RECEIVE_SMS</code> granted at runtime on API 23+ (<a href="https://kiwix.lema.org/stackoverflow.com_en_all_2023-11/questions/38212920/onreceive-not-getting-called-when-sms-data-is-sent" rel="noopener" target="_blank">SO mirror</a>, <a href="https://blog.csdn.net/iteye_15131/article/details/81822790" rel="noopener" target="_blank">CSDN example</a>). <strong>A data SMS does not get around the restricted-permission problem.</strong></li>
+<li>Multi-part reassembly: the OS joins standard concatenated SMS (UDH) before the broadcast arrives (it may come as several PDUs in one intent). App-level chunking such as "1/5, 2/5…" has to be reassembled by the app. Urdu text forces UCS-2, which allows 70 chars per segment (67 when concatenated) versus 160 (153) for GSM-7. That is standard GSM behaviour, not separately verified here.</li>
+</ul>
+<h3 id="google-play-sms-call-log-policy">Google Play SMS &amp; Call Log policy</h3>
+<p>Source: <a href="https://support.google.com/googleplay/android-developer/answer/10208820" rel="noopener" target="_blank">Play policy: Use of SMS or Call Log permission groups</a>, <a href="https://support.google.com/googleplay/android-developer/answer/9214102" rel="noopener" target="_blank">Permissions Declaration Form help</a>.
+- Apps "must be actively registered as the default SMS, Phone, or Assistant handler" before prompting, and must stop using the permission when no longer default.
+- Temporary exceptions apply only when the permission enables a listed core function <strong>and</strong> "there's currently no alternative method." Listed exceptions include backup/restore, caller ID/spam, connected device companions, cross-device sync, device automation, enterprise (CRM/archive/device management, corporate login), SMS-based financial transactions, SMS-based money management (read-only: <code>READ_SMS</code>, <code>RECEIVE_SMS</code>, <code>RECEIVE_MMS</code>, <code>RECEIVE_WAP_PUSH</code>), SMS Cell Broadcast, emergency alerts and a few others.
+- <strong>None of these fits "receive structured educational/ops data over SMS."</strong> Arguing for "device automation" or "enterprise" would be a stretch, and Google would likely point to the SMS Retriever API as the "alternative method." (This is a judgement call. Google decides case by case.)
+- A Permissions Declaration Form is required, review can take "up to several weeks," and undeclared or deceptive use risks suspension or account termination.
+- Real rejection stories: developers report reviewers deciding the app "wants to read all of the user's texts, but its feature doesn't require it," with the fix being to remove the permission (<a href="https://community.appinventor.mit.edu/t/play-store-receive-sms-permissions-issue/151593" rel="noopener" target="_blank">MIT App Inventor thread</a>, <a href="https://community.kodular.io/t/app-rejected-due-to-the-issue-with-permission-declaration-form/43108" rel="noopener" target="_blank">Kodular thread</a>, <a href="https://www.b4x.com/android/forum/threads/app-can-send-sms-trouble-with-googleplay.139717/" rel="noopener" target="_blank">B4X thread</a>). The 2019 rollout forced even Facebook Account Kit to drop <code>RECEIVE_SMS</code> (<a href="https://developers.facebook.com/blog/post/2019/01/08/new-google-play-policy-affects-account-kit-permission/" rel="noopener" target="_blank">Meta blog</a>).</p>
+<h3 id="play-compliant-alternatives">Play-compliant alternatives</h3>
+<ul>
+<li><strong>SMS Retriever API</strong>: needs no SMS permission. Play services matches messages by an <strong>11-char hash</strong> (from package + signing cert), and the message must be <strong>≤140 bytes</strong>. <code>startSmsRetriever()</code> "waits for ONE matching SMS message until timeout (5 minutes)." (<a href="https://developer.android.com/identity/sms-retriever" rel="noopener" target="_blank">client</a>, <a href="https://developers.google.com/identity/sms-retriever/verify" rel="noopener" target="_blank">server format</a>). To get a feed you would have to re-arm after every message and every 5 minutes. Messages that arrive while it is not armed are missed (they stay in the inbox). It is <strong>unverified</strong> whether continuous re-arming from the background works reliably or would be acceptable to Play. Not suitable.</li>
+<li><strong>SMS User Consent API</strong>: needs an alphanumeric string of 4–10 chars with at least one digit, listens for 5 minutes, and shows a system prompt so the user can share <strong>that single message</strong> (<a href="https://developers.google.com/identity/sms-retriever/user-consent/request" rel="noopener" target="_blank">docs</a>). Messages received before it starts are not forwarded (<a href="https://developers.google.com/identity/sms-retriever/user-consent/overview" rel="noopener" target="_blank">overview</a>). This could work for an "I'm waiting for my update now" flow where the user taps once per message, but it is not passive.</li>
+<li><strong>Default SMS app</strong>: Play allows it, but the app has to be a real SMS/MMS client (handling <code>SMS_DELIVER</code>, <code>WAP_PUSH_DELIVER</code>, <code>RESPOND_VIA_MESSAGE</code>, compose UI, etc.). Teachers would have to swap out their messaging app. High scope, and adoption risk is likely.</li>
+</ul>
+<h3 id="background-execution-android-1216">Background execution (Android 12–16)</h3>
+<ul>
+<li><code>SMS_RECEIVED_ACTION</code> and <code>WAP_PUSH_RECEIVED_ACTION</code> are <strong>explicitly exempt</strong> from the Android 8.0 ban on manifest-declared implicit receivers, because "SMS recipient apps rely on these broadcasts" (<a href="https://developer.android.com/develop/background-work/background-tasks/broadcasts/broadcast-exceptions" rel="noopener" target="_blank">broadcast exceptions</a>). The system wakes a manifest receiver even when the app is not running. <code>DATA_SMS_RECEIVED</code> is not on that list. Because data SMS is sent explicitly to the port-filtered component, it is generally delivered too, but that is <strong>unverified</strong>.</li>
+<li>Best practice: keep <code>onReceive</code> short (~10 s budget), save the raw PDU or text to a local DB, then use <code>goAsync()</code> or enqueue an expedited WorkManager job to parse and reassemble. Also do a <code>READ_SMS</code> inbox sweep at app launch to catch anything the receiver missed (this needs <code>READ_SMS</code> too).</li>
+<li><strong>OEM battery killers</strong>: dontkillmyapp.com ranks Huawei, Xiaomi, OnePlus and Samsung worst (5/5), Oppo 4, Vivo/realme/Tecno 3. Infinix is not listed, but it is the same Transsion group as Tecno (<a href="https://dontkillmyapp.com/" rel="noopener" target="_blank">dontkillmyapp.com</a>). On MIUI/HyperOS, ColorOS and similar skins, a "force-stopped" or swiped-away app may stop getting broadcasts until the user opens it again. Onboarding should walk users through autostart and "no battery restriction" settings. The OEM-specific behaviour on current Android 15/16 skins is <strong>unverified</strong> and should be tested on real Infinix/Tecno/Xiaomi/Oppo/Vivo devices common in Pakistan.</li>
+</ul>
+<h3 id="sideloading-mdm-enterprise">Sideloading / MDM / enterprise</h3>
+<ul>
+<li><strong>Restricted settings</strong>: Android 13 added it, and Android 15 extended it to SMS permissions and the default SMS/dialer roles for apps installed outside a session-based store installer. Users must open App info → ⋮ → "Allow restricted settings" before granting SMS (<a href="https://androidauthority.com/android-15-restricted-settings-sideloading-3481098" rel="noopener" target="_blank">Android Authority</a>, <a href="https://9to5google.com/2024/09/12/android-15-sideloaded-apps-restrictions/" rel="noopener" target="_blank">9to5Google</a>, <a href="https://community.appinventor.mit.edu/t/sendmessagedirect-messagereceived-setting-sms-permissions-on-android-16/173745" rel="noopener" target="_blank">MIT AI2, Android 16</a>). One vendor blog says <code>RECEIVE_SMS</code> is "hard-restricted" for non-Play installs (<a href="https://textbee.dev/blog/android-15-send-sms-permission-guide" rel="noopener" target="_blank">textbee</a>), which is <strong>unverified</strong> against official docs. Enhanced Confirmation Mode may add more prompts (<a href="https://androidauthority.com/android-15-enhanced-confirmation-mode-3436697" rel="noopener" target="_blank">Android Authority</a>).</li>
+<li><strong>Android developer verification</strong>: enforced from <strong>2026-09-30</strong> in Brazil, Indonesia, Singapore and Thailand. Global rollout is reported for 2027 (Jan or 1 Mar 2027 depending on source). It applies to certified devices, and an "advanced" sideloading flow lets power users bypass it (<a href="https://support.google.com/android-developer-console/answer/16561738" rel="noopener" target="_blank">Google help</a>, <a href="https://support.google.com/android-developer-console/answer/16650243" rel="noopener" target="_blank">timeline</a>, <a href="https://android-developers.googleblog.com/2026/03/android-developer-verification-rolling-out-to-all-developers.html" rel="noopener" target="_blank">Android Developers Blog</a>, <a href="https://www.androidauthority.com/android-sideloading-changes-timeline-3679204/" rel="noopener" target="_blank">Android Authority timeline</a>, <a href="https://www.androidcentral.com/apps-software/google-play-store/androids-sideloading-freedom-is-about-to-get-a-lot-more-complicated-worldwide" rel="noopener" target="_blank">Android Central</a>). <strong>Implication:</strong> register as a verified developer now, even for APK-only distribution. Verification is identity registration, not a content policy review of SMS use.</li>
+<li><strong>MDM / managed Google Play private apps</strong>: I found no source saying whether private apps skip the SMS permission declaration (<strong>unverified</strong>, ask Play support). Fully managed (device-owner) deployments can pre-grant runtime permissions through policy. That fits government-issued school tablets, not teachers' personal phones.</li>
+</ul>
+<h2 id="ios-detail">iOS detail</h2>
+<ul>
+<li><strong>Impossible:</strong> a third-party app cannot read the SMS/iMessage inbox, cannot receive incoming SMS in the background and cannot use any equivalent of <code>SMS_RECEIVED</code>, and cannot become the default SMS app.</li>
+<li><strong>Message Filter extension (IdentityLookup)</strong>: gets the sender and body only for messages from <strong>unknown senders</strong> (not in contacts). It can only classify them (allow, junk, promotion, transaction), and the user must enable it in Settings. Apple's docs and DTS say it <strong>cannot write to containers shared with the host app</strong>. Network deferral is limited to a configured server lookup (<a href="https://developer.apple.com/forums/thread/97953" rel="noopener" target="_blank">Apple forum 97953</a>, <a href="https://developer.apple.com/documentation/identitylookup/sms-and-mms-message-filtering" rel="noopener" target="_blank">SMS &amp; MMS filtering doc</a>, <a href="https://developer.apple.com/videos/play/wwdc2017/249/" rel="noopener" target="_blank">WWDC17 session 249</a>, <a href="https://developer.apple.com/forums/thread/802197" rel="noopener" target="_blank">DTS answer 802197</a>). <strong>It cannot feed data into the app.</strong></li>
+<li><strong>Security-code AutoFill</strong>: the system offers OTPs from SMS in the keyboard for <code>textContentType = .oneTimeCode</code> fields. The app never sees the message. Not usable.</li>
+<li><strong>Shortcuts personal automation (Message trigger)</strong>: can fire on a sender or contained text. Since iOS 17 it can reportedly "Run Immediately," and it can pass the message to an app via App Intent or URL. But the user has to build it by hand, and reliability reports vary (<a href="https://support.apple.com/guide/shortcuts/apdfbdbd7123/" rel="noopener" target="_blank">Apple Shortcuts guide</a>, <a href="https://discussions.apple.com/thread/252615421" rel="noopener" target="_blank">Apple Community thread</a>, <a href="https://developer.apple.com/forums/thread/714300" rel="noopener" target="_blank">dev forum 714300</a>). Fully automatic behaviour on iOS 18/26 is <strong>unverified</strong>. At best this is a power-user hack, not a product path.</li>
+<li><strong>Viable on iOS:</strong> a share-sheet or paste import ("copy message → open app → paste"), or relying on human-readable SMS. The iPhone share in Pakistan's low-connectivity teacher segment is likely small (<strong>unverified</strong>).</li>
+</ul>
+<h2 id="other">Other</h2>
+<ul>
+<li><strong>KaiOS / smart feature phones</strong>: the <code>sms</code> permission (WebSMS / mozMobileMessage) is <strong>certified-only</strong>, which needs OEM or KaiOS approval. Apps install via KaiStore (<a href="https://developer.kaiostech.com/docs/getting-started/main-concepts/permissions" rel="noopener" target="_blank">KaiOS permissions</a>, <a href="https://www.kaios.dev/2023/08/certified-apps-on-kaios" rel="noopener" target="_blank">kaios.dev certified apps</a>, <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1002382" rel="noopener" target="_blank">Mozilla bug 1002382</a>). Not realistic for a third party. Treat KaiOS like a basic feature phone.</li>
+<li><strong>No-app fallback</strong>: design every payload SMS so a person can still read it, for example "Class 4 Math Wk12: Lesson 3 Fractions p.45-47 [#A12 2/3]". Then a teacher on a basic phone, an iPhone or an Android without the app still gets value. The app only adds parsing, reassembly, storage and structure. This also lowers the risk of losing Play eligibility or having OEMs kill the app.</li>
+<li><strong>Carrier factors (to verify with research angle on telcos)</strong>: whether Pakistani operators (Jazz, Zong, Telenor/Ufone) pass port-addressed data SMS and concatenated UCS-2 through bulk/A2P aggregators is <strong>unverified</strong>. Masked sender IDs may affect Retriever/Consent sender matching.</li>
+</ul>
+<h2 id="recommendation">Recommendation</h2>
+<ol>
+<li><strong>Primary: an Android app distributed outside Play</strong> (direct APK through school networks or partner MDM) with <code>RECEIVE_SMS</code> + <code>READ_SMS</code>. Use a manifest <code>SMS_RECEIVED</code> receiver that writes raw messages to Room, reassemble with WorkManager, and run an inbox catch-up sweep on launch. Use <strong>text SMS, not data SMS</strong>, so the fallback stays human-readable. Onboarding needs to cover: "Allow restricted settings," the SMS permission, and the OEM autostart and battery exemption (Xiaomi, Oppo, Vivo, Infinix/Tecno screens). Register for Android developer verification before the 2027 global enforcement.</li>
+<li><strong>Play Store build (optional, reduced)</strong>: no SMS permissions. Offer (a) an SMS User Consent "fetch my update" button for one tap per message, and (b) share/paste import. Don't count on getting a permission exception. If you try, apply once with a clear declaration, but plan on rejection.</li>
+<li><strong>iOS</strong>: paste/share import plus human-readable SMS only. Don't put money into Message Filter or Shortcuts paths.</li>
+<li><strong>Message protocol</strong>: self-describing segments with an ID, part numbers and a checksum, each readable on its own. Keep them short to cut segment costs, and budget for UCS-2 when Urdu is used.</li>
+<li><strong>Validate early</strong> with a two-week field test on 5–10 real Pakistani-market devices (Infinix, Tecno, Xiaomi/Redmi, Oppo, Vivo, Samsung A-series) on Android 13–16. Measure the share of messages captured while the app is backgrounded or killed.</li>
+</ol>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Play policy, SMS/Call Log: https://support.google.com/googleplay/android-developer/answer/10208820</li>
+<li>Permissions Declaration Form: https://support.google.com/googleplay/android-developer/answer/9214102</li>
+<li>Play permissions policy: https://support.google.com/googleplay/android-developer/answer/9047303</li>
+<li>Android Developers Blog, 2019 SMS/Call Log reminder: https://android-developers.googleblog.com/2019/01/reminder-smscall-log-policy-changes.html</li>
+<li>Meta Account Kit / RECEIVE_SMS removal: https://developers.facebook.com/blog/post/2019/01/08/new-google-play-policy-affects-account-kit-permission/</li>
+<li>Telephony.Sms.Intents: https://developer.android.com/reference/android/provider/Telephony.Sms.Intents</li>
+<li>Implicit broadcast exceptions: https://developer.android.com/develop/background-work/background-tasks/broadcasts/broadcast-exceptions</li>
+<li>SMS Retriever (client): https://developer.android.com/identity/sms-retriever</li>
+<li>SMS Retriever (overview): https://developers.google.com/identity/sms-retriever/overview</li>
+<li>SMS Retriever (server/message format): https://developers.google.com/identity/sms-retriever/verify</li>
+<li>SMS User Consent overview: https://developers.google.com/identity/sms-retriever/user-consent/overview</li>
+<li>SMS User Consent request: https://developers.google.com/identity/sms-retriever/user-consent/request</li>
+<li>Data SMS SO thread (mirror): https://kiwix.lema.org/stackoverflow.com_en_all_2023-11/questions/38212920/onreceive-not-getting-called-when-sms-data-is-sent</li>
+<li>Data SMS manifest example: https://blog.csdn.net/iteye_15131/article/details/81822790</li>
+<li>Rejection reports: https://community.appinventor.mit.edu/t/play-store-receive-sms-permissions-issue/151593 ; https://community.kodular.io/t/app-rejected-due-to-the-issue-with-permission-declaration-form/43108 ; https://www.b4x.com/android/forum/threads/app-can-send-sms-trouble-with-googleplay.139717/</li>
+<li>Restricted settings, Android 15: https://androidauthority.com/android-15-restricted-settings-sideloading-3481098 ; https://9to5google.com/2024/09/12/android-15-sideloaded-apps-restrictions/ ; https://androidauthority.com/android-15-enhanced-confirmation-mode-3436697</li>
+<li>Android 16 SMS permission (sideloaded): https://community.appinventor.mit.edu/t/sendmessagedirect-messagereceived-setting-sms-permissions-on-android-16/173745</li>
+<li>textbee Android 15 SMS guide: https://textbee.dev/blog/android-15-send-sms-permission-guide</li>
+<li>Developer verification: https://support.google.com/android-developer-console/answer/16561738 ; https://support.google.com/android-developer-console/answer/16650243 ; https://android-developers.googleblog.com/2026/03/android-developer-verification-rolling-out-to-all-developers.html ; https://www.androidauthority.com/android-sideloading-changes-timeline-3679204/ ; https://www.androidcentral.com/apps-software/google-play-store/androids-sideloading-freedom-is-about-to-get-a-lot-more-complicated-worldwide</li>
+<li>Don't Kill My App: https://dontkillmyapp.com/</li>
+<li>Apple Message Filter: https://developer.apple.com/documentation/identitylookup/sms-and-mms-message-filtering ; https://developer.apple.com/forums/thread/97953 ; https://developer.apple.com/forums/thread/802197 ; https://developer.apple.com/videos/play/wwdc2017/249/</li>
+<li>Apple Shortcuts automations: https://support.apple.com/guide/shortcuts/apdfbdbd7123/ ; https://discussions.apple.com/thread/252615421 ; https://developer.apple.com/forums/thread/714300</li>
+<li>KaiOS: https://developer.kaiostech.com/docs/getting-started/main-concepts/permissions ; https://www.kaios.dev/2023/08/certified-apps-on-kaios ; https://bugzilla.mozilla.org/show_bug.cgi?id=1002382</li>
+</ul>
+<p class="note">Rendered from <code>findings/01-platform-feasibility.md</code>. Every factual claim links to its source;
+claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>
+</main>
+</div>
+</body>
+</html>

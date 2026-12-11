@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>08 — Delivery models and economics (educational content, voice/SMS-only areas) | Research files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="../index.html">Lesson Plans by SMS</a>
+    <span class="site-meta">Full research file · <code>findings/08-delivery-models-cost.md</code></span>
+  </div>
+</header>
+<div class="container layout">
+<nav class="toc" aria-label="Research files">
+  <details class="toc-box" open>
+  <summary class="toc-title">Research files</summary>
+  <ol>
+    <li><a href="../index.html">← Back to the explainer</a></li>
+    <li><a href="summary.html">Lesson Plans by SMS: Research Summary</a></li>
+    <li><a href="01-platform-feasibility.html">01 — Platform Feasibility: Can an App Read SMS?</a></li>
+    <li><a href="02-message-format.html">02 — Message format, encoding and &quot;compiler&quot; design</a></li>
+    <li><a href="03-github-setup-draft.html">03: GitHub monorepo setup (draft)</a></li>
+    <li><a href="03-prior-art-github.html">03: Prior art, open-source building blocks, GitHub landscape</a></li>
+    <li><a href="04-gateways-cost-alternatives.html">04 — Sending side, cost, regulation, alternatives and use cases</a></li>
+    <li><a href="06-edu-precedents-evidence.html">06 — Teaching by SMS and phone call: programs and evidence</a></li>
+    <li><a href="07-remote-users-coverage.html">07 — Who and where: remote users and the network in Pakistan</a></li>
+    <li><a href="08-delivery-models-cost.html" class="active">08 — Delivery models and economics (educational content, voice/SMS-only areas)</a></li>
+    <li><a href="09-operators-pakistan.html">09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery)</a></li>
+    <li><a href="10-teachers-remote-pakistan.html">10 — The teachers: who they are, their phones, and what works when supporting them remotely</a></li>
+    <li><a href="11-images-over-sms.html">11 — Images: can lesson plans and quizzes carry pictures?</a></li>
+  </ol>
+  </details>
+</nav>
+<main class="content doc">
+<h1 id="08-delivery-models-and-economics-educational-content-voicesms-only-areas">08 — Delivery models and economics (educational content, voice/SMS-only areas)</h1>
+<blockquote>
+<p><strong>Scope update (2026-12-11):</strong> the users are <strong>teachers</strong> in remote Pakistan, sending is domestic (from inside Pakistan to Pakistani numbers), and the content is <strong>text only</strong>: lesson plans, quizzes, notices and teacher reports, with optional small pictures. Voice, IVR and calls are <strong>out of scope</strong>. This file was researched before those decisions. Its per-learner SMS costs apply per teacher, and its voice material is kept for reference only. See <code>reports/SUMMARY.md</code>.</p>
+</blockquote>
+<p>Research date: 2026-12-11. All prices are as of that date unless a source date is given. FX is about PKR 280 = USD 1 (<strong>unverified</strong>, same as findings/04). Anything marked <strong>unverified</strong> is my estimate, comes from a vendor listing I could not confirm, or comes from a search snippet only. This file builds on <code>02-message-format.md</code> (sizes, compression) and <code>04-gateways-cost-alternatives.md</code> (SMS prices, registration). <code>05</code> covers IVR in depth; here IVR is only cost-compared.</p>
+<h2 id="summary">Summary</h2>
+<ol>
+<li><strong>Sending lesson text by SMS costs more per learner than people expect.</strong> A 300-character Urdu micro-lesson takes 5 UCS-2 segments. At Rs 3.80 a segment, 20 lessons a month cost <strong>about Rs 380 (~$1.36) per learner per month</strong>, or <strong>Rs 3.8M a month for 10,000 learners</strong>.</li>
+<li><strong>Compressing the same lesson into the app saves only about 20% on short lessons</strong> (4 SMS instead of 5). The format (model d) is worth building for structure (offline quizzes, scoring, progress), not to save money on lesson text.</li>
+<li><strong>Pre-load + unlock is 10–12x cheaper on recurring cost.</strong> You ship the content once (SD card, Bluetooth share or teacher's phone), and SMS carries only keys and quiz answers: about <strong>Rs 30 a learner a month</strong>, plus a one-off Rs 1,000–1,400 if you buy each learner an SD card. A 32 GB card holds about 64,000 lessons that include audio and images. One 50 KB image would cost about 477 SMS (Rs 1,800) to send.</li>
+<li><strong>Voice (IVR) is the only channel that serves keypad phones and low-literacy learners.</strong> Its cost depends almost entirely on the per-minute rate you negotiate: 60 min a month costs Rs 120 at Rs 2/min (<strong>unverified</strong> negotiated rate), Rs 670 at robo-call app rates, or Rs 3,000 at Twilio rates. Since <strong>10 Feb 2026, calls from mobiles to 0800 toll-free numbers are free for the caller</strong> (<a href="https://www.pta.gov.pk/category/pta-enables-free-calling-to-toll-free-%280800%29-numbers-for-mobile-subscribers-899892953-2026-02-11" rel="noopener" target="_blank">PTA</a>). That removes the learner-pays barrier for a dial-in audio lesson line.</li>
+<li><strong>Uptake is the bigger risk, not cost.</strong> In a Pakistan/Nepal IVR lesson RCT, only 17.1% of self-directed students listened to even one lesson; 39.5% did when a tutor phoned them as well (<a href="https://iariw.org/wp-content/uploads/2025/09/Glewwe-Hanoi.pdf" rel="noopener" target="_blank">IARIW 2025 paper</a>). Budget for a human (teacher or tutor) in the loop.</li>
+</ol>
+<h2 id="1-delivery-models">1. Delivery models</h2>
+<h3 id="a-plain-human-readable-sms-micro-lessons-keypad-phones">a. Plain human-readable SMS micro-lessons (keypad phones)</h3>
+<ul>
+<li><strong>How it works:</strong> a scheduled Urdu (or Roman-Urdu) text, sent through a registered aggregator under a sender ID or short code (see 04).</li>
+<li><strong>Reach:</strong> every phone, including keypad phones. About 40% of users are still on feature phones (PMPMA via <a href="https://www.dawn.com/news/1956789" rel="noopener" target="_blank">Dawn</a>; the date is unclear).</li>
+<li><strong>Size:</strong> Urdu forces UCS-2, which means 70 chars in a single SMS and 67 per part when concatenated (<a href="02-message-format.md">02</a>; <a href="https://www.sent.dm/resources/pakistan-sms-guide" rel="noopener" target="_blank">sent.dm</a>). A 300-char lesson (about 50–60 words) needs 5 segments. Roman Urdu fits 153 chars per part (2 segments), but it is lossy and harder for some readers to follow (02).</li>
+<li><strong>Cost:</strong> 5 segments × Rs 3.80 (<a href="https://sendpk.com/" rel="noopener" target="_blank">SendPK</a>, checked 2026-12) = <strong>Rs 19 per lesson</strong>.</li>
+<li><strong>Risks:</strong></li>
+<li>Old keypad phones may split or garble concatenated Urdu (<strong>unverified</strong> for PK).</li>
+<li>The channel is one-way.</li>
+<li>Evidence that one-way nudges change outcomes is mixed. The SMS GIRL RCT (5,898 Punjab families) found texts did not reverse dropout (<a href="https://thedocs.worldbank.org/en/doc/1502894fceef79f496042189cb2b1946-0090052023/original/5-Pakistan-SMS-GIRL-SIEF-Impact.pdf" rel="noopener" target="_blank">World Bank</a>).</li>
+<li>The best precedent is the UNESCO–Mobilink SMS literacy pilot. It sent 250 girls daily Urdu texts with Bunyad teachers alongside, and reported that the share graded "C" fell from 57% to 11% (<a href="https://propakistani.pk/2010/03/25/mobilink-unesco-driving-female-literacy-through-connectivity/" rel="noopener" target="_blank">ProPakistani 2010</a>). This is a sponsor-reported figure with no independent evaluation.</li>
+</ul>
+<h3 id="b-two-way-sms-quiz-reply-abc-to-a-short-code">b. Two-way SMS quiz (reply A/B/C to a short code)</h3>
+<ul>
+<li><strong>How it works:</strong> one question SMS (Urdu, 70 chars or fewer, so 1 segment). The learner replies <code>A</code>, <code>B</code> or <code>C</code> (or <code>1</code>/<code>2</code>/<code>3</code>) to a short code, and the server sends 1 feedback SMS.</li>
+<li><strong>Reach:</strong> all phones. A reply of 1 ASCII char is trivial on a keypad.</li>
+<li><strong>Who pays for replies:</strong> by default the learner pays standard P2P SMS rates, or uses a bundle (Jazz: 1,500 SMS a week for Rs 34, <a href="https://propakistani.pk/packages/jazz-weekly-whatsapp-bundle/" rel="noopener" target="_blank">ProPakistani</a>). Learners in remote areas often have zero balance, and then replies stop.</li>
+<li><strong>Free or reverse-billed replies:</strong></li>
+<li>PTA allocates 4-digit 8xxx/9xxx short codes for content services (<a href="https://www.pta.gov.pk/assets/media/2025-04-29-sop_allocation_short_code_content_based_services.pdf" rel="noopener" target="_blank">PTA SOP 2025-04-29</a>).</li>
+<li>Zero-rating is negotiated with operators; no standard price is published (<strong>unverified</strong>).</li>
+<li><strong>There is a verified precedent:</strong> in April 2020, PTA made all SMS to short code 8171 (Ehsaas registration) free on all networks, "in view of problems faced by mobile subscribers with no balance" (<a href="https://pta.gov.pk/category/sms-to-ehsas-programme-code-8171-made-free-1559565547-2023-06-01" rel="noopener" target="_blank">PTA</a>; <a href="https://pta.gov.pk/category/pta-continues-to-support-efforts-to-contain-covid-19-892665623-2023-06-01" rel="noopener" target="_blank">PTA COVID release, 2021-03-24</a>).</li>
+<li>Also in 2021, Ehsaas said it would bear the cost of the 8171 SMS service itself (<a href="https://radio.gov.pk/14-04-2021/sms-service-8171-launched-to-check-eligibility-under-ehsaas-kafaalat-programme" rel="noopener" target="_blank">Radio Pakistan</a>). So "the sponsor pays for MO" is a model that operators accept.</li>
+<li><strong>Cost (on top of a):</strong> 2 outbound segments a lesson = Rs 7.60, plus 1 reply. That reply costs the learner about Rs 0.02 on a bundle, or the sponsor pays a negotiated rate (<strong>unverified</strong>).</li>
+<li><strong>Risks:</strong></li>
+<li>Some vendors are one-way only for PK (D7, see 04).</li>
+<li>Getting a short code takes PTA approval plus per-operator setup (04).</li>
+<li>Punjab's eLearn SMS review-question component was "barely implemented" (<a href="https://www.nber.org/papers/w25704.pdf" rel="noopener" target="_blank">NBER w25704</a>), so operations matter.</li>
+</ul>
+<h3 id="c-pre-load-unlock-android">c. Pre-load + unlock (Android)</h3>
+<ul>
+<li><strong>How it works:</strong> a content bundle reaches the phone once. SMS then carries only short items: an unlock key, "lesson 47 is now open", the week's quiz answer key, or a tiny text correction. There are four ways to get the bundle onto the phone:
+  1. An SD card handed out at school.
+  2. Bluetooth or Wi-Fi Direct share from a teacher's phone (Android "Nearby Share"-style apps work offline).
+  3. A one-time download when the learner is in town.
+  4. Phones pre-loaded by a school or NGO.</li>
+<li><strong>Reach:</strong> Android owners only, and only those who can be physically reached once (school, teacher, market day). Smartphone adoption is about 68% nationally, but far lower in the target areas (<strong>unverified</strong> for remote districts) (<a href="https://www.gsma.com/newsroom/press-release/unlocking-pakistans-digital-future-gsma-highlights-opportunities-and-progress-at-digital-nation-summit-islamabad/" rel="noopener" target="_blank">GSMA</a>).</li>
+<li><strong>Size math:</strong></li>
+</ul>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Content per lesson</th>
+<th>Size</th>
+<th>Lessons on a 32 GB card</th>
+<th>SMS needed to send the same lesson (Base64url, 140 payload chars/SMS)</th>
+<th>SMS cost @ Rs 3.80</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>300-char Urdu text, deflated</td>
+<td>~0.37 KB</td>
+<td>tens of millions</td>
+<td>4</td>
+<td>Rs 15</td>
+</tr>
+<tr>
+<td>1,000-char Urdu text, deflated</td>
+<td>~1.2 KB</td>
+<td>tens of millions</td>
+<td>12 (raw UCS-2: 15 segments)</td>
+<td>Rs 46</td>
+</tr>
+<tr>
+<td>Small diagram (WebP/JPEG)</td>
+<td>10 KB</td>
+<td>~3.2M</td>
+<td>96</td>
+<td>Rs 365</td>
+</tr>
+<tr>
+<td>Typical illustrated page</td>
+<td>50 KB</td>
+<td>~640k</td>
+<td>477</td>
+<td>Rs 1,813</td>
+</tr>
+<tr>
+<td>3-min Urdu audio (Opus ~16 kbps)</td>
+<td>~360 KB</td>
+<td>~89k</td>
+<td>~3,430</td>
+<td>Rs 13,030</td>
+</tr>
+<tr>
+<td>Text + image + audio together</td>
+<td>~0.5 MB</td>
+<td><strong>~64,000</strong></td>
+<td>~4,000</td>
+<td>~Rs 15,000</td>
+</tr>
+</tbody>
+</table></div>
+<p>The method: deflate ratio of about 0.63 measured on Urdu in 02, plus a 14 B header and tag, × 4/3 for Base64url. Audio and image sizes are typical codec figures (<strong>unverified</strong>, not benchmarked). One year of content (240 lessons at 0.5 MB each) is about 120 MB. That fits on almost any phone without an SD card.
+- <strong>Hardware cost:</strong> a 32 GB microSD costs Rs 1,000–1,400 (Kingston, <a href="https://w11stop.com/memory-cards/32-gb-kingston-memory-card" rel="noopener" target="_blank">w11stop</a>, updated 2026-08-30). Prices vary by listing; branded cards run up to about Rs 4,000.
+- <strong>Recurring cost:</strong> about 8 GSM-7 SMS a month (weekly unlock plus weekly answer key) × Rs 3.80 = <strong>Rs 30</strong>.
+- <strong>Risks:</strong>
+  - Distribution logistics: someone must visit every learner once, then again for each content refresh.
+  - Card loss or theft, and malware on shared SD cards.
+  - Keys get shared between learners. That is acceptable for free education content, so use the key mainly for pacing, not DRM.
+  - The SMS-reading permission still needs an APK or managed install, not Google Play (01, SUMMARY).</p>
+<h3 id="d-formatted-multi-part-sms-into-the-app-original-idea">d. Formatted multi-part SMS into the app (original idea)</h3>
+<ul>
+<li><strong>How it works:</strong> the <code>#TA1</code> format from 02, which deflates UTF-8, Base64url-encodes it, splits it into 160-char parts and adds an HMAC. The app reassembles the parts and shows a formatted lesson plus an interactive quiz.</li>
+<li><strong>What fits:</strong></li>
+<li>Text lessons: yes. A 300-char lesson is 4 SMS; 1,000 chars is 12.</li>
+<li>Quizzes with answers and explanations: yes. These are where d beats a, because the app scores offline and sends one compact result SMS back.</li>
+<li>Simple formatting (headings, bold, lists): yes, at a few bytes each.</li>
+<li>Tiny vector or ASCII diagrams: marginal.</li>
+<li>Photos and audio: <strong>no</strong>. A 10 KB image is 96 SMS (see the table above).</li>
+<li><strong>Cost:</strong> 20 lessons × 4 SMS × Rs 3.80 = <strong>Rs 304 a month</strong>, about 20% below a. A preset Urdu dictionary might reach 2–3 SMS per lesson (<strong>unverified</strong>, see 02).</li>
+<li><strong>Risks:</strong> reaches Android only, with the same install and permission hurdles as c. Delivery of 4–12 parts per lesson multiplies the chance of a missing part; NACK resends cost more. Carrier pass-through of coded SMS is still untested in Pakistan (SUMMARY open questions).</li>
+</ul>
+<h3 id="e-ivr-missed-call-callback-audio-brief-see-05">e. IVR / missed-call callback audio (brief; see 05)</h3>
+<ul>
+<li><strong>How it works:</strong></li>
+<li>(i) <strong>Push:</strong> the system calls the learner and plays a 2–4 min Urdu, Pashto or Sindhi lesson, with a DTMF quiz at the end.</li>
+<li>(ii) <strong>Missed-call callback:</strong> the learner rings a number, it hangs up and calls back, so the learner pays nothing.</li>
+<li>(iii) <strong>Dial-in to an 0800 number:</strong> free for mobile callers since 10 Feb 2026 (<a href="https://www.pta.gov.pk/category/pta-enables-free-calling-to-toll-free-%280800%29-numbers-for-mobile-subscribers-899892953-2026-02-11" rel="noopener" target="_blank">PTA</a>). The organisation pays the inbound charges, which are <strong>unverified</strong> and need a quote.</li>
+<li><strong>Reach:</strong> every phone, plus learners who cannot read. That reach is its main advantage.</li>
+<li><strong>Cost per minute (2026-12):</strong></li>
+<li>Twilio: $0.18/min to PK mobiles (<a href="https://www.twilio.com/en-us/voice/pricing/pk" rel="noopener" target="_blank">Twilio</a>), about Rs 50.</li>
+<li>Pakistani robo-call apps: $0.018–0.020 per answered call on a 30 s pulse (<a href="https://apps.shopify.com/robo-call-pakistan" rel="noopener" target="_blank">Shopify listing</a>), about Rs 11/min. That listing is English-only.</li>
+<li>Zong Bulk Voice Message offers IVR and TTS, price on request (<a href="https://www.zong.com.pk/business/bulk-voice-messages" rel="noopener" target="_blank">Zong</a>).</li>
+<li>For comparison, consumer rates are Rs 1.4–1.5/min on Telenor postpaid (<a href="https://propakistani.pk/packages/telenor-postpaid-any-network-voice-bundle-100/" rel="noopener" target="_blank">ProPakistani</a>), and Zong's Viamo-powered IVR line 2321 charges Rs 0.50/min + tax after 20 free min a month (<a href="https://www.zong.com.pk/vas/zong-zikipedia" rel="noopener" target="_blank">Zong</a>).</li>
+<li>So a negotiated A2P voice rate of about Rs 2/min looks plausible, but it is <strong>unverified</strong>.</li>
+<li><strong>Risks:</strong> low uptake (17–40% in the RCT cited above). Calls at bad times get dropped. Robocalls are perceived as spam. Content must be recorded in several languages.</li>
+</ul>
+<h3 id="f-others-in-one-line-each">f. Others, in one line each</h3>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Channel</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FM / community radio + SMS quiz</td>
+<td>Cheap per learner at scale, but radio ownership is low in Pakistan, so interactive radio reach is limited (<a href="https://zenodo.org/records/3885606" rel="noopener" target="_blank">EdTech Hub brief</a>). In 2020 TeleSchool (TV) combined broadcast with SMS: 239M SMS promoted it (<a href="https://pta.gov.pk/category/pta-continues-to-support-efforts-to-contain-covid-19-892665623-2023-06-01" rel="noopener" target="_blank">PTA</a>) and it ran an SMS notification service (<a href="https://blogs.worldbank.org/en/education/how-can-countries-implement-low-tech-remote-learning-using-experiences-edu-radio-and-edu" rel="noopener" target="_blank">World Bank</a>). Usage dropped by Sept 2020 (same source).</td>
+</tr>
+<tr>
+<td>Cell broadcast</td>
+<td>Not available to third parties; PTA's national CB is in a 2026 draft plan (04).</td>
+</tr>
+<tr>
+<td>USSD menus</td>
+<td>Works on every phone, but operators give access mainly to banks, and there is no PK price (04). Good for quizzes if an operator partner agrees.</td>
+</tr>
+<tr>
+<td>Data-over-voice / sound</td>
+<td>Tens to hundreds of bps, needs an app; niche (04).</td>
+</tr>
+<tr>
+<td>Operator VAS info line</td>
+<td>Zong 2321 (Viamo) shows operators already run Urdu/Punjabi IVR info services (<a href="https://www.zong.com.pk/vas/zong-zikipedia" rel="noopener" target="_blank">Zong</a>). An education channel could ride on one.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-cost-model-per-learner-per-month">2. Cost model per learner per month</h2>
+<p><strong>Assumptions:</strong>
+- 20 lessons a month, each a 300-char Urdu micro-lesson.
+- SMS at Rs 3.80/segment (SendPK, 2026-12), with an alternative at a Rs 1.00 negotiated rate (<strong>unverified</strong>).
+- IVR at 3 min a lesson, so 60 min a month.
+- Registration fees, staff, content production and the cost of failed or retried messages are <strong>excluded</strong>.</p>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Model</th>
+<th>Units a month (math)</th>
+<th>Rs/learner/mo @ Rs 3.80 SMS</th>
+<th>@ Rs 1.00 SMS</th>
+<th>1,000 learners</th>
+<th>10,000</th>
+<th>100,000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a. Plain SMS lessons</td>
+<td>20 × 5 seg = 100 seg</td>
+<td><strong>380</strong></td>
+<td>100</td>
+<td>Rs 0.38M</td>
+<td>Rs 3.8M</td>
+<td>Rs 38M</td>
+</tr>
+<tr>
+<td>a + b. Lessons + quiz (Q + feedback)</td>
+<td>20 × (5+2) = 140 seg (+20 replies)</td>
+<td><strong>532</strong></td>
+<td>140</td>
+<td>0.53M</td>
+<td>5.32M</td>
+<td>53.2M</td>
+</tr>
+<tr>
+<td>d. Formatted SMS into app</td>
+<td>20 × 4 SMS = 80</td>
+<td><strong>304</strong></td>
+<td>80</td>
+<td>0.30M</td>
+<td>3.04M</td>
+<td>30.4M</td>
+</tr>
+<tr>
+<td>c. Pre-load, Bluetooth/teacher share</td>
+<td>8 SMS (keys, answer keys)</td>
+<td><strong>30</strong></td>
+<td>8</td>
+<td>0.03M</td>
+<td>0.30M</td>
+<td>3.04M</td>
+</tr>
+<tr>
+<td>c. Pre-load, SD card per learner (yr 1)</td>
+<td>8 SMS + Rs 1,400/12 card</td>
+<td><strong>147</strong></td>
+<td>125</td>
+<td>0.15M</td>
+<td>1.47M</td>
+<td>14.7M</td>
+</tr>
+<tr>
+<td>e. IVR @ Rs 2/min (<strong>unverified</strong>)</td>
+<td>60 min × 2</td>
+<td><strong>120</strong></td>
+<td>—</td>
+<td>0.12M</td>
+<td>1.2M</td>
+<td>12M</td>
+</tr>
+<tr>
+<td>e. IVR @ ~Rs 11.2/min (robo-call app)</td>
+<td>60 × 11.2</td>
+<td><strong>672</strong></td>
+<td>—</td>
+<td>0.67M</td>
+<td>6.72M</td>
+<td>67.2M</td>
+</tr>
+<tr>
+<td>e. IVR @ Twilio $0.18 = Rs 50.4/min</td>
+<td>60 × 50.4</td>
+<td><strong>3,024</strong></td>
+<td>—</td>
+<td>3.02M</td>
+<td>30.2M</td>
+<td>302M</td>
+</tr>
+</tbody>
+</table></div>
+<p>The scale columns use the Rs 3.80 SMS rate. In USD: model a is about $1.36 per learner a month, c (share) about $0.11, and IVR at a negotiated rate about $0.43.</p>
+<p>For a reference point from another country, Eneza (Kenya) charged learners about $0.10 a week through airtime (<a href="https://www.engineeringforchange.org/solutions/product/eneza-education/" rel="noopener" target="_blank">Engineering for Change</a>).</p>
+<p>Per-unit costs stay flat with scale. Volume discounts and operator deals are the only thing that changes the slope (<strong>unverified</strong> how large they are).</p>
+<h2 id="3-ways-to-cut-cost">3. Ways to cut cost</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Lever</th>
+<th>Status</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Free 0800 dial-in for audio lessons</strong></td>
+<td><strong>Verified</strong> (caller side). The organisation's inbound charge is unverified</td>
+<td><a href="https://www.pta.gov.pk/category/pta-enables-free-calling-to-toll-free-%280800%29-numbers-for-mobile-subscribers-899892953-2026-02-11" rel="noopener" target="_blank">PTA, 2026-02-10</a></td>
+</tr>
+<tr>
+<td>Zero-rated reply short code (learner pays nothing)</td>
+<td><strong>Precedent verified</strong> (8171, 2020; Ehsaas bore the cost in 2021). Availability for an NGO is unverified</td>
+<td><a href="https://pta.gov.pk/category/sms-to-ehsas-programme-code-8171-made-free-1559565547-2023-06-01" rel="noopener" target="_blank">PTA</a>, <a href="https://radio.gov.pk/14-04-2021/sms-service-8171-launched-to-check-eligibility-under-ehsaas-kafaalat-programme" rel="noopener" target="_blank">Radio Pakistan</a></td>
+</tr>
+<tr>
+<td>Operator CSR (free SMS or minutes)</td>
+<td><strong>Precedent verified</strong>: Mobilink/Jazz carried the UNESCO SMS literacy programme, later under Mobilink Foundation's "mTaleem" (2013)</td>
+<td><a href="https://propakistani.pk/2013/05/23/mobilink-and-unesco-to-take-forward-award-winning-sms-based-literacy-program/" rel="noopener" target="_blank">ProPakistani 2013</a></td>
+</tr>
+<tr>
+<td>Government-sponsored mass SMS</td>
+<td><strong>Verified</strong> for emergencies and education awareness (TeleSchool: 239M SMS in 2020–21)</td>
+<td><a href="https://pta.gov.pk/category/pta-continues-to-support-efforts-to-contain-covid-19-892665623-2023-06-01" rel="noopener" target="_blank">PTA 2021</a></td>
+</tr>
+<tr>
+<td>VAS revenue share (learner pays a small daily fee, operator splits it)</td>
+<td><strong>Exists in PK</strong> (Bakhabar Kissan premium at Rs 5/day on Zong, from a search snippet; <a href="https://www.zong.com.pk/vas/bakhabar-kissan" rel="noopener" target="_blank">Zong</a>). Eneza used a revenue-share deal with Orange CI (<a href="https://www.gsma.com/mobilefordevelopment/programme/ecosystem-accelerator/eneza-education-making-education-reality-working-hand-hand-mobile-operators/" rel="noopener" target="_blank">GSMA</a>). It is a poor fit for the poorest learners, and the split % is unverified</td>
+<td></td>
+</tr>
+<tr>
+<td>Universal Service Fund</td>
+<td><strong>Speculative.</strong> USF funds connectivity (FY 2026-27 budget Rs 32.9bn, <a href="https://app.com.pk/national/usf-policy-committee-approves-rs-32-90bln-budget-for-fy-2026-27" rel="noopener" target="_blank">APP</a>), and I found no USF funding of SMS or content services. The realistic angle: USF 4G rollouts may bring data to some target areas, which reduces the need for SMS</td>
+<td><a href="https://www.dawn.com/news/1959073" rel="noopener" target="_blank">Dawn</a></td>
+</tr>
+<tr>
+<td>Donor / RCT funding</td>
+<td><strong>Verified</strong> pattern: World Bank SIEF funded the Sindh SMS RCT and the Pakistan/Nepal IVR RCT</td>
+<td><a href="https://www.worldbank.org/en/programs/sief-trust-fund/brief/delivering-remote-learning-in-developing-countries-using-a-low-tech-solution-nepal-and-pakistan" rel="noopener" target="_blank">SIEF</a></td>
+</tr>
+<tr>
+<td>Design levers (no partner needed)</td>
+<td>Verified by the math above: pre-load + keys, a weekly digest instead of daily, Roman Urdu for keypad text (5 to 2 segments), SMS only to devices that have not synced</td>
+<td>02, 04</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-implications-for-this-project">4. Implications for this project</h2>
+<p><strong>Recommended hybrid design</strong>, anchored on a teacher or community "hub" per village:</p>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Learner's phone</th>
+<th>Primary content channel</th>
+<th>Interaction channel</th>
+<th>Recurring cost (est.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keypad phone</td>
+<td><strong>Audio lessons</strong>: 0800 dial-in (free to the learner) plus a scheduled callback for people who do not dial in</td>
+<td>1 weekly SMS quiz (1 segment) with replies to a short code; seek zero-rating</td>
+<td>Rs ~120–670 IVR + Rs ~30 SMS</td>
+</tr>
+<tr>
+<td>Android, no data</td>
+<td><strong>Pre-loaded bundle</strong> (shared by Bluetooth from the hub teacher's phone each term; SD card only where sharing fails)</td>
+<td>Formatted <code>#TA1</code> SMS for unlock keys, answer keys and corrections; the app sends results back as 1 compact SMS</td>
+<td>Rs ~30</td>
+</tr>
+<tr>
+<td>Android, occasional data</td>
+<td>Same, plus sync when a signal appears</td>
+<td>Data first, SMS fallback</td>
+<td>&lt; Rs 30</td>
+</tr>
+<tr>
+<td>Hub teacher</td>
+<td>Full bundle plus the APK, refreshed on visits to town</td>
+<td>Weekly class report by SMS; phones struggling learners (the RCT shows this lifts uptake)</td>
+<td>Teacher stipend dominates</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Do <strong>not</strong> use model a (full lesson text by SMS) as the main channel. It costs the most per unit of learning, and audio serves keypad users better.</li>
+<li>Use plain SMS only for short prompts, reminders and quizzes.</li>
+<li>Use model d (multi-part formatted SMS) for small corrections, new quiz sets and urgent lessons, not for routine content.</li>
+</ul>
+<p><strong>Minimum pilot (8 weeks, 2 villages or schools, about 150 learners: about 100 keypad and 50 Android, 3 lessons a week = 24 lessons):</strong></p>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Item</th>
+<th>Math</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IVR audio (worst case, robo-call rate)</td>
+<td>100 × 24 × 3 min × Rs 11.2</td>
+<td>Rs ~80,600</td>
+</tr>
+<tr>
+<td>SMS quiz for keypad users</td>
+<td>100 × 24 × 2 seg × Rs 3.80</td>
+<td>Rs ~18,200</td>
+</tr>
+<tr>
+<td>Android: SD cards (if needed) plus key SMS</td>
+<td>50 × (Rs 1,400 + 16 × 3.80)</td>
+<td>Rs ~73,000</td>
+</tr>
+<tr>
+<td>Sender ID or short code registration</td>
+<td>Rs 5k–25k (<strong>unverified</strong>, 04)</td>
+<td>Rs ~25,000</td>
+</tr>
+<tr>
+<td><strong>Total excluding staff and content</strong></td>
+<td></td>
+<td><strong>~Rs 200k (~$700)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>What to measure in the pilot:
+1. SMS and formatted-SMS delivery rate per operator (Jazz, Zong, Ufone).
+2. Share of learners who listen to at least 1, and at least 50%, of the audio lessons.
+3. Quiz reply rate with learner-paid replies vs zero-rated replies (ask an operator for a zero-rated trial).
+4. How many Android learners actually receive the bundle by Bluetooth.
+5. Cost per <em>active</em> learner, not per enrolled learner.
+6. A simple pre/post quiz score.</p>
+<p>Get real per-minute and 0800-inbound quotes from Zong, Jazz and Ufone before the pilot. That single number decides whether IVR costs Rs 120 or Rs 670 a learner a month.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>PTA 0800 free calling (2026-02-10): https://www.pta.gov.pk/category/pta-enables-free-calling-to-toll-free-%280800%29-numbers-for-mobile-subscribers-899892953-2026-02-11</li>
+<li>PTA 8171 free SMS: https://pta.gov.pk/category/sms-to-ehsas-programme-code-8171-made-free-1559565547-2023-06-01 ; PTA COVID / TeleSchool release (2021-03-24): https://pta.gov.pk/category/pta-continues-to-support-efforts-to-contain-covid-19-892665623-2023-06-01 ; Radio Pakistan 8171: https://radio.gov.pk/14-04-2021/sms-service-8171-launched-to-check-eligibility-under-ehsaas-kafaalat-programme</li>
+<li>PTA short code SOP: https://www.pta.gov.pk/assets/media/2025-04-29-sop_allocation_short_code_content_based_services.pdf</li>
+<li>SMS price: https://sendpk.com/ ; bundles: https://propakistani.pk/packages/jazz-weekly-whatsapp-bundle/ ; UCS-2 limits: https://www.sent.dm/resources/pakistan-sms-guide</li>
+<li>Voice: https://www.twilio.com/en-us/voice/pricing/pk ; https://apps.shopify.com/robo-call-pakistan ; https://www.zong.com.pk/business/bulk-voice-messages ; https://www.zong.com.pk/vas/zong-zikipedia ; https://propakistani.pk/packages/telenor-postpaid-any-network-voice-bundle-100/</li>
+<li>IVR RCT: https://iariw.org/wp-content/uploads/2025/09/Glewwe-Hanoi.pdf ; https://www.socialscienceregistry.org/trials/10507 ; https://www.worldbank.org/en/programs/sief-trust-fund/brief/delivering-remote-learning-in-developing-countries-using-a-low-tech-solution-nepal-and-pakistan</li>
+<li>SMS literacy: https://propakistani.pk/2010/03/25/mobilink-unesco-driving-female-literacy-through-connectivity/ ; https://propakistani.pk/2013/05/23/mobilink-and-unesco-to-take-forward-award-winning-sms-based-literacy-program/</li>
+<li>SMS GIRL: https://thedocs.worldbank.org/en/doc/1502894fceef79f496042189cb2b1946-0090052023/original/5-Pakistan-SMS-GIRL-SIEF-Impact.pdf ; eLearn: https://www.nber.org/papers/w25704.pdf</li>
+<li>Radio/TV: https://zenodo.org/records/3885606 ; https://blogs.worldbank.org/en/education/how-can-countries-implement-low-tech-remote-learning-using-experiences-edu-radio-and-edu</li>
+<li>VAS / revenue share: https://www.zong.com.pk/vas/bakhabar-kissan ; https://www.gsma.com/mobilefordevelopment/programme/ecosystem-accelerator/eneza-education-making-education-reality-working-hand-hand-mobile-operators/ ; https://www.engineeringforchange.org/solutions/product/eneza-education/</li>
+<li>USF: https://app.com.pk/national/usf-policy-committee-approves-rs-32-90bln-budget-for-fy-2026-27 ; https://www.dawn.com/news/1959073</li>
+<li>Storage: https://w11stop.com/memory-cards/32-gb-kingston-memory-card</li>
+<li>Handsets: https://www.dawn.com/news/1956789 ; https://www.gsma.com/newsroom/press-release/unlocking-pakistans-digital-future-gsma-highlights-opportunities-and-progress-at-digital-nation-summit-islamabad/</li>
+</ul>
+<p class="note">Rendered from <code>findings/08-delivery-models-cost.md</code>. Every factual claim links to its source;
+claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>
+</main>
+</div>
+</body>
+</html>

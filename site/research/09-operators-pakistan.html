@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery) | Research files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="../index.html">Lesson Plans by SMS</a>
+    <span class="site-meta">Full research file · <code>findings/09-operators-pakistan.md</code></span>
+  </div>
+</header>
+<div class="container layout">
+<nav class="toc" aria-label="Research files">
+  <details class="toc-box" open>
+  <summary class="toc-title">Research files</summary>
+  <ol>
+    <li><a href="../index.html">← Back to the explainer</a></li>
+    <li><a href="summary.html">Lesson Plans by SMS: Research Summary</a></li>
+    <li><a href="01-platform-feasibility.html">01 — Platform Feasibility: Can an App Read SMS?</a></li>
+    <li><a href="02-message-format.html">02 — Message format, encoding and &quot;compiler&quot; design</a></li>
+    <li><a href="03-github-setup-draft.html">03: GitHub monorepo setup (draft)</a></li>
+    <li><a href="03-prior-art-github.html">03: Prior art, open-source building blocks, GitHub landscape</a></li>
+    <li><a href="04-gateways-cost-alternatives.html">04 — Sending side, cost, regulation, alternatives and use cases</a></li>
+    <li><a href="06-edu-precedents-evidence.html">06 — Teaching by SMS and phone call: programs and evidence</a></li>
+    <li><a href="07-remote-users-coverage.html">07 — Who and where: remote users and the network in Pakistan</a></li>
+    <li><a href="08-delivery-models-cost.html">08 — Delivery models and economics (educational content, voice/SMS-only areas)</a></li>
+    <li><a href="09-operators-pakistan.html" class="active">09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery)</a></li>
+    <li><a href="10-teachers-remote-pakistan.html">10 — The teachers: who they are, their phones, and what works when supporting them remotely</a></li>
+    <li><a href="11-images-over-sms.html">11 — Images: can lesson plans and quizzes carry pictures?</a></li>
+  </ol>
+  </details>
+</nav>
+<main class="content doc">
+<h1 id="09-pakistans-mobile-operators-one-by-one-for-sms-voice-education-delivery">09 — Pakistan's mobile operators, one by one (for SMS + voice education delivery)</h1>
+<p>Research date: 2026-12-11. Prices, policies and subscriber figures are date-stamped and change often.
+Anything marked <strong>unverified</strong> comes from a single low-authority source, a search snippet I could not
+open, or my own inference. This file adds operator-by-operator detail to <code>findings/04</code>. <strong>Audience: teachers in remote areas; sender in Pakistan; domestic routes only</strong> (international APIs are out of scope) (gateways, PTA
+rules, aggregator prices). It does not repeat 04's price tables. IVR (05), education evidence (06),
+remote coverage/users (07) and delivery cost models (08) are covered elsewhere.</p>
+<h2 id="summary">Summary</h2>
+<ol>
+<li><strong>Pakistan now has three national operators plus SCOM.</strong> Shares are Jazz ~36.3%, PTML (Ufone and
+   ex-Telenor) ~36.0%, Zong ~26.6% and SCOM ~1%, out of 212.5M subscriptions (Oct 2026). About 50M
+   subscriptions are <strong>not</strong> on 3G/4G, i.e. 2G-only or voice/SMS-only. That is the keypad-phone teacher audience.</li>
+<li><strong>Telenor Pakistan no longer exists as a company.</strong> It was amalgamated into PTML (Ufone) on about
+   1 July 2026. Telenor SIMs, packages and brand still run for now. Billing and SIM migration are
+   "at a later stage". A rebrand of both brands to <strong>e&amp;</strong> is reported but unconfirmed.</li>
+<li><strong>Onic</strong> (Ufone's digital brand) was ordered by PTA on 2026-09-11 to stop new sales as an
+   unlicensed MVNO. PTML is challenging this in court. Do not plan on Onic SIMs.</li>
+<li><strong>Every operator sells bulk SMS. Zong publishes the most:</strong> corporate bulk SMS over SMPP/HTTPS
+   with Urdu and two-way support, and <strong>Bulk Voice Messages</strong> at 100k+ calls/hour with multi-level IVR,
+   TTS and 24-question polls. No operator publishes prices. All are quote-only.</li>
+<li><strong>Consumer SMS bundles are very cheap</strong> (e.g. Telenor 10,000 SMS/month for Rs 60). But PTA has
+   told operators to suspend SMS for anyone sending <strong>200 identical SMS within 15 minutes</strong>
+   (2012/2014 directive). Forum reports describe SIMs blocked after ~100-message blasts. A personal SIM
+   is fine for a small two-way pilot and wrong for broadcast.</li>
+<li><strong>On the phone:</strong> numbers on Android's system block list are dropped <strong>before</strong> any app sees them
+   (AOSP source). Google Messages or Truecaller marking a message as "spam" does <strong>not</strong> stop the
+   <code>SMS_RECEIVED</code> broadcast to other apps. Operator firewall drops never reach the phone at all.</li>
+</ol>
+<h2 id="market-snapshot-pta-data-via-press-oct-2026">Market snapshot (PTA data via press, Oct 2026)</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Operator</th>
+<th>Owner</th>
+<th>Subs (Oct 2026)</th>
+<th>Share</th>
+<th>3G/4G subs</th>
+<th>3G/4G as % of own base</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jazz</td>
+<td>VEON (PMCL)</td>
+<td>77.2M</td>
+<td>36.3%</td>
+<td>59.7M</td>
+<td>77%</td>
+<td><a href="https://bolnews.com/business/pakistans-mobile-subscriber-base-grows-047-to-2125-million-in-october" rel="noopener" target="_blank">Bol News, 2026-11-20</a></td>
+</tr>
+<tr>
+<td>PTML: Ufone + ex-Telenor</td>
+<td>PTCL (e&amp; group)</td>
+<td>76.5M</td>
+<td>36.0%</td>
+<td>53.6M</td>
+<td>70%</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Zong</td>
+<td>CMPak (China Mobile)</td>
+<td>56.5M</td>
+<td>26.6%</td>
+<td>47.4M</td>
+<td>84%</td>
+<td>same</td>
+</tr>
+<tr>
+<td>SCOM</td>
+<td>SCO (Army/federal govt)</td>
+<td>~2.1M</td>
+<td>~1%</td>
+<td>2.0M</td>
+<td>~95%</td>
+<td><a href="https://propakistani.pk/2026/10/31/ufone-nearly-reaches-jazz-as-pakistans-mobile-subscribers-cross-211-million/" rel="noopener" target="_blank">ProPakistani, Sep 2026 data</a></td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>212.5M</strong></td>
+<td></td>
+<td><strong>162.6M</strong></td>
+<td>~77%</td>
+<td>Bol News</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>About 50M subscriptions (212.5M − 162.6M) are not 3G/4G subscribers.</strong> These are mostly
+  2G-only devices or SIMs with no data plan. PTML has the largest share proportionally: about 30% of
+  its base, roughly 23M. That is my inference from the table above.</li>
+<li>Before the merger, the July 2026 split was Telenor 21.06% and Ufone 14.97%
+  (<a href="https://www.techjuice.pk/pakistan-cellular-market-share-july-2026/" rel="noopener" target="_blank">TechJuice</a>). Telenor was the
+  bigger half of PTML and historically strong in rural areas and GB/AJK.</li>
+<li>Network generations: Jazz switched off 3G nationwide on 2024-11-18 and now runs <strong>2G + 4G</strong>
+  (<a href="https://propakistani.pk/2024/11/18/jazz-sunsets-3g-in-support-of-its-4g-for-all-vision-marking-50-million-4g-subscribers-and-driving-digital-transformation/" rel="noopener" target="_blank">ProPakistani 2024-11-18</a>).</li>
+<li>I found no 2G shutdown announced by any operator. Zong and Ufone 3G sunsets were also not found (<strong>unverified</strong> absence).</li>
+<li>5G licences went to Jazz, Zong and Ufone in March 2026 (<a href="https://profit.pakistantoday.com.pk/2026/03/20/pta-issues-5g-licences-to-three-operators-rollout-begins-in-phases" rel="noopener" target="_blank">Profit 2026-03-20</a>).</li>
+<li>5G is irrelevant to remote teachers on keypad phones. <strong>2G voice/SMS remains the delivery layer for this project.</strong></li>
+</ul>
+<h2 id="operator-profiles">Operator profiles</h2>
+<h3 id="1-jazz-pmcl-veon">1. Jazz (PMCL, VEON)</h3>
+<ul>
+<li><strong>Size and coverage:</strong> #1 by a hair: 77.2M subscribers, 59.7M on 3G/4G (Oct 2026). Network is 2G + 4G since 2024.</li>
+<li>In PTA's Q2 2026 AJK/GB survey Jazz came <strong>last</strong>. Its 4G failed in Astore (46% signal confidence against a 90% target), and its SMS success rate was 96% at one site against a 99% benchmark (<a href="https://propakistani.pk/2026/09/21/top-performing-telcos-in-ajk-and-gilgit-ranked-in-pta-survey/" rel="noopener" target="_blank">ProPakistani 2026-09-21</a>).</li>
+<li>Nationally, Jazz led overall in PTA's Q4 2025 20-city survey, which included Quetta, Gwadar and KP towns (<a href="https://www.pta.gov.pk/assets/media/2026-03-05-Final-Report-Q4-2025---27-02-2026.pdf" rel="noopener" target="_blank">PTA Q4 2025 report</a>, via <a href="https://www.brecorder.com/news/40429819" rel="noopener" target="_blank">Business Recorder</a>).</li>
+<li><strong>Business messaging:</strong></li>
+<li>Jazz Business lists "Messaging Solutions" and a Campaign Management Tool for bulk SMS. It claims 25,000+ business customers (<a href="https://jazz.com.pk/business" rel="noopener" target="_blank">Jazz Business</a>, <a href="https://www.jazz.com.pk/business/bykea-onboards-jazz-as-its-business-solutions-partner/" rel="noopener" target="_blank">Jazz × Bykea release</a>).</li>
+<li>Jazz has a dedicated A2P team working with aggregators (<a href="https://apply.workable.com/pakistan-mobile-communication-limited-pmcl/jobs/view/E9F5CD41AE.md" rel="noopener" target="_blank">PMCL job post</a>).</li>
+<li>Alphanumeric sender IDs must be pre-registered; unregistered ones are overwritten (<a href="https://clickatell.com/sms-country-regulations/pakistan" rel="noopener" target="_blank">Clickatell</a>).</li>
+<li>No public price. No public voice-broadcast or robocall product page was found (<strong>unverified</strong> absence). Business helpline 03000-160-160 (via search result).</li>
+<li><strong>Precedent:</strong> Jazz has the strongest record of SMS delivery at scale with government.</li>
+<li>NDMA location-based flood alerts: 300M+ SMS (see 04).</li>
+<li>Bakhabar Kissan agri SMS/voice (see 04).</li>
+<li>SMS adult female literacy with I-SAPS in KP: 4,000+ women, GSMA award 2013 (<a href="https://propakistani.pk/2016/12/07/jazz-saps-showcase-potential-mobile-adult-female-literacy-program/" rel="noopener" target="_blank">ProPakistani 2016</a>).</li>
+<li>Earlier Mobilink–UNESCO–Bunyad SMS literacy pilot (<a href="https://propakistani.pk/2010/03/25/mobilink-unesco-driving-female-literacy-through-connectivity/" rel="noopener" target="_blank">ProPakistani 2010</a>).</li>
+<li>Jazz Smart Schools: 75 girls' schools in Islamabad (<a href="https://www.phoneworld.com.pk/jazz-smart-school-program/" rel="noopener" target="_blank">PhoneWorld</a>).</li>
+<li><strong>Consumer SMS bundles:</strong> weekly 1,500 SMS + 25MB for Rs 34. The listing warns "fair-usage... limits may apply" (<a href="https://propakistani.pk/packages/jazz-weekly-whatsapp-bundle/" rel="noopener" target="_blank">ProPakistani, updated 2026-10-06</a>). Monthly SMS bundle prices conflict across sites (Rs 123–347): <strong>unverified</strong>. Jazz raised bundle prices on 2026-05-01 (<a href="https://pakobserver.net/jazz-internet-packages-prices-increased-from-may-1-2026-check-new-rates/" rel="noopener" target="_blank">Pakistan Observer</a>).</li>
+<li><strong>Bulk sending on a personal SIM:</strong> a "~200 SMS/hour per SIM" cap is reported only by a low-quality site (<strong>unverified</strong>).</li>
+</ul>
+<h3 id="2-zong-cmpak-china-mobile">2. Zong (CMPak, China Mobile)</h3>
+<ul>
+<li><strong>Size and coverage:</strong> 56.5M subscribers, with the highest proportion on 3G/4G (84%). 2G/3G/4G/5G. In the AJK/GB Q2 2026 survey Zong was <strong>second</strong> on SMS (10/10 KPIs) and shared second on 4G coverage (<a href="https://propakistani.pk/2026/09/21/top-performing-telcos-in-ajk-and-gilgit-ranked-in-pta-survey/" rel="noopener" target="_blank">ProPakistani 2026-09-21</a>).</li>
+<li><strong>Corporate Bulk SMS (CBS)</strong> (<a href="https://www.zong.com.pk/business/corporate-bulk-sms" rel="noopener" target="_blank">zong.com.pk</a>, checked 2026-12-11):</li>
+<li>Web portal plus <strong>SMPP and HTTPS APIs</strong>.</li>
+<li><strong>One-way and two-way all-net messaging</strong>, i.e. delivered to every Pakistani network.</li>
+<li>Scheduling, templates, flash SMS.</li>
+<li>English, <strong>Urdu</strong> and Chinese.</li>
+<li>"Transactional and promotional".</li>
+<li>Price by quotation only. The historic rate was Rs 0.10/SMS with a 100k minimum (2013, outdated).</li>
+<li><strong>Bulk Voice Messages (BVM)</strong> (<a href="https://www.zong.com.pk/business/bulk-voice-messages" rel="noopener" target="_blank">zong.com.pk</a>):</li>
+<li><strong>100k+ calls per hour</strong> with retries for unanswered calls.</li>
+<li><strong>Multi-level IVR</strong>, polls and surveys of up to 24 questions with skip logic.</li>
+<li>TTS engine, API trigger and reporting.</li>
+<li>"Cross-operator", i.e. calls go to every network.</li>
+<li>Price by quote. TTS languages not listed, so Urdu TTS is <strong>unverified</strong>.</li>
+<li>This is the only published operator robocall/IVR-broadcast product I found. <strong>It is directly relevant to audio lesson guides for teachers on keypad phones.</strong></li>
+<li><strong>Ersaal Hub:</strong> a VAS SMS scheduler and broadcast tool (<a href="https://www.zong.com.pk/vas/ersaal-hub" rel="noopener" target="_blank">zong.com.pk</a>).</li>
+<li><strong>Sender ID:</strong> Zong supports alphanumeric sender IDs but <strong>not numeric-only</strong> ones (<a href="https://www.telerivet.com/blog/pakistan-sms-compliance-pta" rel="noopener" target="_blank">Telerivet</a>).</li>
+<li><strong>Consumer SMS bundles:</strong></li>
+<li>Monthly: 500 SMS/day + 30MB/day for Rs 150 (<a href="https://propakistani.pk/packages/zong-monthly-sms-whatsapp-bundle/" rel="noopener" target="_blank">ProPakistani, updated 2026-05-16</a>).</li>
+<li>Daily: "BOLO SMS" unlimited at Rs 3 + tax (<a href="https://mobilemall.co/blog/zong-sms-packages/" rel="noopener" target="_blank">MobileMall</a>, <strong>unverified</strong>).</li>
+<li><strong>Fine history:</strong> PTA fined Zong Rs 116M for illegal SIM issuance (2026) (<a href="https://www.phoneworld.com.pk/pta-fines-zong-rs116-million-illegal-sim-issuance-cnic/" rel="noopener" target="_blank">PhoneWorld</a>). This is a reminder that SIM/CNIC compliance is actively enforced.</li>
+</ul>
+<h3 id="3-ptml-ufone-and-ex-telenor-including-the-merger-status">3. PTML: Ufone (and ex-Telenor), including the merger status</h3>
+<ul>
+<li><strong>Merger status, as of Dec 2026:</strong></li>
+<li>PTCL completed its purchase of Telenor Pakistan on 2025-12-31.</li>
+<li>The Islamabad High Court approved the amalgamation, and <strong>Telenor Pakistan ceased to exist as a legal entity on about 1 July 2026</strong> (<a href="https://www.dawn.com/news/2012241" rel="noopener" target="_blank">Dawn 2026-07-01</a>, <a href="https://propakistani.pk/2026/07/02/telenor-pakistan-formally-amalgamates-into-ptml-following-statutory-approvals/" rel="noopener" target="_blank">ProPakistani 2026-07-02</a>).</li>
+<li>The radio networks are being merged city by city. Karachi, Hyderabad and Faisalabad were shared first. <strong>Billing, balance loading and Telenor SIM migration come "at a later stage"</strong>. Telenor SIMs and products stay on sale until a final decision (Dawn, same).</li>
+<li>A rebrand of both brands to <strong>e&amp;</strong> is reported "by sources" and is unconfirmed (<a href="https://www.phoneworld.com.pk/telenor-ufone-merger-ihc-approved-e-and-brand-2026/" rel="noopener" target="_blank">PhoneWorld</a>).</li>
+<li><strong>In practice in late 2026, the Telenor brand, SIMs and USSD menus still work separately from Ufone's, while sharing a merging radio network.</strong> Re-test after each migration step.</li>
+<li><strong>Size and coverage:</strong> 76.5M combined subscribers, 53.6M on 3G/4G (Oct 2026). Ufone said about 4M of ~74M might churn (<a href="https://www.dawn.com/news/2012241" rel="noopener" target="_blank">Dawn</a>).</li>
+<li>Telenor historically had the biggest operator base in AJK/GB after SCOM: 2.3M+ subscribers in an older, undated report (<a href="https://www.dawn.com/news/1677647/ajk-gb-phone-network-bigger-than-rest-of-pakistan" rel="noopener" target="_blank">Dawn</a>).</li>
+<li>Telenor won the USF Chagai/Nushki 4G contract (2021). Ufone 4G is a USF partner for Sindh and Balochistan (<a href="https://pid.gov.pk/site/press_detail/23023" rel="noopener" target="_blank">PID</a>).</li>
+<li>USF Balochistan programme: 3,793 mauzas across 31 projects as of May 2026, operator split not published (<a href="https://www.inp.net.pk/news-detail/inp-wealthpk/over-4m-people-connect-to-broadband-services-in-balochistans-remote-areas" rel="noopener" target="_blank">INP WealthPK</a>).</li>
+<li>Telenor came <strong>last</strong> nationally in the Q4 2025 PTA QoS survey (<a href="https://www.brecorder.com/news/40429819" rel="noopener" target="_blank">Business Recorder</a>).</li>
+<li><strong>Business messaging:</strong></li>
+<li>Ufone sells a web-based bilingual bulk SMS / group SMS tool and Corporate CRBT (<a href="https://www.ufone.com/business/?p=23" rel="noopener" target="_blank">Ufone Business</a>, <a href="https://www.ufone.com/business/?p=22" rel="noopener" target="_blank">?p=22</a>). No published API or price.</li>
+<li><strong>Ufone and Telenor replace alphanumeric sender IDs with numeric ones</strong> on some aggregator routes (<a href="https://clickatell.com/sms-country-regulations/pakistan" rel="noopener" target="_blank">Clickatell</a>).</li>
+<li>GMS is reported as the exclusive A2P partner for both (<a href="https://www.telerivet.com/blog/pakistan-sms-compliance-pta" rel="noopener" target="_blank">Telerivet</a>). Whether that survives the merger is <strong>unverified</strong>.</li>
+<li><strong>Education and agri precedent (Telenor):</strong></li>
+<li><strong>Khushaal Zamindar</strong>, a voice/IVR agri advisory service, reported 2.5M users of whom ~20% were women. A GB/Chitral weather/crop component reached 64k farmers (<a href="https://www.gsma.com/mobilefordevelopment/wp-content/uploads/2017/07/Khushaal-Zamindar-A-mobile-agriculture-service-by-Telenor-Pakistan.pdf" rel="noopener" target="_blank">GSMA case study</a>, <a href="https://www.gsma.com/mobilefordevelopment/resources/telenor-pakistans-voice-based-agricultural-service-khushaal-zamindar-goes-viral/" rel="noopener" target="_blank">GSMA blog</a>).</li>
+<li>Successor platform: <strong>Khushaal Watan</strong> (<a href="https://tribune.com.pk/story/2332282/entertainment" rel="noopener" target="_blank">Express Tribune</a>).</li>
+<li>Urdu AI voice bot <strong>"Kissan Dost Bashir"</strong> (<a href="https://www.arabnews.pk/node/2641002" rel="noopener" target="_blank">Arab News</a>, <a href="https://www.app.com.pk/?p=1198898" rel="noopener" target="_blank">APP</a>).</li>
+<li>This is the closest operator precedent to <strong>voice-first content for low-literacy rural users</strong>. Whether these services survive the PTML integration is <strong>unverified</strong>.</li>
+<li><strong>Consumer SMS bundles:</strong></li>
+<li>Telenor monthly: 10,000 SMS + 300MB WhatsApp for Rs 60 incl. tax (<code>*345*363#</code>) (<a href="https://propakistani.pk/packages/telenor-monthly-sms-package/" rel="noopener" target="_blank">ProPakistani, updated 2026-05-19</a>).</li>
+<li>Ufone weekly: 1,200 SMS for Rs 10 + tax (send SUB to 608) (<a href="https://propakistani.pk/packages/ufone-sms-packages/" rel="noopener" target="_blank">ProPakistani</a>).</li>
+<li>Ufone 14-day: 10,500 SMS for Rs 39.33 + tax.</li>
+<li>Other Ufone prices conflict across sites (<strong>unverified</strong>).</li>
+<li>Whether existing packages continue after the merger: <a href="https://propakistani.pk/2026/07/06/can-existing-ufone-telenor-packages-continue/" rel="noopener" target="_blank">ProPakistani 2026-07-06</a>.</li>
+</ul>
+<h3 id="4-onic-ufone-digital-brand">4. Onic (Ufone digital brand)</h3>
+<ul>
+<li>App/eSIM-first brand on the Ufone network, launched 2023. It claims nationwide 4G and some 5G in big cities (<a href="https://onic.pk/blogs/what-is-onic" rel="noopener" target="_blank">onic.pk</a>).</li>
+<li><strong>PTA order of 2026-09-11:</strong> stop new sales, SIM/eSIM issuance and marketing. PTA ruled Onic is an MVNO without authorisation and gave 3 months to migrate users (<a href="https://www.dawn.com/news/2030159" rel="noopener" target="_blank">Dawn</a>, <a href="https://propakistani.pk/2026/09/15/pta-halts-purchase-of-onic-sims/" rel="noopener" target="_blank">ProPakistani 2026-09-15</a>).</li>
+<li>PTML has gone to court (<a href="https://www.phoneworld.com.pk/ptml-pta-onic-shutdown-order-court/" rel="noopener" target="_blank">PhoneWorld</a>). No reversal was found as of 2026-12-11.</li>
+<li><strong>Irrelevant for remote teachers on keypad phones.</strong> Smartphone/eSIM-oriented and legally frozen.</li>
+</ul>
+<h3 id="5-scom-special-communications-organization-ajk-and-gilgit-baltistan">5. SCOM (Special Communications Organization: AJK and Gilgit-Baltistan)</h3>
+<ul>
+<li><strong>Size:</strong> ~2.1M subscribers, ~1% national (Sep 2026). Almost all of them are on 3G/4G.</li>
+<li>Older, undated figures put SCOM at 1.07M of 2.38M broadband subscribers in AJK/GB, ahead of Telenor at 0.8M (<a href="https://www.dawn.com/news/1677647" rel="noopener" target="_blank">Dawn</a>).</li>
+<li><strong>Quality:</strong> best operator in AJK/GB.</li>
+<li><strong>First in every category</strong> of PTA's Q2 2026 survey, including 4G coverage and SMS (12/12 KPIs) (<a href="https://propakistani.pk/2026/09/21/top-performing-telcos-in-ajk-and-gilgit-ranked-in-pta-survey/" rel="noopener" target="_blank">ProPakistani 2026-09-21</a>, <a href="https://digitalpakistan.pk/pta-survey-shows-scom-leads-ajk-gb-network-quality/" rel="noopener" target="_blank">Digital Pakistan</a>).</li>
+<li>Building 47 new 4G towers in GB/AJK, 11 live, due Dec 2026 (<a href="https://dunyanews.tv/en/Technology/946916-4g-expansion-underway-to-boost-digital-connectivity-in-ajk-gb-" rel="noopener" target="_blank">Dunya</a>).</li>
+<li>5G trials at 7 sites, 2026-09-19 (<a href="https://radio.gov.pk/19-09-2026/sco-activates-trial-5g-services-across-seven-locations-in-ajk-gb" rel="noopener" target="_blank">Radio Pakistan</a>).</li>
+<li><strong>Business messaging:</strong> no published corporate SMS or voice product was found. An aggregator lists SCOM as reachable with "flexible" per-message pricing (<a href="https://messaggio.com/messaging/carriers/pakistan/scom/" rel="noopener" target="_blank">Messaggio</a>). Contact via sco.gov.pk.</li>
+<li><strong>Consumer SMS:</strong> a 2024 student package offered 5,000 all-net SMS for Rs 300/month (<a href="https://skardu.pk/?p=6050" rel="noopener" target="_blank">skardu.pk, 2024-04-22</a>, <strong>unverified</strong>, may be outdated).</li>
+<li><strong>Why it matters:</strong> in GB and AJK, SCOM is often the only or best signal. <strong>Any aggregator must confirm it delivers to SCOM numbers</strong> (prefix 0355). National-operator-only routes will miss these users.</li>
+</ul>
+<h3 id="6-mvnos-and-others">6. MVNOs and others</h3>
+<ul>
+<li><strong>No licensed MVNO operates in Pakistan (as of Dec 2026).</strong> PTA's Onic ruling treats an MVNO as requiring separate authorisation, and none is reported as licensed (<a href="https://pakobserver.net/?p=776569" rel="noopener" target="_blank">Pakistan Observer</a>). No regional operators exist besides SCOM.</li>
+<li><strong>Historic names:</strong> Warid merged into Jazz in 2016. Instaphone and Paktel are long gone. <strong>PTCL's corporate SMS</strong> is sold via Ufone retail (<a href="https://propakistani.pk/?p=49565" rel="noopener" target="_blank">search result: PTCL corporate SMS</a>, <strong>unverified</strong> detail).</li>
+</ul>
+<h2 id="regulatory-layer-that-applies-to-all-operators">Regulatory layer that applies to all operators</h2>
+<p>These items add to 04's coverage of the DNCR and sender-ID rules.</p>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it says</th>
+<th>Source / status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>200-in-15-minutes rule</strong></td>
+<td>Operators must suspend SMS for a user sending <strong>200 identical SMS in &lt;15 min</strong>. Restored by affidavit; a repeat offence means a permanent block. Blank SMS also count.</td>
+<td>PTA directive, <a href="https://propakistani.pk/2012/05/02/sms-spammers-to-face-service-suspension/amp/" rel="noopener" target="_blank">ProPakistani 2012</a>, <a href="https://propakistani.pk/2014/02/28/spam-message-senders-to-be-punished-through-service-blockage/amp/" rel="noopener" target="_blank">ProPakistani 2014</a>. Current enforcement level <strong>unverified</strong>.</td>
+</tr>
+<tr>
+<td>Bulk consumer packages</td>
+<td>Proposed: operators to stop selling "bulk SMS packages" unless PTA-approved</td>
+<td><a href="https://www.samenacouncil.org/initiatives/open_consultations/PTA-cons_paper_spam_msgs_calls.pdf" rel="noopener" target="_blank">PTA consultation paper</a>. Adoption <strong>unverified</strong>.</td>
+</tr>
+<tr>
+<td>Promotional time window</td>
+<td>Operator promos only 09:00–21:00 under the 2009 regulations SOP</td>
+<td>Same consultation paper</td>
+</tr>
+<tr>
+<td>Opt-in + opt-out</td>
+<td>Since 2022, promotional SMS only to opted-in users, via registered CVAS/operators, with an unsubscribe option. PECA s.25 fine Rs 50k–1M.</td>
+<td><a href="https://digitalrightsmonitor.pk/pta-restricts-telemarketers-with-promotional-text-messages/" rel="noopener" target="_blank">Digital Rights Monitor 2022-06-23</a>, <a href="https://propakistani.pk/2022/06/27/pta-finally-puts-an-end-to-promotional-sms-spam/amp/" rel="noopener" target="_blank">ProPakistani 2022-06-27</a></td>
+</tr>
+<tr>
+<td>Consumer short codes</td>
+<td><strong>9000</strong>: forward spam (sender's number + message), ~Rs 0.10. <strong>3627</strong>: DNCR ("reg"). <strong>*420#</strong>: block nuisance numbers. 668: SIMs on your CNIC. 8484: device check.</td>
+<td><a href="https://www.phoneworld.com.pk/pta-consumer-service-short-codes-every-mobile-user-in-pakistan-should-know/" rel="noopener" target="_blank">PhoneWorld, updated 2025-05-23</a></td>
+</tr>
+<tr>
+<td>Content short codes</td>
+<td>4-digit 8xxx/9xxx, after CVAS registration, plus a separate SLA with <strong>each</strong> operator. No spam allowed.</td>
+<td><a href="https://www.pta.gov.pk/assets/media/2025-04-29-sop_allocation_short_code_content_based_services.pdf" rel="noopener" target="_blank">PTA SOP 2025-04-29</a></td>
+</tr>
+<tr>
+<td>SIM limits</td>
+<td>Max 5 voice + 3 data SIMs per CNIC. The owner is liable for misuse. ~691k illegal SIMs blocked Jan–Jul 2026.</td>
+<td><a href="https://www.dawn.com/news/1963304" rel="noopener" target="_blank">Dawn</a>, <a href="https://propakistani.pk/2026/08/04/pta-blocks-over-18-lac-phone-sims-in-7-months/" rel="noopener" target="_blank">ProPakistani 2026-08-04</a></td>
+</tr>
+<tr>
+<td>Toll-free 0800</td>
+<td>Calls to 0800 numbers made <strong>free from mobiles</strong> (Feb 2026). Useful for a toll-free IVR lesson line.</td>
+<td><a href="https://arynews.tv/mobile-toll-free-calls-new-pta-announcement" rel="noopener" target="_blank">ARY 2026-02-10</a>, <a href="https://www.pta.gov.pk/category/pta-enables-free-calling-to-toll-free-%280800%29-numbers-for-mobile-subscribers-899892953-2026-02-11" rel="noopener" target="_blank">PTA notice</a></td>
+</tr>
+<tr>
+<td>Firewalls</td>
+<td>All operators run SMS firewalls against grey routes and spam</td>
+<td><a href="https://www.telerivet.com/blog/pakistan-sms-compliance-pta" rel="noopener" target="_blank">Telerivet</a></td>
+</tr>
+<tr>
+<td>USSD</td>
+<td>No PTA process found for non-bank USSD codes. In practice it is negotiated with each operator, mostly banks and partners.</td>
+<td><a href="https://www.pta.gov.pk/assets/media/2025-04-29-sop_allocation_short_code_content_based_services.pdf" rel="noopener" target="_blank">PTA SOP</a>, <a href="https://www.itu.int/en/publications/Documents/tsb/2017-DFS-TechInnovationCompetition/files/basic-html/page194.html" rel="noopener" target="_blank">ITU</a>. <strong>unverified</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Is receiving free?</strong>
+- Pakistan moved to <strong>calling-party-pays</strong> in 2000–01, so the receiver pays nothing for domestic incoming calls (<a href="https://rcrwireless.com/20001113/archived-articles/pakistan-moves-to-cpp-regime" rel="noopener" target="_blank">RCR Wireless 2000</a>).
+- Receiving SMS is likewise free in normal practice. I found <strong>no current operator page stating this explicitly</strong>, so treat it as <strong>unverified but universally assumed</strong>. Collect-call products such as Zong Yaari Call exist as the opt-in exception (<a href="https://www.zong.com.pk/vas/yaari-call" rel="noopener" target="_blank">Zong</a>).
+- <strong>Implication:</strong> pushing SMS and outbound IVR calls costs the teacher nothing. Teachers' replies and dial-ins cost them money unless a toll-free/0800 or zero-rated short code is used.</p>
+<h2 id="sending-from-a-private-sim-with-a-package-consolidated">Sending from a private SIM with a package (consolidated)</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th></th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pro: very cheap</strong></td>
+<td>Rs 0.006–0.02 per SMS on bundles (Telenor 10k/Rs 60; Jazz 1,500/Rs 34; Ufone 1,200/Rs 10+tax). That is 100–600× cheaper than A2P at Rs 3.8 (04).</td>
+</tr>
+<tr>
+<td><strong>Pro: no registration</strong></td>
+<td>Works today, and replies come back to the same SIM. Fine for a 20–50 teacher pilot, a test harness, or two-way Q&amp;A with known teachers.</td>
+</tr>
+<tr>
+<td><strong>Pro: trusted sender</strong></td>
+<td>A normal 03xx number that people recognise, and that keypad phones show plainly.</td>
+</tr>
+<tr>
+<td><strong>Con: hard cap</strong></td>
+<td>200 identical SMS in 15 min leads to SMS suspension, then a permanent block on repeat (PTA directive above). Personalising each text may dodge "identical" but is clearly against the intent.</td>
+</tr>
+<tr>
+<td><strong>Con: on-net only and FUP</strong></td>
+<td>Many bundles are on-net only, or have off-net sub-limits (e.g. Telenor "on-net" variants, <a href="https://mobilemall.co/blog/telenor-sms-packages/" rel="noopener" target="_blank">mobilemall</a>). "Fair-usage" clauses let the operator stop the bundle (<a href="https://stagging.jazz.com.pk/Jazz-T&amp;Cs-Combine.pdf" rel="noopener" target="_blank">Jazz T&amp;Cs</a>).</td>
+</tr>
+<tr>
+<td><strong>Con: P2P-for-A2P banned</strong></td>
+<td>Operators prohibit P2P SIMs carrying A2P traffic (via <a href="https://sent.dm/en/resources/tools/pakistan-sms-guide" rel="noopener" target="_blank">sent.dm</a>, Twilio guidelines). Firewalls look for this.</td>
+</tr>
+<tr>
+<td><strong>Con: anecdotal blocks</strong></td>
+<td>Forum users report SIMs blocked on several networks after 100+ message blasts (<a href="https://www.ufone.com/business/?p=23" rel="noopener" target="_blank">search result: Ufone business forum, undated</a>, <strong>unverified</strong>).</td>
+</tr>
+<tr>
+<td><strong>Con: liability and scale</strong></td>
+<td>The CNIC owner is liable; max 5 SIMs per CNIC. Sending one 3-part lesson SMS a day to 10,000 teachers is 30,000 SMS. At a safe ~150 recipients per SIM per day, that needs roughly 70 SIMs (14+ CNICs). This is operationally fragile and looks like spam to PTA, and a blocked SIM means a cluster of teachers silently misses that day's lesson.</td>
+</tr>
+<tr>
+<td><strong>Con: no delivery reports at scale, no sender ID</strong></td>
+<td>Phones give per-message delivery reports, but there is no dashboard, no Urdu template management, and no branding.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Verdict:</strong> a private SIM is acceptable for <strong>pilots under about 150 recipients per SIM per day</strong>,
+spread out in time, plus <strong>receiving replies</strong> (an inbound modem SIM is legitimate). Anything
+broadcast-scale must go through a registered aggregator or an operator corporate product.</p>
+<h2 id="if-messages-are-marked-as-spam-where-the-message-dies">If messages are marked as spam: where the message dies</h2>
+<p><strong>(a) Operator network filter (never reaches the phone)</strong>
+- All operators run SMS firewalls (<a href="https://www.telerivet.com/blog/pakistan-sms-compliance-pta" rel="noopener" target="_blank">Telerivet</a>). Grey-route, unregistered-sender or P2P-pattern traffic can be dropped silently, or have its sender ID rewritten (Ufone/Telenor numeric replacement, Jazz overwrite of unregistered IDs).
+- The phone and app see <strong>nothing</strong>. The only signal is a missing or failed delivery report at the sender.
+- <strong>Mitigation:</strong> registered route, DLR monitoring, a test SIM on each network including SCOM.</p>
+<p><strong>(b) On-phone spam classification (Google Messages, Samsung Messages, Truecaller)</strong>
+- On Android, the platform first sends <code>SMS_DELIVER</code> to the <strong>default SMS app only</strong>. When that ordered broadcast completes, AOSP re-sends the same intent as <strong><code>SMS_RECEIVED</code> to all registered receivers</strong> holding <code>RECEIVE_SMS</code>. See <code>InboundSmsHandler.SmsBroadcastReceiver.handleAction</code>: <code>if (action.equals(Intents.SMS_DELIVER_ACTION)) { intent.setAction(Intents.SMS_RECEIVED_ACTION); ... }</code> (<a href="https://android.googlesource.com/platform/frameworks/opt/telephony/+/refs/heads/main/src/java/com/android/internal/telephony/InboundSmsHandler.java" rel="noopener" target="_blank">AOSP InboundSmsHandler.java</a>).
+- The docs say <code>SMS_RECEIVED_ACTION</code> "will be delivered to all registered receivers as a notification", except SMS carrying an SMS-Retriever hash (<a href="https://developer.android.com/reference/android/provider/Telephony.Sms.Intents" rel="noopener" target="_blank">Android Telephony.Sms.Intents</a>).
+- The default app's own spam decision (moving the message to "Spam &amp; blocked") is <strong>app logic after delivery</strong>. It does not cancel the system's <code>SMS_RECEIVED</code> broadcast.
+  - Google says its spam protection can "hide them in the 'Spam &amp; blocked' folder" (<a href="https://support.google.com/messages/answer/9327903?hl=en" rel="noopener" target="_blank">Google Messages help</a>).
+  - Truecaller can only filter SMS when it is the default SMS app (<a href="https://truecallercare.freshdesk.com/support/solutions/articles/81000392318-how-to-make-truecaller-your-default-phone-sms-app" rel="noopener" target="_blank">Truecaller support</a>).
+- <strong>Conclusion:</strong> our app still gets the message. The human user may never see it in their inbox, which matters when a teacher on a smartphone is meant to read the lesson text in the inbox.
+- Caveat: OEM-modified telephony stacks (Xiaomi/Oppo/Vivo/Samsung) could differ. That is <strong>unverified</strong>; test on devices.</p>
+<p><strong>(c) Number on the phone's system block list (BlockedNumberContract)</strong>
+- Docs: "Messages, and calls from blocked numbers are discarded by the platform" (<a href="https://developer.android.com/reference/android/provider/BlockedNumberContract" rel="noopener" target="_blank">BlockedNumberContract</a>).
+- AOSP <code>InboundSmsHandler</code> calls <code>BlockChecker.isBlocked(...)</code>, which uses <code>BlockedNumberContract.SystemContract.shouldSystemBlockNumber</code>. Carrier, visual-voicemail and missed-call filters still run first. Then: "Now that all filters have been invoked, drop the message if it is blocked". <code>dropFilteredSms</code> <strong>deletes it permanently</strong> from the raw table, and <code>dispatchSmsDeliveryIntent</code> is never called.
+- So <strong>neither <code>SMS_DELIVER</code> nor <code>SMS_RECEIVED</code> is sent, and our app never sees it</strong> (same AOSP file; <a href="https://source.android.com/docs/core/connect/block-numbers" rel="noopener" target="_blank">AOSP number-blocking doc</a>).
+- Only the system, the default SMS app, the default dialer and carrier apps can read or write that list. Our app cannot un-block itself (BlockedNumberContract docs).
+- Third-party block features (e.g. Truecaller's own list while it is the default app) behave like (b) if they only hide the message. They behave like (c) if they insert into the system provider (<strong>unverified</strong> per app).
+- <strong>Mitigation:</strong> use one stable sender ID or short code, tell users never to block it, and provide an in-app "check you haven't blocked us" screen. The app can call <code>canCurrentUserBlockNumbers</code> but cannot read the list.</p>
+<h2 id="comparison-table-as-of-2026-12-11">Comparison table (as of 2026-12-11)</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th></th>
+<th>Jazz</th>
+<th>Zong</th>
+<th>Ufone (PTML)</th>
+<th>Telenor (in PTML)</th>
+<th>SCOM</th>
+<th>Onic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Share Oct 2026</td>
+<td>36.3%</td>
+<td>26.6%</td>
+<td>36.0% combined</td>
+<td>(within PTML)</td>
+<td>~1%</td>
+<td>tiny; frozen</td>
+</tr>
+<tr>
+<td>2G voice/SMS</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>n/a (Ufone net)</td>
+</tr>
+<tr>
+<td>3G</td>
+<td><strong>Off since 2024-11</strong></td>
+<td>Yes (no sunset found)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>—</td>
+</tr>
+<tr>
+<td>AJK/GB SMS quality, Q2 2026</td>
+<td>4th (one fail)</td>
+<td>2nd</td>
+<td>=3rd</td>
+<td>=3rd</td>
+<td><strong>1st</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Published bulk SMS</td>
+<td>Yes (no detail)</td>
+<td><strong>Yes: SMPP/HTTP, 2-way, Urdu</strong></td>
+<td>Yes (web tool)</td>
+<td>Via GMS (reported)</td>
+<td>Not found</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Published voice broadcast/IVR</td>
+<td>Not found</td>
+<td><strong>Yes: BVM 100k calls/h, IVR, polls, TTS</strong></td>
+<td>CRBT only</td>
+<td>Not found (Khushaal Zamindar IVR precedent)</td>
+<td>Not found</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Sender-ID behaviour</td>
+<td>Unregistered alpha overwritten</td>
+<td>Alpha OK, numeric-only not</td>
+<td>Alpha → numeric</td>
+<td>Alpha → numeric</td>
+<td>Unknown</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Cheapest consumer SMS found</td>
+<td>1,500/wk Rs 34</td>
+<td>500/day/mo Rs 150</td>
+<td>1,200/wk Rs 10+tax</td>
+<td>10,000/mo Rs 60</td>
+<td>5,000/mo Rs 300 (2024)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Edu/agri SMS-voice precedent</td>
+<td><strong>Strong</strong> (literacy SMS, Bakhabar Kissan, NDMA alerts)</td>
+<td>Bakhabar Kissan VAS listing</td>
+<td>Limited</td>
+<td><strong>Strong</strong> (Khushaal Zamindar voice, Kissan Dost Bashir)</td>
+<td>None found</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Risk</td>
+<td>Weaker in GB</td>
+<td>Low</td>
+<td>Merger churn, migrations</td>
+<td>Brand and SIM migration pending</td>
+<td>Coverage limited to AJK/GB</td>
+<td>Legal</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="implications-for-this-project">Implications for this project</h2>
+<ol>
+<li><strong>You need all of them, so use a multi-operator aggregator.</strong> No single operator covers more than ~36%. Remote users split across Jazz (largest 2G base nationally), PTML/Telenor (rural legacy, Balochistan USF sites) and SCOM (GB/AJK). An aggregator with registered routes to <strong>Jazz + Zong + PTML + SCOM</strong> is mandatory. Confirm SCOM (0355) and ex-Telenor (034x) delivery in writing.</li>
+<li><strong>Pilot sequence:</strong>
+   - <strong>Zong first for voice.</strong> BVM is the only published operator product with outbound IVR, polls and 100k calls/hour, and the teacher pays nothing to receive.
+   - <strong>Jazz for SMS scale</strong>, given its government/NDMA precedent.
+   - <strong>SCOM for a GB/AJK pilot site.</strong>
+   - <strong>Defer deep PTML integration until Telenor SIM/billing migration and any e&amp; rebrand settle.</strong> Sender-ID behaviour and A2P partner (GMS) may change mid-pilot.</li>
+<li><strong>Talk to Telenor/PTML's Khushaal Zamindar team.</strong> They have run an Urdu voice advisory service to millions of rural users. That makes them the natural partner for voice lessons, if the service survives the merger.</li>
+<li><strong>Make dial-in free:</strong> use an <strong>0800 toll-free IVR</strong> (free from mobiles since Feb 2026) or a zero-rated 8xxx/9xxx short code (CVAS + SLA per operator). Pushed SMS and calls are already free to receive.</li>
+<li><strong>Private SIM:</strong> testing and small two-way pilots only, kept under 150/day per SIM and spread out. Never broadcast from one.</li>
+<li><strong>Spam risks:</strong> classify lesson traffic as transactional or service with opt-in, include an opt-out, and avoid 21:00–09:00 for anything promotional. On Android, a spam label in the inbox does not hurt the app. A user <strong>blocking</strong> the number kills delivery to the app entirely, so onboarding must explain this.</li>
+<li><strong>Test matrix before scaling:</strong> 1 SIM each on Jazz, Zong, Ufone, Telenor and SCOM. Check delivery rate and latency, sender-ID rewriting, long-SMS (UDH) integrity, Urdu UCS-2, and IVR call completion. Re-test after each PTML migration step.</li>
+</ol>
+<h2 id="open-items-unverified-to-confirm-by-phone-or-quote">Open items (unverified / to confirm by phone or quote)</h2>
+<ul>
+<li>Bulk SMS and voice prices from each operator (all quote-only).</li>
+<li>Whether Zong BVM has Urdu TTS or needs recorded audio.</li>
+<li>The current enforcement level of the 200/15-min rule per operator.</li>
+<li>SCOM business SMS/voice products.</li>
+<li>Post-merger A2P partner and sender-ID policy for PTML.</li>
+<li>Onic court outcome.</li>
+<li>Explicit current operator statements that incoming SMS and calls are free.</li>
+</ul>
+<p class="note">Rendered from <code>findings/09-operators-pakistan.md</code>. Every factual claim links to its source;
+claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>
+</main>
+</div>
+</body>
+</html>

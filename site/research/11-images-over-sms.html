@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11 — Images: can lesson plans and quizzes carry pictures? | Research files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="../index.html">Lesson Plans by SMS</a>
+    <span class="site-meta">Full research file · <code>findings/11-images-over-sms.md</code></span>
+  </div>
+</header>
+<div class="container layout">
+<nav class="toc" aria-label="Research files">
+  <details class="toc-box" open>
+  <summary class="toc-title">Research files</summary>
+  <ol>
+    <li><a href="../index.html">← Back to the explainer</a></li>
+    <li><a href="summary.html">Lesson Plans by SMS: Research Summary</a></li>
+    <li><a href="01-platform-feasibility.html">01 — Platform Feasibility: Can an App Read SMS?</a></li>
+    <li><a href="02-message-format.html">02 — Message format, encoding and &quot;compiler&quot; design</a></li>
+    <li><a href="03-github-setup-draft.html">03: GitHub monorepo setup (draft)</a></li>
+    <li><a href="03-prior-art-github.html">03: Prior art, open-source building blocks, GitHub landscape</a></li>
+    <li><a href="04-gateways-cost-alternatives.html">04 — Sending side, cost, regulation, alternatives and use cases</a></li>
+    <li><a href="06-edu-precedents-evidence.html">06 — Teaching by SMS and phone call: programs and evidence</a></li>
+    <li><a href="07-remote-users-coverage.html">07 — Who and where: remote users and the network in Pakistan</a></li>
+    <li><a href="08-delivery-models-cost.html">08 — Delivery models and economics (educational content, voice/SMS-only areas)</a></li>
+    <li><a href="09-operators-pakistan.html">09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery)</a></li>
+    <li><a href="10-teachers-remote-pakistan.html">10 — The teachers: who they are, their phones, and what works when supporting them remotely</a></li>
+    <li><a href="11-images-over-sms.html" class="active">11 — Images: can lesson plans and quizzes carry pictures?</a></li>
+  </ol>
+  </details>
+</nav>
+<main class="content doc">
+<h1 id="11-images-can-lesson-plans-and-quizzes-carry-pictures">11 — Images: can lesson plans and quizzes carry pictures?</h1>
+<p><em>Researched 2026-12-11. The project is text-only: lesson plans, quizzes, notices and teacher reports. Images are optional,
+if they fit. The byte counts below were worked out for this file, and the estimates are marked as such.</em></p>
+<h2 id="short-answer">Short answer</h2>
+<ul>
+<li><strong>Keypad phones: no.</strong> A keypad phone shows SMS text only. Picture messages (MMS) need mobile-data settings and are not
+  a practical route on 2G keypad phones in Pakistan (<strong>unverified</strong>; not tested).</li>
+<li><strong>Android app: yes, in two ways.</strong>
+  1. <strong>Best: put images in the content that is loaded once.</strong> Pictures, diagrams and the term's lesson plans go onto the
+     phone together, by Bluetooth or memory card at a cluster meeting. SMS then only says "show picture 412". This costs
+     nothing extra per message. A year of content with pictures is about 120 MB, and a 32 GB card holds that many times
+     over (<code>08</code>).
+  2. <strong>Possible: small black-and-white diagrams sent by coded SMS.</strong> A simple line drawing fits in about 2–8 SMS. A photo does not.</li>
+</ul>
+<h2 id="what-fits-in-an-sms">What fits in an SMS</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Carrier</th>
+<th>Bytes per SMS</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coded text SMS in our TA1 format (140 Base64url characters)</td>
+<td>~105 bytes of data</td>
+<td><code>02-message-format.md</code></td>
+</tr>
+<tr>
+<td>Binary data SMS</td>
+<td>140 bytes (134 when joined to others)</td>
+<td><a href="https://en.wikipedia.org/wiki/Concatenated_SMS" rel="noopener" target="_blank">3GPP TS 23.040 via Wikipedia, Concatenated SMS</a>. Delivery on Pakistani networks is <strong>unverified</strong> (<code>01</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="image-sizes-and-cost-rs-380-per-sms">Image sizes and cost (Rs 3.80 per SMS)</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Image</th>
+<th>Approx. size</th>
+<th>SMS needed (TA1)</th>
+<th>Cost</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Picture already loaded on the phone, sent as a number</td>
+<td>2–3 bytes</td>
+<td>part of one SMS</td>
+<td>~Rs 0</td>
+<td><strong>Use this</strong></td>
+</tr>
+<tr>
+<td>Simple 1-bit line drawing, 128×128 (shape, number line, labelled box)</td>
+<td>~200 bytes compressed (worked out here with zlib)</td>
+<td>~2–3</td>
+<td>~Rs 8–11</td>
+<td>Workable</td>
+</tr>
+<tr>
+<td>Busier 1-bit diagram, 128×128</td>
+<td>~500–800 bytes (<strong>estimate</strong>)</td>
+<td>~5–8</td>
+<td>~Rs 19–30</td>
+<td>Occasionally</td>
+</tr>
+<tr>
+<td>Diagram described as drawing commands (lines, circles, text placed at coordinates) and drawn by the app</td>
+<td>~100–300 bytes (<strong>estimate</strong>)</td>
+<td>~1–3</td>
+<td>~Rs 4–11</td>
+<td>Workable, and stays sharp at any size</td>
+</tr>
+<tr>
+<td>Small greyscale photo, ~96×96 (WebP/JPEG)</td>
+<td>~1.5–3 KB (<strong>estimate</strong>)</td>
+<td>~15–30</td>
+<td>~Rs 57–114</td>
+<td>Rarely worth it</td>
+</tr>
+<tr>
+<td>Ordinary photo, ~50 KB</td>
+<td>50 KB</td>
+<td>~477</td>
+<td>~Rs 1,800</td>
+<td>No (<code>08</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>How the 1-bit estimate was made: a 128×128 black-and-white image is 2,048 bytes raw. A test drawing made of a few boxes and
+lines compressed to 196 bytes with zlib level 9. Real diagrams with text labels will be larger, which is why the busier row is an
+estimate.</p>
+<h2 id="design">Design</h2>
+<ul>
+<li>Add a picture type to the format: <code>I</code> for a 1-bit bitmap and <code>V</code> for drawing commands, both inside the same signed,
+  multi-part TA1 message. The app joins the parts as it does now and then draws the picture.</li>
+<li>Keep a <strong>picture library</strong> in the content loaded once (subject icons, common diagrams, maps). A lesson plan or quiz sent by
+  SMS points to pictures by number, so the same picture is never sent twice.</li>
+<li>Send pictures as their own messages, separate from the text, so a missing picture part never holds up a lesson plan.</li>
+<li>On keypad phones, describe the picture in words in the SMS, or tell the teacher which textbook page has it.</li>
+</ul>
+<h2 id="open-questions">Open questions</h2>
+<ul>
+<li>Is MMS still offered and usable on Jazz, Zong, PTML and SCOM keypad phones? (<strong>unverified</strong>)</li>
+<li>What size do real lesson-plan diagrams compress to? Test with 20 diagrams from actual lesson plans.</li>
+</ul>
+<p class="note">Rendered from <code>findings/11-images-over-sms.md</code>. Every factual claim links to its source;
+claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 — Teaching by SMS and phone call: programs and evidence | Research files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="../index.html">Lesson Plans by SMS</a>
+    <span class="site-meta">Full research file · <code>findings/06-edu-precedents-evidence.md</code></span>
+  </div>
+</header>
+<div class="container layout">
+<nav class="toc" aria-label="Research files">
+  <details class="toc-box" open>
+  <summary class="toc-title">Research files</summary>
+  <ol>
+    <li><a href="../index.html">← Back to the explainer</a></li>
+    <li><a href="summary.html">Lesson Plans by SMS: Research Summary</a></li>
+    <li><a href="01-platform-feasibility.html">01 — Platform Feasibility: Can an App Read SMS?</a></li>
+    <li><a href="02-message-format.html">02 — Message format, encoding and &quot;compiler&quot; design</a></li>
+    <li><a href="03-github-setup-draft.html">03: GitHub monorepo setup (draft)</a></li>
+    <li><a href="03-prior-art-github.html">03: Prior art, open-source building blocks, GitHub landscape</a></li>
+    <li><a href="04-gateways-cost-alternatives.html">04 — Sending side, cost, regulation, alternatives and use cases</a></li>
+    <li><a href="06-edu-precedents-evidence.html" class="active">06 — Teaching by SMS and phone call: programs and evidence</a></li>
+    <li><a href="07-remote-users-coverage.html">07 — Who and where: remote users and the network in Pakistan</a></li>
+    <li><a href="08-delivery-models-cost.html">08 — Delivery models and economics (educational content, voice/SMS-only areas)</a></li>
+    <li><a href="09-operators-pakistan.html">09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery)</a></li>
+    <li><a href="10-teachers-remote-pakistan.html">10 — The teachers: who they are, their phones, and what works when supporting them remotely</a></li>
+    <li><a href="11-images-over-sms.html">11 — Images: can lesson plans and quizzes carry pictures?</a></li>
+  </ol>
+  </details>
+</nav>
+<main class="content doc">
+<h1 id="06-teaching-by-sms-and-phone-call-programs-and-evidence">06 — Teaching by SMS and phone call: programs and evidence</h1>
+<blockquote>
+<p><strong>Scope update (2026-12-11):</strong> the users are <strong>teachers</strong> in remote Pakistan, sending is domestic (from inside Pakistan to Pakistani numbers), and the content is <strong>text only</strong>: lesson plans, quizzes, notices and teacher reports, with optional small pictures. Voice, IVR and calls are <strong>out of scope</strong>. This file was researched before those decisions. Its per-learner SMS costs apply per teacher, and its voice material is kept for reference only. See <code>reports/SUMMARY.md</code>.</p>
+</blockquote>
+<p>Research date: 2026-12-11. This file covers what has been tried for teaching over SMS, voice calls and IVR, and whether it worked. It does not repeat the gateway and price material in <code>04-gateways-cost-alternatives.md</code>.</p>
+<p>Effect sizes are in standard deviations (SD). As a rough guide, 0.1 SD is small but real, 0.2–0.3 SD is good for an education program, and 0.5 SD or more is unusually large. "LAYS" means learning-adjusted years of schooling, a World Bank cost-effectiveness measure. Costs are in USD as reported, for the year of each study. Anything marked <strong>unverified</strong> comes from one low-authority source, from the organisation's own claims, or is my inference.</p>
+<h2 id="summary">Summary</h2>
+<ol>
+<li><strong>Live phone calls plus SMS work. SMS on its own mostly does not.</strong> The strongest evidence is a set of six randomised trials: Botswana, then India, Kenya, Nepal, the Philippines and Uganda (published in <em>Nature</em>, Sept 2026). A weekly 15–20 minute call from a tutor, plus a weekly SMS of practice problems pitched at the child's level, raised maths by <strong>0.32 SD on average</strong> for about <strong>US$11 per child</strong>. That ranks in the top 10 of about 150 education programs for cost-effectiveness. SMS alone gave <strong>0.08 SD</strong> on average and was significant in only 2 of 4 countries.</li>
+<li><strong>Pitching the content at the child's actual level ("Teaching at the Right Level", TaRL) matters.</strong> Targeted content worked and untargeted content did not. Programs also got better as tutors' targeting improved over successive trials.</li>
+<li><strong>Pakistan has three strong, directly relevant results.</strong>
+   - <strong>IVR plus tutor calls in Karachi:</strong> +0.49 SD maths and +0.18 SD English. IVR audio lessons on their own were used by only 17% of students.
+   - <strong>SMS and voice messages to parents in Punjab (SMS GIRL):</strong> girls' re-enrolment rose by about 6 percentage points, with roughly +0.2 SD in Urdu and maths.
+   - <strong>The 2009 Mobilink–UNESCO SMS adult literacy pilot:</strong> encouraging, but not a rigorous evaluation.</li>
+<li><strong>Audio and voice reach low-literacy homes, and the effect can be large.</strong> Dial-in IVR lessons for parent and child in Bangladesh: <strong>+0.60 SD</strong> for about US$15–28 per child. Gains were biggest where caregivers had little education.</li>
+<li><strong>Who to target:</strong> for young children, the <strong>caregiver</strong> (the parent sits with the child on the call or reads the SMS aloud). For adults, the <strong>learner directly</strong>, with phones as a practice tool alongside a class (Niger: +0.2 SD). In Pakistani homes the phone is usually held by the <strong>father</strong>, and many mothers never see the messages.</li>
+<li><strong>Pitfalls seen in Pakistan:</strong>
+   - Messages from 4-digit short codes get ignored as promotional.
+   - Using a different number for the SMS sender and the IVR line confuses people.
+   - Uptake of self-service content is very low without a human touch.
+   - Use of TV and app learning faded within months.</li>
+</ol>
+<h2 id="1-rigorous-evidence-phone-call-tutoring-plus-sms-low-tech-tarl">1. Rigorous evidence: phone-call tutoring plus SMS ("low-tech" TaRL)</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Study</th>
+<th>Where / who</th>
+<th>What was delivered</th>
+<th>Result</th>
+<th>Cost</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Angrist, Bergman, Matsheng (Young 1ove), 2020</td>
+<td>Botswana, ~4,500 households, grades 3–5, COVID closures</td>
+<td>Arm A: weekly SMS "problems of the week". Arm B: the same SMS plus a weekly <strong>15–20 min call</strong>, with parent and child both on the call</td>
+<td>SMS + call: <strong>+0.12 SD</strong> operations, innumeracy <strong>down 31%</strong>. <strong>SMS only: no effect on learning.</strong> Targeted (level-matched) add-on about +0.1 SD; untargeted, none</td>
+<td><strong>$5/child</strong> SMS only; <strong>$19/child</strong> SMS + call. 0.63–0.89 SD per $100</td>
+<td><a href="https://www.povertyactionlab.org/evaluation/limiting-learning-loss-using-phone-based-programming-during-covid-19-botswana?lang=en" rel="noopener" target="_blank">J-PAL</a>, <a href="https://docs.iza.org/dp14009.pdf" rel="noopener" target="_blank">IZA DP 14009</a></td>
+</tr>
+<tr>
+<td>Angrist et al., "Mobile education builds resilience during shocks in five countries", <em>Nature</em> 657, 17 Sept 2026</td>
+<td>India, Kenya, Nepal, Philippines, Uganda. 16,936 households, grades 1–5, 2020–22. Run by NGOs and governments</td>
+<td>Phone-call tutorial + SMS (all five countries); SMS-only arm (four countries). <strong>8 weeks</strong> (Kenya 8–12)</td>
+<td>Pooled <strong>+0.321 SD</strong> for call + SMS, against <strong>+0.078 SD for SMS only</strong>. SMS-only effects were significant only in Uganda and the Philippines, the longest closures. Uganda: +1.19 operation levels; children who could divide went from 10% to 48%</td>
+<td><strong>~$11/child</strong>; <strong>3.6 LAYS per $100</strong>, top 10 of ~150 programs. SMS only, "when effective": 41.1 LAYS/$100</td>
+<td><a href="https://poverty-action.org/sites/default/files/2026-10/s41586-026-10990-x.pdf" rel="noopener" target="_blank">Nature PDF via IPA</a>, <a href="https://www.bsg.ox.ac.uk/news/type-mobile-phone-tutoring-can-maintain-learning-during-crises-finds-large-multi-country-study" rel="noopener" target="_blank">Oxford BSG news</a></td>
+</tr>
+<tr>
+<td>Same paper: government vs NGO delivery</td>
+<td>Nepal and Philippines</td>
+<td>The same calls made by government teachers or by NGO staff</td>
+<td>Government teachers <strong>+0.40</strong> levels, NGO <strong>+0.30</strong>; difference not significant</td>
+<td>—</td>
+<td><a href="https://poverty-action.org/sites/default/files/2026-10/s41586-026-10990-x.pdf" rel="noopener" target="_blank">Nature PDF</a></td>
+</tr>
+<tr>
+<td>Crawfurd et al. (Rising Academies), <em>J. Dev. Econ.</em> 2023</td>
+<td>Sierra Leone, 4,399 pupils, 25 government schools</td>
+<td>SMS reminders vs SMS + live tutoring calls, alongside radio lessons</td>
+<td><strong>No effect</strong> on maths or language scores. Engagement rose. One in three children receiving calls did not listen to the radio at all</td>
+<td>—</td>
+<td><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10198741/" rel="noopener" target="_blank">PMC</a>, <a href="https://www.cgdev.org/blog/tech-plus-teachers-one-on-one-phone-tutorials-didnt-help-kids-learn-better-during-school-closures" rel="noopener" target="_blank">CGD blog</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Details from the <em>Nature</em> paper that matter for design:</strong></p>
+<ul>
+<li><strong>Who benefited:</strong> effects were broadly even across baseline level and gender. They were larger where the caregiver had primary education or less, so "even in low-literacy contexts, parents can be effective conduits".</li>
+<li><strong>Fidelity improved over time:</strong> tutors' targeting accuracy rose across trials to 81.5% in Uganda, and effects rose with it.</li>
+<li><strong>Effect on teachers:</strong> government teachers who made the calls became 9.3 points more likely to target their feedback to each child's level.</li>
+<li><strong>Testing by phone:</strong> learning was measured with ASER-style tests over the phone, with a 2-minute cap per item.</li>
+<li><strong>Sierra Leone's null result:</strong> it shows that the model is not automatic. The call has to carry a level-matched lesson, not just check in.</li>
+</ul>
+<h2 id="2-rigorous-evidence-ivr-and-audio-over-a-basic-phone">2. Rigorous evidence: IVR and audio over a basic phone</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Study</th>
+<th>Where / who</th>
+<th>Format</th>
+<th>Result</th>
+<th>Cost</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wang, Vlassopoulos, Islam, Hassan, <em>JPE Micro</em> 2024</td>
+<td>Bangladesh, 1,763 primary children, 90 villages, 2021</td>
+<td><strong>60 audio lessons of 16–18 min over 15 weeks</strong>. The parent dials a free number and listens with the child at any time</td>
+<td><strong>+0.60 SD</strong> literacy and numeracy. More parent time on homeschooling. Biggest gains for weaker students and less-educated caregivers</td>
+<td>$15.3/student (~$1 per week) per the authors' slides; $27.5 in another version (discrepancy unresolved)</td>
+<td><a href="https://eprints.soton.ac.uk/487621/" rel="noopener" target="_blank">Soton eprint</a>, <a href="https://thedocs.worldbank.org/en/doc/24e9d8b96858e6e947d34a0c81f4bc6a-0310022023/related/Hashibul-Hassan-IVR-based-Education-WB-BRAC.pdf" rel="noopener" target="_blank">WB slides</a>, <a href="https://docs.edtechhub.org/lib/FE3VBQQW/download/FWEPGNS3" rel="noopener" target="_blank">EdTech Hub copy</a></td>
+</tr>
+<tr>
+<td>Glewwe et al. (Aga Khan Univ. IED partner), 2025</td>
+<td><strong>Karachi, Pakistan</strong>, 5 districts, 225 schools, grades 9–10, Jan–May 2024 (plus a Nepal arm)</td>
+<td>~1,440 min of pre-recorded remedial maths and English on IVR over 24 weeks. T1: IVR only. T2: IVR plus a tutor call every two weeks</td>
+<td>Uptake (listened to at least 1 lesson): <strong>T1 17.1%, T2 39.5%</strong>. Learning: T1 not significant. <strong>T2: +0.49 SD maths, +0.18 SD English.</strong> Nepal: no effect</td>
+<td>Not reported</td>
+<td><a href="https://iariw.org/wp-content/uploads/2025/09/Glewwe-Hanoi.pdf" rel="noopener" target="_blank">IARIW paper</a>, <a href="https://www.worldbank.org/en/programs/sief-trust-fund/brief/delivering-remote-learning-in-developing-countries-using-a-low-tech-solution-nepal-and-pakistan" rel="noopener" target="_blank">WB brief</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Problems the Karachi team reported</strong> (<a href="https://iariw.org/wp-content/uploads/2025/09/Glewwe-Hanoi.pdf" rel="noopener" target="_blank">IARIW paper</a>):</p>
+<ul>
+<li>Students ignored confirmation SMS "as four-digit number messages are commonly perceived as promotional".</li>
+<li>The SMS sender number differed from the IVR dial-in number, which caused confusion.</li>
+<li>Staff had to phone students in person to explain the system.</li>
+<li>Some students did the paper resource packs with tutors or family and never used the IVR at all.</li>
+</ul>
+<h2 id="3-rigorous-evidence-sms-and-calls-to-parents-and-communities">3. Rigorous evidence: SMS and calls to parents and communities</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Study</th>
+<th>Where / who</th>
+<th>Format</th>
+<th>Result</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SMS GIRL</strong> (World Bank with Punjab School Education Dept and PITB). Working Paper 11286, "Nudging at Scale"</td>
+<td><strong>Punjab, Pakistan.</strong> 5,362 Grade-6 girls in 6 districts (Attock, Faisalabad, Lahore, Muzaffargarh, Rahim Yar Khan, Sargodha). 2020–21</td>
+<td><strong>3–4 messages a week</strong> to the household phone, in three text types: <strong>FACT</strong> (returns to schooling), <strong>ACTION</strong> (home learning activities) and <strong>TALKING POINTS</strong>, plus <strong>voice messages by a celebrity</strong></td>
+<td>Re-enrolment <strong>+6.0 pp</strong> about 3 months after the program ended. Learning about <strong>+0.2 SD Urdu and +0.2 SD maths</strong> (an earlier deck shows 0.26 Urdu and 0.16 maths). Larger effects for girls at high risk of dropping out</td>
+<td><a href="https://reproducibility.worldbank.org/metadata/export/425/json" rel="noopener" target="_blank">WB reproducibility record</a>, <a href="https://ideas.repec.org/p/wbk/wbrwps/11286.html" rel="noopener" target="_blank">IDEAS</a>, <a href="https://thedocs.worldbank.org/en/doc/1502894fceef79f496042189cb2b1946-0090052023/original/5-Pakistan-SMS-GIRL-SIEF-Impact.pdf" rel="noopener" target="_blank">SIEF slides, Feb 2023</a></td>
+</tr>
+<tr>
+<td>Dee and Asim, School Council Mobilization</td>
+<td>Punjab, Pakistan, 5 districts</td>
+<td>Call centre made a <strong>~6-minute monthly call</strong> to each school council member for 17 months</td>
+<td>Elementary enrolment <strong>+5.7%</strong> (girls' schools +12.4%). Teacher attendance about +2%. About <strong>$50 per school</strong></td>
+<td><a href="https://news.stanford.edu/2016/12/15/six-minute-cellphone-call-improves-student-enrollment-teacher-attendance-pakistan-stanford-study-finds/" rel="noopener" target="_blank">Stanford</a>, <a href="https://nber.org/system/files/working_papers/w22764/w22764.pdf" rel="noopener" target="_blank">NBER w22764</a></td>
+</tr>
+<tr>
+<td>Asim and Riaz, community engagement</td>
+<td>Rural Sindh, village-randomised</td>
+<td>Four ways to link communities, parents, school committees and head teachers</td>
+<td>The <strong>text-messaging platforms were the most effective</strong> arm for school functioning and teacher availability</td>
+<td><a href="https://www.worldbank.org/en/programs/sief-trust-fund/brief/community-engagement-for-school-committees-in-pakistan" rel="noopener" target="_blank">WB SIEF brief</a></td>
+</tr>
+<tr>
+<td>York, Loeb, Doss, READY4K!</td>
+<td>USA, parents of preschoolers</td>
+<td>8 months of <strong>3 texts a week</strong>: a fact, a tip, and a growth message</td>
+<td>Child early literacy about <strong>+0.11 SD</strong>. Parent home-literacy activity +0.22–0.34 SD</td>
+<td><a href="https://www.nber.org/papers/w20659.pdf" rel="noopener" target="_blank">NBER w20659</a>, <a href="https://cepa.stanford.edu/sites/default/files/One%20Step%20CEPA%20Working%20Paper%206%201%2017.pdf" rel="noopener" target="_blank">CEPA</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What the SMS GIRL qualitative work found</strong> (<a href="https://thedocs.worldbank.org/en/doc/1502894fceef79f496042189cb2b1946-0090052023/original/5-Pakistan-SMS-GIRL-SIEF-Impact.pdf" rel="noopener" target="_blank">SIEF slides</a>). These points are directly relevant to who actually receives the messages:</p>
+<ul>
+<li>Phones are held by <strong>male members, mostly fathers</strong>. Most mothers had not heard of the messages.</li>
+<li>Fathers who could not read well asked their <strong>daughters to read the messages aloud</strong> and do the activities.</li>
+<li><strong>74%</strong> of respondents could read a whole Urdu text. 87% of households owned a phone, 29% a smartphone, and 17% had internet on a phone.</li>
+<li><strong>Local mosques</strong> were the main source of information about school closures.</li>
+<li>Messages did not reverse re-enrolment decisions, but they told families that the government cared about girls' education.</li>
+</ul>
+<h2 id="4-adult-literacy-by-mobile-phone">4. Adult literacy by mobile phone</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Program</th>
+<th>Where</th>
+<th>Design</th>
+<th>Result</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project ABC (Aker and Ksoll; Catholic Relief Services)</td>
+<td>Niger, ~5,600 adults in 113 villages</td>
+<td>A normal adult literacy class, plus simple phones and lessons on using them, so learners practised by SMS</td>
+<td>Writing and maths <strong>+0.19–0.26 SD</strong> in the short term. Seven months later the <strong>maths gains held but the writing gains faded</strong>. The main mechanism was motivation and practice</td>
+<td><a href="https://www.cgdev.org/sites/default/files/1424423_file_Aker_Mobile_Phone_Literacy_FINAL.pdf" rel="noopener" target="_blank">CGD WP 223</a>, <a href="https://www.povertyactionlab.org/sites/default/files/publications/Can-ABC-Lead-to-Sustained-123_Aker-Ksoll_May2018.pdf" rel="noopener" target="_blank">Aker and Ksoll 2018</a></td>
+</tr>
+<tr>
+<td><strong>Mobilink (Jazz) + UNESCO + Bunyad m-Literacy, 2009+</strong></td>
+<td><strong>Punjab, Pakistan</strong> (Lahore, Sialkot, Hafizabad). Pilot: 250 adolescent girls, 5 months</td>
+<td>Daily Urdu SMS that learners had to reply to, plus 10 teachers at centres</td>
+<td>Share graded "C" fell from <strong>57% to 11%</strong>, and more than 60% earned an "A" (partner-reported, no control group). About <strong>$57 per learner</strong> (UNESCO). Phase 2: 1,250 learners. Later claims of 4,000 to 10,000+ women are <strong>unverified</strong>. Won a GSMA Global Mobile Award in 2013</td>
+<td><a href="https://propakistani.pk/2010/03/25/mobilink-unesco-driving-female-literacy-through-connectivity/" rel="noopener" target="_blank">ProPakistani 2010</a>, <a href="https://webarchive.unesco.org/web/20151215204821/http://www.unesco.org.pk/education/documents/Project%20Brief%20Paper_ICT.pdf" rel="noopener" target="_blank">UNESCO brief</a>, <a href="https://www.dawn.com/news/amp/1012999" rel="noopener" target="_blank">Dawn 2013</a></td>
+</tr>
+<tr>
+<td>Ustad Mobile</td>
+<td>Afghanistan (Dari and Pashto)</td>
+<td>An offline app for feature phones, used in women's literacy classes and by army and police recruits</td>
+<td>Pilot with 200 female police officers; "signs of improved literacy" (no rigorous evaluation found). About $80k in US aid</td>
+<td><a href="https://blogs.worldbank.org/edutech/model-educational-technology-development-afghanistan" rel="noopener" target="_blank">World Bank blog</a>, <a href="https://phys.org/news/2012-11-afghan-women-literacy-mobile.pdf" rel="noopener" target="_blank">phys.org 2012</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Pattern: in both Niger and Punjab the phone <strong>supplemented a human-run class</strong>. Neither was SMS-only self-study.</p>
+<h2 id="5-other-pakistan-programs-reach-little-or-no-outcome-data">5. Other Pakistan programs (reach, little or no outcome data)</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Program</th>
+<th>Channel</th>
+<th>What is known</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Taleem Ghar (Punjab, April 2020) and federal TeleSchool</td>
+<td>TV, app, web</td>
+<td>App: 72k–80k downloads in 6 months; TV on 95%+ of Punjab cable operators. About 2 in 5 people were aware of TeleSchool and 1 in 3 had ever used it. <strong>Use had fallen by Sept 2020</strong> (Ipsos). Only about 10% of TV-owning households in the SMS GIRL sample knew of the programs. <strong>No IVR or SMS learning evaluation found</strong></td>
+<td><a href="https://www.worldbank.org/en/news/feature/2021/05/19/pakistan-turns-to-education-tv" rel="noopener" target="_blank">World Bank feature 2021</a>, <a href="https://openknowledge.worldbank.org/bitstreams/5b7ea48c-694b-51c7-ace8-a6d7916de559/download" rel="noopener" target="_blank">WB/OKR brief</a></td>
+</tr>
+<tr>
+<td>Radio</td>
+<td>Radio</td>
+<td>EdTech Hub expected <strong>limited reach</strong> because few households own radios</td>
+<td><a href="https://zenodo.org/records/3885606/files/HDR017%20Pakistan%20Topic%20Brief_%20Providing%20Distance%20Learning%20to%20Hard-to-reach%20Children%20in%20Urban%20Slums%20and%20Remote%20Areas%20(DOI_%2010.5281_zenodo.3885606).pdf" rel="noopener" target="_blank">EdTech Hub/Zenodo</a></td>
+</tr>
+<tr>
+<td>UNICEF + Viamo (Aug 2020)</td>
+<td>IVR survey</td>
+<td>8,553 IVR responses from 63 districts. This was a survey, not teaching, but it shows IVR reaches nationally</td>
+<td><a href="https://unicef.org/pakistan/reports/brief-learning-continuity-amidst-covid-19-school-closures-pakistan" rel="noopener" target="_blank">UNICEF Pakistan brief</a></td>
+</tr>
+<tr>
+<td>Operator English-learning VAS</td>
+<td>SMS / voice</td>
+<td>Ufone and British Council UEnglish (daily SMS quiz, Rs 0.20/SMS), Telenor and British Council Jobseekers, Warid Language Learner (2014), Zong Busuu (Rs 5/day). <strong>Current status and subscriber numbers unverified</strong></td>
+<td><a href="https://www.britishcouncil.pk/uenglish-interactive-english-learning-sms-service" rel="noopener" target="_blank">British Council UEnglish</a>, <a href="https://zong.com.pk/vas/zong-busuu-service" rel="noopener" target="_blank">Zong</a>, <a href="https://propakistani.pk/2014/03/07/warid-introduces-language-learner/" rel="noopener" target="_blank">ProPakistani 2014</a></td>
+</tr>
+<tr>
+<td>Rawalpindi college SMS vocab quiz (2011)</td>
+<td>SMS</td>
+<td>About 150 students got a daily multiple-choice question and an automatic reply with the right answer in a sentence. No learning results</td>
+<td><a href="https://blogs.worldbank.org/en/education/sms-education-pakistan" rel="noopener" target="_blank">World Bank blog</a></td>
+</tr>
+<tr>
+<td>BISP Waseela-e-Taleem</td>
+<td>Cash transfer; attendance logged on tablets</td>
+<td>Rs 750 a quarter for 70% attendance. Enrolment 81% vs 60% (OPM). <strong>No SMS teaching component found</strong></td>
+<td><a href="https://www.opml.co.uk/sites/default/files/migrated_bolt_files/bisp-evaluation-wet-cash-transfer.pdf" rel="noopener" target="_blank">OPM evaluation</a></td>
+</tr>
+<tr>
+<td>Taleemabad / Rumi</td>
+<td>TV, app, WhatsApp</td>
+<td>TV cartoons in the COVID period; reach of "9M+" is self-reported (<strong>unverified</strong>). Rumi is a WhatsApp AI teacher companion (launched Jan 2026), so it needs a smartphone and data, and is not an SMS or voice precedent</td>
+<td><a href="https://solve.mit.edu/solutions/42284" rel="noopener" target="_blank">MIT Solve</a>, <a href="https://edtechhub.org/?p=68234" rel="noopener" target="_blank">EdTech Hub</a></td>
+</tr>
+<tr>
+<td>ITA, TCF</td>
+<td>Learning packs, community tutoring</td>
+<td>Named as civil-society responders in COVID. <strong>No SMS or IVR program with published outcomes found</strong></td>
+<td><a href="https://thedocs.worldbank.org/en/doc/1502894fceef79f496042189cb2b1946-0090052023/original/5-Pakistan-SMS-GIRL-SIEF-Impact.pdf" rel="noopener" target="_blank">SIEF slides</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-other-lmic-platforms-reach-is-usually-self-reported">6. Other LMIC platforms (reach is usually self-reported)</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Platform</th>
+<th>Channel</th>
+<th>Reach</th>
+<th>Evidence</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eneza Education / Shupavu291 (Kenya, with Safaricom)</td>
+<td>SMS and USSD (*291#), quizzes, ask-a-teacher</td>
+<td>572k users by 2016. Later claims of 2.1M and "6M+ since 2013" are <strong>unverified</strong>. 99% of users on SMS (2018). Price was KSh 10/week, made free in 2020</td>
+<td>Company-reported "+23% after 9 months" (<strong>unverified</strong>). Côte d'Ivoire: 61% of surveyed users on feature phones</td>
+<td><a href="https://www.capitalfm.co.ke/business/2016/03/safaricom-eneza-launch-revolutionary-education-product" rel="noopener" target="_blank">Capital FM 2016</a>, <a href="https://www.gsma.com/mobilefordevelopment/wp-content/uploads/2021/02/GSMA_Eneza-Snapshot_4pg_FA_ACCESSIBLE.pdf" rel="noopener" target="_blank">GSMA</a>, <a href="https://www.safaricom.co.ke/media-center-landing/press-releases/safaricom-education-content-providers-partner-to-enable-free-access-to-digital-learning" rel="noopener" target="_blank">Safaricom</a></td>
+</tr>
+<tr>
+<td>M-Shule (Kenya, inside Tusome)</td>
+<td>Adaptive SMS literacy</td>
+<td>—</td>
+<td>Peer-reviewed (BJET 2024/25): significant ASER literacy gain of <strong>0.181 LAYS per learner</strong>. Engagement differed by gender and location</td>
+<td><a href="https://www.repository.cam.ac.uk/handle/1810/375827" rel="noopener" target="_blank">Cambridge repository</a>, <a href="https://eprints.lancs.ac.uk/id/eprint/225442" rel="noopener" target="_blank">Lancaster</a></td>
+</tr>
+<tr>
+<td>ElimuLeo (PxD, Kenya)</td>
+<td>Adaptive SMS maths</td>
+<td>11,352 households in 2 RCTs</td>
+<td>About 40% of invited households opted in. Gains in maths, attendance and progression <strong>only in households without electricity</strong>. Reminders raised use</td>
+<td><a href="https://poverty-action.org/impact-sms-based-adaptive-math-learning-tool-educational-outcomes-kenya" rel="noopener" target="_blank">IPA</a></td>
+</tr>
+<tr>
+<td>Viamo 3-2-1</td>
+<td>Free IVR menu ("Education? Press 4")</td>
+<td>~10% of an operator's subscribers; 8M unique users in 2018 (self-reported)</td>
+<td>RCT on health knowledge (Uganda): positive. <strong>No education-specific evaluation found.</strong> Viamo only distributes; partners make the content</td>
+<td><a href="https://solve.mit.edu/solutions/14851" rel="noopener" target="_blank">MIT Solve</a>, <a href="https://poverty-action.org/sites/default/files/2024-12/Final%20Version%20One-pager%20Uganda%20Viamo%20IVR%20Results%20Summary.pdf" rel="noopener" target="_blank">IPA Uganda</a></td>
+</tr>
+<tr>
+<td>Worldreader</td>
+<td>Feature-phone and KaiOS e-reading</td>
+<td>About 500k monthly readers in 2013, falling to about 200k in 2014; later 1M on KaiOS (date unclear)</td>
+<td>No learning RCT found</td>
+<td><a href="https://www.worldreader.org/?p=41707" rel="noopener" target="_blank">Worldreader</a>, <a href="https://www.worldreader.org/?p=4951" rel="noopener" target="_blank">KaiOS milestone</a></td>
+</tr>
+<tr>
+<td>UNICEF Internet of Good Things</td>
+<td>Zero-rated mobile web</td>
+<td>35–60+ countries</td>
+<td>Needs a data-capable phone, so it <strong>does not fit</strong> a voice/SMS-only setting</td>
+<td><a href="https://www.unicef.org/innovation/IoGT" rel="noopener" target="_blank">UNICEF IoGT</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7-what-content-formats-work-over-sms-and-voice">7. What content formats work over SMS and voice</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Format</th>
+<th>Evidence</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Weekly "problem of the week" SMS plus a 15–20 min tutor call</strong></td>
+<td>Strongest (6 RCTs, 0.12–0.32+ SD)</td>
+<td>The call is the active ingredient. The SMS sets up the practice</td>
+</tr>
+<tr>
+<td><strong>Level-matched (TaRL) content</strong></td>
+<td>Botswana add-on: targeted +0.1 SD, untargeted none. Effects in <em>Nature</em> rose as targeting improved</td>
+<td>Needs a quick placement test (can be done by phone, ASER-style)</td>
+</tr>
+<tr>
+<td><strong>Dial-in IVR audio lessons, 16–18 min, ~4 a week, parent and child together</strong></td>
+<td>Bangladesh +0.60 SD</td>
+<td>Works for low-literacy homes. Self-service uptake is the risk (Karachi T1: 17%)</td>
+</tr>
+<tr>
+<td><strong>IVR plus a tutor call every two weeks</strong></td>
+<td>Karachi +0.49 SD maths</td>
+<td>Adding a human more than doubled uptake (17% to 40%)</td>
+</tr>
+<tr>
+<td><strong>Parent nudges, 3–4 a week (fact / action / talking point), with celebrity voice</strong></td>
+<td>SMS GIRL (Punjab) and READY4K, about 0.1–0.2 SD</td>
+<td>Cheap. Reaches the phone holder (the father), who often relays to the child</td>
+</tr>
+<tr>
+<td><strong>Daily Urdu literacy SMS with a required reply, plus a class</strong></td>
+<td>Mobilink–UNESCO (no control group), Niger (RCT)</td>
+<td>Gains from writing practice can fade. Numeracy gains lasted longer</td>
+</tr>
+<tr>
+<td><strong>Adaptive SMS quizzes</strong></td>
+<td>M-Shule, ElimuLeo: positive</td>
+<td>Benefits concentrated in the most deprived homes. Opt-in about 40%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Engagement and dropout patterns:</strong></p>
+<ul>
+<li>Use is highest when there is no alternative: during closures, and in homes without electricity (ElimuLeo, <em>Nature</em> paper).</li>
+<li>Self-service content (TV apps, IVR-only lines) <strong>decays within months</strong> (Taleem Ghar; Karachi T1).</li>
+<li>Reminders and human calls keep people engaged (ElimuLeo; Karachi T2).</li>
+<li>All the strong programs were <strong>short: 8–15 weeks</strong>. There is no rigorous evidence on year-long SMS-only engagement (<strong>unverified</strong> gap).</li>
+</ul>
+<h2 id="8-implications-for-this-project">8. Implications for this project</h2>
+<ol>
+<li><strong>Best-supported design: a "phone TaRL" loop.</strong> Run a short phone placement test, send 1–2 SMS a week of level-matched problems (readable as plain Urdu or Roman Urdu on a keypad phone), and add a <strong>weekly 15–20 min live call</strong> or a recorded <strong>IVR lesson with a periodic human call</strong>. Expect about 0.3 SD for about $11–19 per child over 8 weeks, on the evidence from Botswana and the five countries.</li>
+<li><strong>Target user: the caregiver and child pair</strong> for primary-age numeracy and literacy. Design for the <strong>father as phone holder</strong> and the <strong>child or sibling as reader</strong>. Use voice so that low-literacy mothers can take part. For adult learners, pair SMS practice with a local class or facilitator, as in Niger and Mobilink–UNESCO. For teachers, the <em>Nature</em> paper shows government teachers can make the calls effectively, so teachers can be the <strong>tutors</strong> rather than the end users.</li>
+<li><strong>SMS alone is a weak bet for learning gains.</strong> Use it for practice problems, reminders, nudges and parent prompts, not as the main teaching channel. The "structured SMS compiled in an app" idea (files 01–02) does not reach keypad phones anyway. For this audience, <strong>IVR and voice calls deserve as much weight as SMS</strong>.</li>
+<li><strong>Pitfalls to design out:</strong>
+   - Unknown 4-digit senders look like spam, so introduce the number in person, through the school or the mosque, and use <strong>one number for both SMS and IVR</strong>.
+   - Uptake without a human is about 17%, so budget for calls.
+   - Interest fades after the first months, so run short cycles of 8–15 weeks with re-placement.
+   - Mothers may never see the messages.
+   - Content not matched to the child's level is wasted.
+   - Writing gains fade without continued practice.
+   - Measure learning with a phone-based ASER-style test and a control group from day one. The Sierra Leone null result shows that success is not automatic.</li>
+<li><strong>Open questions (unverified):</strong>
+   - Pakistan-specific cost per child for IVR minutes (see the file 04 prices for SMS).
+   - Whether operators will zero-rate an education IVR line, as Viamo 3-2-1 and Safaricom–Eneza did.
+   - Whether results hold outside school-closure emergencies. The <em>Nature</em> authors argue they likely do, but the evidence comes from closure periods.</li>
+</ol>
+<p class="note">Rendered from <code>findings/06-edu-precedents-evidence.md</code>. Every factual claim links to its source;
+claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson Plans by SMS: Research Summary | Research files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="../index.html">Lesson Plans by SMS</a>
+    <span class="site-meta">Full research file · <code>reports/SUMMARY.md</code></span>
+  </div>
+</header>
+<div class="container layout">
+<nav class="toc" aria-label="Research files">
+  <details class="toc-box" open>
+  <summary class="toc-title">Research files</summary>
+  <ol>
+    <li><a href="../index.html">← Back to the explainer</a></li>
+    <li><a href="summary.html" class="active">Lesson Plans by SMS: Research Summary</a></li>
+    <li><a href="01-platform-feasibility.html">01 — Platform Feasibility: Can an App Read SMS?</a></li>
+    <li><a href="02-message-format.html">02 — Message format, encoding and &quot;compiler&quot; design</a></li>
+    <li><a href="03-github-setup-draft.html">03: GitHub monorepo setup (draft)</a></li>
+    <li><a href="03-prior-art-github.html">03: Prior art, open-source building blocks, GitHub landscape</a></li>
+    <li><a href="04-gateways-cost-alternatives.html">04 — Sending side, cost, regulation, alternatives and use cases</a></li>
+    <li><a href="06-edu-precedents-evidence.html">06 — Teaching by SMS and phone call: programs and evidence</a></li>
+    <li><a href="07-remote-users-coverage.html">07 — Who and where: remote users and the network in Pakistan</a></li>
+    <li><a href="08-delivery-models-cost.html">08 — Delivery models and economics (educational content, voice/SMS-only areas)</a></li>
+    <li><a href="09-operators-pakistan.html">09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery)</a></li>
+    <li><a href="10-teachers-remote-pakistan.html">10 — The teachers: who they are, their phones, and what works when supporting them remotely</a></li>
+    <li><a href="11-images-over-sms.html">11 — Images: can lesson plans and quizzes carry pictures?</a></li>
+  </ol>
+  </details>
+</nav>
+<main class="content doc">
+<h1 id="lesson-plans-by-sms-research-summary">Lesson Plans by SMS: Research Summary</h1>
+<p><em>Updated 2026-12-12. This summary draws on the files in <code>findings/</code>, which hold the sources and details. Prices and policies are as of this date.</em></p>
+<h2 id="the-goal">The goal</h2>
+<p>Get <strong>lesson plans, quizzes and notices to teachers in remote parts of Pakistan</strong> where there is a phone signal
+but no mobile internet. Everything is <strong>text</strong>, with small pictures where they fit, and it is sent <strong>from inside
+Pakistan to Pakistani numbers</strong>. At the centre is the original idea: an Android app that watches incoming SMS,
+picks out coded messages and puts the parts back together ("compiles" them) into lesson plans, quizzes and
+results. Teachers with keypad phones get readable Urdu SMS. Voice and calls are out of scope.</p>
+<h2 id="verdict">Verdict</h2>
+<p><strong>Doable with text alone.</strong> Teachers read Urdu, so SMS works for them even on keypad phones.</p>
+<ul>
+<li><strong>The app suits teachers with Android phones.</strong> Install it directly (APK file or device management); Google
+  Play doesn't allow apps to read SMS, and iPhones can't do it at all (<code>01</code>). The cheapest way to run it is to load the term's lesson plans,
+  quizzes and pictures once, then send only short codes and updates by SMS: about <strong>Rs 30 per teacher a month</strong>.
+  Sending a full lesson plan as Urdu SMS costs about <strong>Rs 380</strong> (<code>08</code>).</li>
+<li><strong>Keypad phones get readable Urdu SMS.</strong> Short daily lesson plan summaries, quiz questions and notices.
+  Teachers reply with codes. One SMS a day costs about <strong>Rs 76 per teacher a month</strong>.</li>
+<li><strong>Pictures are possible on Android.</strong> Load them with the content and send only their number. A simple
+  black-and-white diagram can also travel in 2–8 SMS. Photos can't: one 50 KB photo would need about 477 SMS (<code>11</code>).</li>
+<li><strong>This channel doesn't exist yet in Pakistan.</strong> No government channel sends lesson content to teachers by SMS;
+  SMS is used only for monitoring (<code>10</code>).</li>
+<li><strong>Main risk: teachers stop reading after a few weeks.</strong> SMS on its own gave only +0.08 SD in six trials. Reminders to
+  teachers alone had no effect in Côte d'Ivoire. Lesson plans plus weekly SMS raised literacy by up to <strong>+0.64 SD</strong>
+  in Kenya (HALI). Build replies and follow-up into the design (<code>06</code>, <code>10</code>).</li>
+</ul>
+<h2 id="the-teachers-10-07">The teachers (<code>10</code>, <code>07</code>)</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Fact</th>
+<th>Figure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Teachers, all sectors (2023-24)</td>
+<td>2,024,463. 53% rural, 60% women</td>
+</tr>
+<tr>
+<td>Government teachers</td>
+<td>~0.77M: Punjab 329,754, KP 184,996, Sindh 159,352, Balochistan 48,841</td>
+</tr>
+<tr>
+<td>One-teacher schools</td>
+<td>52% (Balochistan) and 51% (Sindh) of schools enrolling girls. KP: 42% of government primary schools have ≤2 teachers</td>
+</tr>
+<tr>
+<td>Teachers' phones</td>
+<td>No rural survey. ~70% smartphone in peri-urban KP. In remote schools perhaps half use keypad or shared phones (unverified)</td>
+</tr>
+<tr>
+<td>App take-up</td>
+<td>KP trial: an optional app did better (+0.19 SD) than a required one (+0.10). Lower take-up in female teachers' schools</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>~94% of people have a signal. 28% of mobile users are on 2G. Balochistan cut data in 2025, but SMS mostly kept working</td>
+</tr>
+<tr>
+<td>Women's phone ownership</td>
+<td>68% vs 93% for men. This matters for female teachers</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="recommended-design-08-10-11">Recommended design (<code>08</code>, <code>10</code>, <code>11</code>)</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Teacher's phone</th>
+<th>Channel</th>
+<th>What it carries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Android</strong></td>
+<td><strong>Load once, unlock by SMS.</strong> Content is loaded at a cluster meeting by Bluetooth or memory card. The app reads coded SMS</td>
+<td>Unlock codes, the week's plan, corrections, new quizzes, small diagrams. Replies go back</td>
+</tr>
+<tr>
+<td><strong>Keypad</strong></td>
+<td><strong>Readable Urdu SMS</strong> from one registered sender or short code, plus a printed term pack</td>
+<td>3–5 SMS a week: lesson plan summaries, quiz questions, notices</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Replies are built into everything.</strong> A weekly self-check quiz, lesson progress, class level counts and problem codes all go
+  to a short code that is free for teachers. Each reply gets an automatic answer. Never send student names by SMS.</li>
+<li><strong>Follow up on silence.</strong> If a teacher sends nothing for 2 weeks, the cluster head gets an SMS.</li>
+<li><strong>Use existing cluster meetings</strong> to hand out booklets, load app content and sort out problems.</li>
+<li><strong>Keep the app optional.</strong> Make clear the service supports teachers and is not there to monitor them.</li>
+<li><strong>Use one registered sender.</strong> Introduce it through the education department, and ask teachers never to block it.</li>
+</ul>
+<h2 id="cost-per-teacher-per-month-20-lesson-plans-08">Cost per teacher per month (20 lesson plans; <code>08</code>)</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Model</th>
+<th>Rs / teacher / month</th>
+<th>10,000 teachers / month</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full lesson plan as plain Urdu SMS (5 segments × Rs 3.80)</td>
+<td>~380</td>
+<td>~Rs 3.8M</td>
+</tr>
+<tr>
+<td>Same plan as compressed coded SMS into the app</td>
+<td>~304</td>
+<td>~Rs 3.0M</td>
+</tr>
+<tr>
+<td>Short Urdu summary, 1 SMS a day (keypad)</td>
+<td>~76</td>
+<td>~Rs 0.76M</td>
+</tr>
+<tr>
+<td>Load once + unlock by SMS (Android)</td>
+<td>~30 (≈147 in year 1 with a memory card)</td>
+<td>~Rs 0.3M</td>
+</tr>
+</tbody>
+</table></div>
+<p>No operator publishes bulk SMS prices. Get quotes.</p>
+<h2 id="operators-09">Operators (<code>09</code>)</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Operator</th>
+<th>Share (Oct 2026, 212.5M subscriptions)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jazz</td>
+<td>36.3%</td>
+<td>2G + 4G (3G off since Nov 2024). Has run SMS literacy programmes and flood alerts. Weakest in AJK/GB</td>
+</tr>
+<tr>
+<td>PTML (Ufone + Telenor)</td>
+<td>36.0%</td>
+<td>Telenor merged in ~1 Jul 2026. Its SIMs and packages still run, and migration comes later</td>
+</tr>
+<tr>
+<td>Zong</td>
+<td>26.6%</td>
+<td>The most usable published business SMS product: Bulk SMS with replies and Urdu, reaching all networks</td>
+</tr>
+<tr>
+<td>SCOM</td>
+<td>~1%</td>
+<td>AJK and Gilgit-Baltistan. Ranked 1st in every category of PTA's Q2 2026 survey there. Numbers start 0355</td>
+</tr>
+<tr>
+<td>Onic</td>
+<td>none</td>
+<td>PTA halted new sales Sept 2026 as an unlicensed virtual operator</td>
+</tr>
+</tbody>
+</table></div>
+<p>You need a <strong>Pakistani SMS company that reaches all four networks, SCOM included</strong>. No operator has announced a 2G switch-off.</p>
+<h2 id="sending-from-your-own-sim-with-a-package-09">Sending from your own SIM with a package (<code>09</code>)</h2>
+<p><strong>Fine for a test, not for the service.</strong>
+- A PTA directive (2012/2014) suspends SMS on a SIM that sends <strong>200 identical texts in 15 minutes</strong>, with a permanent block on repeat. Current enforcement is unverified.
+- Operators forbid business traffic on personal SIMs.
+- One 3-part plan a day to 10,000 teachers would need ~70 SIMs, but PTA allows only <strong>5 SIMs per CNIC</strong>.
+- An unknown number gets ignored, blocked or reported to <strong>9000</strong>.</p>
+<p>Cheapest bundles found: Telenor 10,000 SMS/month for Rs 60, Jazz 1,500/week for Rs 34, Ufone 1,200/week for Rs 10 + tax.</p>
+<h2 id="if-messages-are-marked-as-spam-09-checked-in-androids-source-code">If messages are marked as spam (<code>09</code>, checked in Android's source code)</h2>
+<ul>
+<li><strong>The operator's network filter drops it:</strong> it never reaches the phone. Nothing works.</li>
+<li><strong>The phone's messaging app files it as spam</strong> (Google Messages, Samsung, Truecaller): <strong>the app still works</strong>, because
+  Android gives every incoming SMS to all apps with SMS permission (<code>InboundSmsHandler</code>). A keypad teacher may never see it.</li>
+<li><strong>The sender is on the phone's block list:</strong> Android deletes it before any app sees it.</li>
+<li>Phone makers' own Android versions might behave differently (unverified). Test on common brands.</li>
+</ul>
+<h2 id="the-sms-app-briefly-0103-11">The SMS app, briefly (<code>01</code>–<code>03</code>, <code>11</code>)</h2>
+<ul>
+<li>Android only. The user must allow "restricted settings" on Android 15+ and exempt the app from battery saving on Xiaomi, Oppo, Vivo, Tecno and Infinix phones.</li>
+<li>Message format: <code>#TA1.&lt;id&gt;.&lt;n&gt;/&lt;total&gt;.&lt;type&gt;.&lt;data&gt;.&lt;check&gt;</code>. Urdu is compressed and then written in plain letters. Missing parts
+  are re-requested, and a signature stops fakes. Picture types: <code>I</code> for a 1-bit bitmap and <code>V</code> for drawing commands.</li>
+<li>Reuse the Apache-licensed <code>capcom6/android-sms-gateway</code>. DHIS2 is the closest earlier project.</li>
+</ul>
+<h2 id="what-i-think">What I think</h2>
+<ol>
+<li><strong>Build the app as the main tool for Android teachers.</strong> Lesson plans and pictures loaded once, with SMS unlocking them, is
+   cheap and handles pictures well.</li>
+<li><strong>Don't leave keypad teachers out.</strong> Give them readable Urdu SMS and a printed term pack.</li>
+<li><strong>Every message should invite a reply.</strong> It is the only way to know the content is used, and it keeps teachers engaged.</li>
+<li><strong>Get quotes, then pilot.</strong> Ask Zong, Jazz, PTML, SCOM and two SMS companies for prices, a sender name and a free reply short
+   code. Then pilot for 8 weeks with ~150 remote teachers on all networks, including a SCOM site in GB or AJK, with a comparison group.</li>
+</ol>
+<h2 id="open-questions">Open questions</h2>
+<ul>
+<li>Real SMS prices from each operator and SMS company, and a free reply short code (Ehsaas 8171 is a precedent).</li>
+<li>Do coded SMS pass each network's filters unchanged?</li>
+<li>Does managed Google Play let a private app keep the SMS permission?</li>
+<li>How many remote teachers have Android vs keypad phones?</li>
+<li>How small do real lesson-plan diagrams compress? Is MMS usable at all?</li>
+<li>Who handles PTML's business SMS after the merger? What business products does SCOM offer?</li>
+</ul>
+<h2 id="files">Files</h2>
+<ul>
+<li><code>findings/01-platform-feasibility.md</code>: can an app read SMS (Android/iOS/KaiOS)</li>
+<li><code>findings/02-message-format.md</code>: wire format, worked example, parser sketch</li>
+<li><code>findings/03-prior-art-github.md</code> and <code>03-github-setup-draft.md</code>: earlier projects, repo setup</li>
+<li><code>findings/04-gateways-cost-alternatives.md</code>: SMS prices, PTA rules, other channels</li>
+<li><code>findings/05-voice-ivr-pakistan.md</code>: voice/IVR (<strong>out of scope</strong>, kept for reference)</li>
+<li><code>findings/06-edu-precedents-evidence.md</code>: what teaching by SMS achieved</li>
+<li><code>findings/07-remote-users-coverage.md</code>: coverage, phones, women's access</li>
+<li><code>findings/08-delivery-models-cost.md</code>: delivery models, cost</li>
+<li><code>findings/09-operators-pakistan.md</code>: every Pakistani operator, private SIMs, spam</li>
+<li><code>findings/10-teachers-remote-pakistan.md</code>: remote teachers, their phones and needs, teacher-support evidence</li>
+<li><code>findings/11-images-over-sms.md</code>: whether lesson plans and quizzes can carry pictures</li>
+</ul>
+<p class="note">Rendered from <code>reports/SUMMARY.md</code>. Every factual claim links to its source;
+claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>
+</main>
+</div>
+</body>
+</html>

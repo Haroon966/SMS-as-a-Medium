@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03: Prior art, open-source building blocks, GitHub landscape | Research files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="../index.html">Lesson Plans by SMS</a>
+    <span class="site-meta">Full research file · <code>findings/03-prior-art-github.md</code></span>
+  </div>
+</header>
+<div class="container layout">
+<nav class="toc" aria-label="Research files">
+  <details class="toc-box" open>
+  <summary class="toc-title">Research files</summary>
+  <ol>
+    <li><a href="../index.html">← Back to the explainer</a></li>
+    <li><a href="summary.html">Lesson Plans by SMS: Research Summary</a></li>
+    <li><a href="01-platform-feasibility.html">01 — Platform Feasibility: Can an App Read SMS?</a></li>
+    <li><a href="02-message-format.html">02 — Message format, encoding and &quot;compiler&quot; design</a></li>
+    <li><a href="03-github-setup-draft.html">03: GitHub monorepo setup (draft)</a></li>
+    <li><a href="03-prior-art-github.html" class="active">03: Prior art, open-source building blocks, GitHub landscape</a></li>
+    <li><a href="04-gateways-cost-alternatives.html">04 — Sending side, cost, regulation, alternatives and use cases</a></li>
+    <li><a href="06-edu-precedents-evidence.html">06 — Teaching by SMS and phone call: programs and evidence</a></li>
+    <li><a href="07-remote-users-coverage.html">07 — Who and where: remote users and the network in Pakistan</a></li>
+    <li><a href="08-delivery-models-cost.html">08 — Delivery models and economics (educational content, voice/SMS-only areas)</a></li>
+    <li><a href="09-operators-pakistan.html">09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery)</a></li>
+    <li><a href="10-teachers-remote-pakistan.html">10 — The teachers: who they are, their phones, and what works when supporting them remotely</a></li>
+    <li><a href="11-images-over-sms.html">11 — Images: can lesson plans and quizzes carry pictures?</a></li>
+  </ol>
+  </details>
+</nav>
+<main class="content doc">
+<h1 id="03-prior-art-open-source-building-blocks-github-landscape">03: Prior art, open-source building blocks, GitHub landscape</h1>
+<p>Researched 2026-12-11. GitHub numbers come from <code>gh repo view</code> / <code>gh api</code> on that date. Anything marked <strong>unverified</strong> comes from memory or a secondary source and was not confirmed against a primary source.</p>
+<h2 id="summary-5-bullets">Summary (5 bullets)</h2>
+<ol>
+<li><strong>SMS-as-data is a well-tested pattern in global health and development.</strong> DHIS2 (Android Capture plus the <code>sms-compression</code> lib), Medic CHT (cht-gateway, SMS forms), RapidPro/TextIt and FrontlineSMS have all shipped it, so this idea is not novel. What is new is a <strong>teacher-facing, receive-only "compiler" app</strong> for Pakistan. DHIS2 is the closest analogue: it compresses structured records into SMS and matches confirmation SMS replies.</li>
+<li><strong>DHIS2's distribution pattern is the one to copy.</strong> DHIS2 Capture ships two build flavors. The <code>dhis2</code> flavor declares <code>SEND_SMS</code>, <code>RECEIVE_SMS</code> and <code>READ_SMS</code> and is distributed as an APK. The <code>dhis2PlayServices</code> flavor's manifest has no SMS permissions, i.e. the Play build drops SMS. Google Play allows <code>RECEIVE_SMS</code> only for default SMS handlers or a narrow list of exceptions, and "receive structured data from our server" is not on that list. Every serious SMS-gateway app we checked ships its SMS build outside Play: capcom6 and textbee use APKs, cht-gateway uses GitHub releases.</li>
+<li><strong>Best code to reuse:</strong> <code>capcom6/android-sms-gateway</code> (6,125 stars, Apache-2.0, pushed 2026-12-11, receives text <strong>and binary data SMS</strong>) for the receiver, foreground service and WorkManager patterns. <code>dhis2/sms-compression</code> (Apache-2.0, Java) as a reference design for bit-packed compression. AGPL projects (textbee, cht-gateway, cht-android, Signal) are fine to study but risky to copy code from into a closed app.</li>
+<li><strong>Recommended stack:</strong> Kotlin + Jetpack Compose + Room + WorkManager. A manifest <code>BroadcastReceiver</code> for <code>SMS_RECEIVED</code>, with <code>Telephony.Sms.Intents.getMessagesFromIntent</code> doing carrier-level concatenation. On top of that, our own app-level framing (msg-id / part / total / CRC) as protection against out-of-order or missing parts. Payload: protobuf-lite (Wire) or kotlinx-serialization CBOR, then compression, then a GSM-7-safe text encoding (Base64/Base85-ish) or 8-bit <strong>data SMS</strong> on a port.</li>
+<li><strong>Server side:</strong> don't build a gateway first. Use a Pakistani bulk-SMS aggregator API or an Android-phone gateway (capcom6 / textbee self-hosted) for pilots. RapidPro/Courier is overkill unless two-way flows are needed later.</li>
+</ol>
+<h2 id="prior-art-table">Prior-art table</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Project</th>
+<th>What it does</th>
+<th>SMS direction</th>
+<th>Distribution / permission route</th>
+<th>Repo</th>
+<th>Stars</th>
+<th>Last push</th>
+<th>License</th>
+<th>Reuse value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DHIS2 Android Capture</td>
+<td>Health data capture; SMS fallback sync of compressed records, confirmation SMS parsing</td>
+<td>Send + receive confirmations</td>
+<td>Play flavor <strong>without</strong> SMS perms; <code>dhis2</code> flavor (APK) with SEND/RECEIVE/READ_SMS</td>
+<td><a href="https://github.com/dhis2/dhis2-android-capture-app" rel="noopener" target="_blank">dhis2/dhis2-android-capture-app</a></td>
+<td>67</td>
+<td>2026-12-10</td>
+<td>BSD-3-Clause</td>
+<td>Flavor split pattern, SMS UX (status, retries)</td>
+</tr>
+<tr>
+<td>DHIS2 Android SDK (SMS module)</td>
+<td><code>convert*()</code> / <code>send()</code> / <code>checkConfirmationSms()</code> API</td>
+<td>Both</td>
+<td>Library; host app must request READ_PHONE_STATE, SEND_SMS, READ_SMS, RECEIVE_SMS</td>
+<td><a href="https://github.com/dhis2/dhis2-android-sdk" rel="noopener" target="_blank">dhis2/dhis2-android-sdk</a></td>
+<td>40</td>
+<td>release 1.15.1 (2026-11-27)</td>
+<td>BSD-3-Clause</td>
+<td>API design for "how many SMS will this take", confirmation matching</td>
+</tr>
+<tr>
+<td>dhis2/sms-compression</td>
+<td>Java lib that compresses DHIS2 submissions into SMS; shared client/server; versioned (v1, v2)</td>
+<td>n/a (codec)</td>
+<td>JitPack</td>
+<td><a href="https://github.com/dhis2/sms-compression" rel="noopener" target="_blank">dhis2/sms-compression</a></td>
+<td>0</td>
+<td>2026-02-10</td>
+<td>Apache-2.0</td>
+<td><strong>Reference codec design</strong>: versioned, bit-packed, shared client/server</td>
+</tr>
+<tr>
+<td>Medic CHT gateway</td>
+<td>Turns an Android phone into an SMS gateway for CHT server (HTTP JSON polling API, idempotent by message id, CDMA multipart mode)</td>
+<td>Both (gateway)</td>
+<td>GitHub Releases APK (no Play)</td>
+<td><a href="https://github.com/medic/cht-gateway" rel="noopener" target="_blank">medic/cht-gateway</a></td>
+<td>85</td>
+<td>2024-02-28 (stale)</td>
+<td>AGPL-3.0</td>
+<td>Gateway API spec (idempotence, delivery status), CDMA multipart caveat</td>
+</tr>
+<tr>
+<td>Medic CHT core / cht-android</td>
+<td>Offline-first community health toolkit; SMS forms ("textforms") parsed server-side</td>
+<td>Server-side SMS parsing</td>
+<td>cht-android on Play (unverified for SMS perms)</td>
+<td><a href="https://github.com/medic/cht-core" rel="noopener" target="_blank">medic/cht-core</a>, <a href="https://github.com/medic/cht-android" rel="noopener" target="_blank">medic/cht-android</a></td>
+<td>568 / 30</td>
+<td>2026-12-10 / 2026-12-02</td>
+<td>AGPL-3.0</td>
+<td>Compact text form syntax ideas (e.g. <code>J1 name age</code>), unverified details</td>
+</tr>
+<tr>
+<td>RapidPro / TextIt + Courier</td>
+<td>Visual flow builder for SMS/IVR/WhatsApp; Courier is the Go message gateway</td>
+<td>Both (server)</td>
+<td>Server; uses aggregators/channels</td>
+<td><a href="https://github.com/rapidpro/rapidpro" rel="noopener" target="_blank">rapidpro/rapidpro</a>, <a href="https://github.com/nyaruka/courier" rel="noopener" target="_blank">nyaruka/courier</a></td>
+<td>912 / 122</td>
+<td>2026-04-21 / 2026-12-10</td>
+<td>NOASSERTION (AGPL per project, unverified)</td>
+<td>Server-side if we later need two-way flows; channel adapters</td>
+</tr>
+<tr>
+<td>FrontlineSMS</td>
+<td>Classic desktop/web SMS hub for NGOs</td>
+<td>Both</td>
+<td>Desktop; product moved to hosted/commercial (unverified)</td>
+<td><a href="https://github.com/frontlinesms/frontlinesms2" rel="noopener" target="_blank">frontlinesms/frontlinesms2</a></td>
+<td>252</td>
+<td>2017-10-31 (dead)</td>
+<td>none detected</td>
+<td>Historical only</td>
+</tr>
+<tr>
+<td>Ushahidi SMSSync</td>
+<td>Android SMS gateway: forwards incoming SMS to URL, sends queued replies</td>
+<td>Both</td>
+<td>Was on Play, F-Droid, GitHub Releases</td>
+<td><a href="https://github.com/ushahidi/SMSSync" rel="noopener" target="_blank">ushahidi/SMSSync</a></td>
+<td>1,230</td>
+<td>2021-11-24 (stale)</td>
+<td>LGPL-3.0</td>
+<td>Old but readable receiver/forwarder code; pre-modern Android</td>
+</tr>
+<tr>
+<td>capcom6 SMS Gateway for Android</td>
+<td>Phone as SMS API (local or cloud server); webhooks <code>sms:received</code>, <code>sms:data-received</code>, MMS; multipart send</td>
+<td>Both, incl. <strong>binary data SMS</strong></td>
+<td>GitHub Releases APK/AAB (sideload); min Android 5.0</td>
+<td><a href="https://github.com/capcom6/android-sms-gateway" rel="noopener" target="_blank">capcom6/android-sms-gateway</a></td>
+<td>6,125</td>
+<td>2026-12-11 (v1.79.6, 2026-12-08)</td>
+<td>Apache-2.0</td>
+<td><strong>Top reuse candidate</strong>: modern Kotlin receivers, data-SMS handling, also usable as our pilot sender</td>
+</tr>
+<tr>
+<td>textbee</td>
+<td>Phone as SMS API + NestJS API + Next.js dashboard; HMAC-signed webhooks</td>
+<td>Both</td>
+<td>APK from textbee.dev, "not through the Play Store"; Android 7+</td>
+<td><a href="https://github.com/textbee/textbee" rel="noopener" target="_blank">textbee/textbee</a></td>
+<td>3,444</td>
+<td>2026-12-11 (v2.11.0)</td>
+<td>AGPL-3.0</td>
+<td>Self-hostable sender for pilots; study only (AGPL)</td>
+</tr>
+<tr>
+<td>ODK Collect</td>
+<td>Offline form filling; syncs over HTTP</td>
+<td>No SMS (no <code>RECEIVE_SMS</code> in code search)</td>
+<td>Play</td>
+<td><a href="https://github.com/getodk/collect" rel="noopener" target="_blank">getodk/collect</a></td>
+<td>809</td>
+<td>2026-12-11</td>
+<td>NOASSERTION (Apache-2.0, unverified)</td>
+<td>Form-definition / offline UX ideas only</td>
+</tr>
+<tr>
+<td>Signal Android</td>
+<td>Messenger; <strong>dropped SMS support in 2023</strong> (unverified date)</td>
+<td>Was default SMS app</td>
+<td>Play (default-handler route)</td>
+<td><a href="https://github.com/signalapp/Signal-Android" rel="noopener" target="_blank">signalapp/Signal-Android</a></td>
+<td>29,775</td>
+<td>2026-12-10</td>
+<td>AGPL-3.0</td>
+<td>Shows the "become default SMS app" route works but is heavy</td>
+</tr>
+<tr>
+<td>Bridgefy</td>
+<td>BLE mesh messaging SDK, <strong>not SMS</strong></td>
+<td>n/a</td>
+<td>Commercial SDK</td>
+<td><a href="https://github.com/bridgefy/sdk-android" rel="noopener" target="_blank">bridgefy/sdk-android</a></td>
+<td>31</td>
+<td>2026-04-15</td>
+<td>Other (proprietary)</td>
+<td>Offline alternative transport, not prior art for SMS</td>
+</tr>
+<tr>
+<td>"Internet over SMS" hobby projects</td>
+<td>SMS-to-web bridges</td>
+<td>Both</td>
+<td>Hackathon code</td>
+<td>e.g. <a href="https://github.com/LennoxLow/TetherTextBot" rel="noopener" target="_blank">LennoxLow/TetherTextBot</a> (29), <a href="https://github.com/ccrowley96/HackPrinceton" rel="noopener" target="_blank">ccrowley96/HackPrinceton</a> (3)</td>
+<td>small</td>
+<td>2025 / 2024</td>
+<td>various</td>
+<td>Proof that chunking works; no production quality</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="per-project-notes">Per-project notes</h2>
+<h3 id="dhis2-closest-analogue">DHIS2 (closest analogue)</h3>
+<ul>
+<li>The Android SDK compresses SMS payloads with <code>sms-compression</code>, a library "shared with the backend". The server's SMS version should be checked with <code>getSmsVersion()</code>. v1 supports aggregate and tracker/event data (with known tracker bugs). v2 adds empty lists, POINT geometry and combined enrollment+event. Source: https://developers.dhis2.org/docs/mobile/android-sdk/sms</li>
+<li>The SDK exposes <code>convert*()</code>, which returns <strong>how many SMS are needed</strong>, <code>send()</code> with progress states, and <code>checkConfirmationSms(date)</code>, which listens for the server's reply SMS and filters by sender number. Our app needs the receive side of this.</li>
+<li>Distribution: <code>app/src/dhis2/AndroidManifest.xml</code> declares SEND/RECEIVE/READ_SMS. <code>app/src/dhis2PlayServices/AndroidManifest.xml</code> declares none. https://github.com/dhis2/dhis2-android-capture-app/tree/develop/app/src (we read the manifests through the GitHub API; the branch name in this URL is unverified.)</li>
+<li>DHIS2 warns that its own Android SMS <em>gateway</em> app is for testing only: it has flaws with multipart and concurrent SMS and can be killed by the OS. https://docs.dhis2.org/en/manage/concepts/using-gateways-for-sms-reporting.html. <strong>Lesson:</strong> budget real effort for multipart reassembly and background reliability.</li>
+<li>Lessons to copy: a versioned codec shared between sender and receiver; a "this needs N SMS" estimate; confirmation by submission ID.</li>
+</ul>
+<h3 id="medic-cht">Medic CHT</h3>
+<ul>
+<li>The cht-gateway API is JSON over HTTP, deduplicated by <code>id</code>, and allows repeated delivery reports. It has a "CDMA compatibility mode" because some networks truncate or drop multipart SMS. https://github.com/medic/cht-gateway</li>
+<li>Distributed through GitHub Releases APKs. AGPL-3.0.</li>
+<li>Lesson: <strong>make the protocol idempotent</strong> (same message id → same result) and expect parts to be dropped or duplicated.</li>
+</ul>
+<h3 id="rapidpro-textit-courier">RapidPro / TextIt / Courier</h3>
+<ul>
+<li>A mature server-side flow engine with many channel adapters (aggregators, Android relayer). It doesn't fit as the core here because our payloads are machine-readable, not conversational. Consider Courier only if a two-way teacher SMS menu is needed later. https://github.com/rapidpro/rapidpro, https://github.com/nyaruka/courier</li>
+</ul>
+<h3 id="ushahidi-smssync-frontlinesms">Ushahidi SMSSync / FrontlineSMS</h3>
+<ul>
+<li>Historically important, now stale (2021 and 2017). SMSSync was on Play and F-Droid before Google's 2019 SMS permission policy (the timing is unverified). FrontlineSMS v2 is dead on GitHub.</li>
+</ul>
+<h3 id="capcom6android-sms-gateway-strongest-reuse">capcom6/android-sms-gateway (strongest reuse)</h3>
+<ul>
+<li>Apache-2.0, Kotlin, very active (v1.79.6 released 2026-12-08). Permissions: SEND_SMS, plus optional READ_PHONE_STATE, READ_SMS, RECEIVE_SMS and RECEIVE_MMS/WAP_PUSH. Handles <strong>data SMS</strong> (<code>sms:data-received</code>) and multipart sending. Distributed as sideloaded APK/AAB. https://github.com/capcom6/android-sms-gateway</li>
+<li>Two uses: (a) a code reference for receivers and foreground services on Android 14/15; (b) a <strong>pilot sender</strong>: a spare Android phone with a Pakistani SIM, driven by our server's REST calls.</li>
+</ul>
+<h3 id="textbee">textbee</h3>
+<ul>
+<li>AGPL-3.0; Android app + NestJS API + Next.js dashboard; APK only ("not through the Play Store"); Android 7+. Good self-hosted sender for pilots. Don't copy code into a non-AGPL app. https://github.com/textbee/textbee</li>
+</ul>
+<h3 id="google-play-constraints-context-for-every-project-above">Google Play constraints (context for every project above)</h3>
+<ul>
+<li>SMS and Call Log permissions are allowed only for the default SMS/Phone/Assistant handler, or for listed exceptions after a Permissions Declaration Form. Exceptions include SMS-based money management, financial transactions, device automation, connected-device companion, backup/restore and enterprise management. None covers "receive app data from our server". https://support.google.com/googleplay/android-developer/answer/10208820</li>
+<li>Permission-free alternatives:</li>
+<li><strong>SMS Retriever API</strong>: a message of at most 140 bytes containing an 11-character app hash, intended for OTPs, so it is a poor fit for a data stream. https://developers.google.com/identity/sms-retriever/verify</li>
+<li><strong>SMS User Consent API</strong>: needs a user tap per message (unverified).</li>
+<li>Implication: plan for <strong>sideload/MDM distribution</strong> of the SMS build, with an optional Play build that uses internet sync only (the DHIS2 pattern). Agent 01 covers feasibility in more depth.</li>
+</ul>
+<h2 id="building-blocks">Building blocks</h2>
+<h3 id="android-kotlin">Android (Kotlin)</h3>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Need</th>
+<th>Choice</th>
+<th>Notes / source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Receive SMS</td>
+<td>Manifest <code>BroadcastReceiver</code> for <code>android.provider.Telephony.SMS_RECEIVED</code>; <code>Telephony.Sms.Intents.getMessagesFromIntent(intent)</code></td>
+<td>The platform joins carrier-concatenated parts that arrive in one broadcast. Still add app-level framing (unverified whether all OEMs deliver every part in one broadcast).</td>
+</tr>
+<tr>
+<td>Binary payloads</td>
+<td>Data SMS: <code>SmsManager.sendDataMessage(dest, null, port, bytes, …)</code>; receive <code>android.intent.action.DATA_SMS_RECEIVED</code> with <code>android:port</code></td>
+<td>140 bytes/SMS of raw 8-bit data. <strong>Carrier/aggregator support in Pakistan unverified</strong>: many bulk-SMS APIs only send text. capcom6 has working data-SMS code.</td>
+</tr>
+<tr>
+<td>Text-safe encoding</td>
+<td>Base64url (≈105 payload bytes in 160 GSM-7 chars) or a custom GSM-7 alphabet Base85-style</td>
+<td>Avoid any non-GSM-7 char, which forces UCS-2 and 70 chars/SMS.</td>
+</tr>
+<tr>
+<td>Serialization</td>
+<td><strong>Wire</strong> (Square protobuf, Kotlin codegen; <a href="https://github.com/square/wire" rel="noopener" target="_blank">square/wire</a>, 4,437 stars, Apache-2.0) or protobuf-javalite (<a href="https://github.com/protocolbuffers/protobuf" rel="noopener" target="_blank">protocolbuffers/protobuf</a> v37.0, 2026-12-09); or <strong>kotlinx-serialization CBOR/ProtoBuf</strong> (<a href="https://github.com/Kotlin/kotlinx.serialization" rel="noopener" target="_blank">Kotlin/kotlinx.serialization</a> v1.13.0, Apache-2.0)</td>
+<td>Protobuf gives schema evolution plus cross-language server codegen. kotlinx is lighter if the server is also Kotlin.</td>
+</tr>
+<tr>
+<td>Compression</td>
+<td><code>java.util.zip.Deflater</code> with a <strong>preset dictionary</strong> (zero deps); or zstd with a trained dictionary (<a href="https://github.com/luben/zstd-jni" rel="noopener" target="_blank">luben/zstd-jni</a>, BSD-2, native libs); or pure-Java <a href="https://github.com/airlift/aircompressor" rel="noopener" target="_blank">airlift/aircompressor</a> (3.17, Apache-2.0)</td>
+<td>For 100–500 byte payloads, a shared dictionary matters more than the algorithm. Generic compressors often <em>grow</em> tiny inputs. Field-level bit packing (the DHIS2 approach) usually wins.</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Room (<code>androidx.room</code>) with tables <code>sms_part(msg_id, part_no, total, payload, received_at)</code> and <code>message(msg_id, type, json, status)</code></td>
+<td>Unique index on (sender, msg_id, part_no) for idempotence.</td>
+</tr>
+<tr>
+<td>Background work</td>
+<td>WorkManager to reassemble, decode and notify. Keep the receiver tiny (<code>goAsync()</code> + enqueue).</td>
+<td>Receivers have about 10s. Doze is fine for SMS broadcasts because they are exempt from background-start limits for manifest receivers (unverified for all API levels).</td>
+</tr>
+<tr>
+<td>UI</td>
+<td>Jetpack Compose + Material 3; Urdu RTL support</td>
+<td></td>
+</tr>
+<tr>
+<td>Integrity / authenticity</td>
+<td>CRC32 per message; HMAC-SHA256 truncated to 4–8 bytes with a per-school key (<code>javax.crypto</code>)</td>
+<td>Anyone can send an SMS that looks like ours. Allowlisting the sender ID alone is weak.</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>JUnit5/Kotest; golden test vectors from <code>protocol/test-vectors/</code> shared with the sender</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="server-sender-side">Server / sender side</h3>
+<ul>
+<li><strong>Pilot:</strong> capcom6 SMS Gateway (Apache-2.0, REST, cloud or local mode) or textbee self-hosted, on a spare Android phone with a Jazz/Zong/Telenor/Ufone SIM. Watch per-SIM daily SMS caps and PTA rules (unverified; agent covering Pakistan regulation).</li>
+<li><strong>Scale:</strong> a Pakistani bulk-SMS aggregator with a branded sender ID. Twilio/Vonage reach Pakistan but are pricier (unverified).</li>
+<li><strong>Client libs:</strong> capcom6 has client SDKs, e.g. a Go client <a href="https://github.com/ajay1212122/sms-gateway-go-client" rel="noopener" target="_blank">ajay1212122/sms-gateway-go-client</a> (164 stars). Ownership and affiliation with capcom6 are unverified, so check before depending on it.</li>
+<li><strong>Sender codec:</strong> implement in Kotlin/JVM so <code>protocol/</code> code is shared with Android, or in Python/TS against shared test vectors.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>https://github.com/dhis2/dhis2-android-capture-app (manifests under app/src/dhis2 and app/src/dhis2PlayServices)</li>
+<li>https://github.com/dhis2/dhis2-android-sdk</li>
+<li>https://github.com/dhis2/sms-compression</li>
+<li>https://developers.dhis2.org/docs/mobile/android-sdk/sms</li>
+<li>https://docs.dhis2.org/en/manage/concepts/using-gateways-for-sms-reporting.html</li>
+<li>https://community.dhis2.org/t/android-capture-and-sms/46991</li>
+<li>https://github.com/medic/cht-gateway, https://github.com/medic/cht-core, https://github.com/medic/cht-android</li>
+<li>https://github.com/rapidpro/rapidpro, https://github.com/nyaruka/courier</li>
+<li>https://github.com/frontlinesms/frontlinesms2</li>
+<li>https://github.com/ushahidi/SMSSync</li>
+<li>https://github.com/capcom6/android-sms-gateway (README; releases v1.79.6)</li>
+<li>https://github.com/textbee/textbee (README; releases v2.11.0)</li>
+<li>https://github.com/getodk/collect</li>
+<li>https://github.com/signalapp/Signal-Android</li>
+<li>https://github.com/bridgefy/sdk-android</li>
+<li>https://support.google.com/googleplay/android-developer/answer/10208820 (Play SMS/Call Log policy)</li>
+<li>https://developers.google.com/identity/sms-retriever/verify</li>
+<li>https://github.com/square/wire, https://github.com/Kotlin/kotlinx.serialization, https://github.com/airlift/aircompressor, https://github.com/luben/zstd-jni</li>
+</ul>
+<p class="note">Rendered from <code>findings/03-prior-art-github.md</code>. Every factual claim links to its source;
+claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>
+</main>
+</div>
+</body>
+</html>

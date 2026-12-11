@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 — The teachers: who they are, their phones, and what works when supporting them remotely | Research files</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-title" href="../index.html">Lesson Plans by SMS</a>
+    <span class="site-meta">Full research file · <code>findings/10-teachers-remote-pakistan.md</code></span>
+  </div>
+</header>
+<div class="container layout">
+<nav class="toc" aria-label="Research files">
+  <details class="toc-box" open>
+  <summary class="toc-title">Research files</summary>
+  <ol>
+    <li><a href="../index.html">← Back to the explainer</a></li>
+    <li><a href="summary.html">Lesson Plans by SMS: Research Summary</a></li>
+    <li><a href="01-platform-feasibility.html">01 — Platform Feasibility: Can an App Read SMS?</a></li>
+    <li><a href="02-message-format.html">02 — Message format, encoding and &quot;compiler&quot; design</a></li>
+    <li><a href="03-github-setup-draft.html">03: GitHub monorepo setup (draft)</a></li>
+    <li><a href="03-prior-art-github.html">03: Prior art, open-source building blocks, GitHub landscape</a></li>
+    <li><a href="04-gateways-cost-alternatives.html">04 — Sending side, cost, regulation, alternatives and use cases</a></li>
+    <li><a href="06-edu-precedents-evidence.html">06 — Teaching by SMS and phone call: programs and evidence</a></li>
+    <li><a href="07-remote-users-coverage.html">07 — Who and where: remote users and the network in Pakistan</a></li>
+    <li><a href="08-delivery-models-cost.html">08 — Delivery models and economics (educational content, voice/SMS-only areas)</a></li>
+    <li><a href="09-operators-pakistan.html">09 — Pakistan&#x27;s mobile operators, one by one (for SMS + voice education delivery)</a></li>
+    <li><a href="10-teachers-remote-pakistan.html" class="active">10 — The teachers: who they are, their phones, and what works when supporting them remotely</a></li>
+    <li><a href="11-images-over-sms.html">11 — Images: can lesson plans and quizzes carry pictures?</a></li>
+  </ol>
+  </details>
+</nav>
+<main class="content doc">
+<h1 id="10-the-teachers-who-they-are-their-phones-and-what-works-when-supporting-them-remotely">10 — The teachers: who they are, their phones, and what works when supporting them remotely</h1>
+<p><em>Researched 2026-12-11. All figures are dated. Where a source is a news report, vendor page or search summary rather than the primary report, this is noted. "Unverified" means the claim could not be confirmed against a primary source.</em></p>
+<p>This file covers <strong>teachers as users</strong>. File <code>06</code> covers evidence aimed at children and parents, and <code>07</code> covers the general population. This file does not repeat them.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>Pakistan has about 2.02 million teachers</strong> (all sectors and levels, PES 2023-24). About <strong>53% are counted as rural</strong> and <strong>60% are women</strong>. Only about <strong>0.4 million teach at primary level</strong>.</li>
+<li><strong>Government school teachers number about 0.75 million</strong> across the four provinces: Punjab ~330k, KP ~185k, Sindh ~159k, Balochistan ~49k (provincial censuses and reports, 2024–25). In Sindh, <strong>90% of government schools are rural</strong>.</li>
+<li><strong>The remotest schools have one or two teachers.</strong> About half of primary schools enrolling girls in <strong>Balochistan (52%) and Sindh (51%) are single-teacher</strong> (Tabadlab, Dec 2025). In KP, <strong>11,315 of 26,814 government primary schools (42%) have 2 or fewer working teachers</strong> (2024-25).</li>
+<li><strong>Teachers own smartphones far more often than the public does</strong>, but there is no representative survey of <em>rural</em> teachers. In peri-urban KP (Mardan and Peshawar), about <strong>70% of teachers owned a smartphone</strong> and 73% got online through mobile data. For remote single-teacher schools, a realistic planning range is <strong>30–60% on Android, the rest on keypad phones</strong> (estimate, unverified).</li>
+<li><strong>No government channel in Pakistan delivers teacher content by SMS or IVR today</strong> (as far as could be found). Lesson plans arrive on paper, through apps, or through WhatsApp. SMS is used mainly for <strong>monitoring</strong>: Sindh's SSDMS app sends SMS alerts, and attendance systems use apps, biometrics or face recognition.</li>
+<li><strong>Evidence on supporting teachers remotely:</strong></li>
+<li>SMS plus scripted lesson plans for teachers (Kenya HALI): up to <strong>+0.64 SD</strong> in literacy.</li>
+<li>Phone coaching instead of school visits (South Africa EGRS II): <strong>+0.12 SD</strong> in oral language and <strong>no reading gain</strong>, against <strong>+0.31/+0.13 SD</strong> for on-site coaching, which cost only 23% more.</li>
+<li>Plain SMS or audio "nudges" to teachers (Côte d'Ivoire): <strong>no effect</strong>, and negative for girls.</li>
+<li>In Pakistan (KP TIP), making a teacher app <strong>mandatory</strong> cut learning gains among <strong>female teachers</strong> to <strong>0.02 SD</strong>, against <strong>0.17 SD</strong> when the app was <strong>optional</strong>.</li>
+</ul>
+<hr />
+<h2 id="1-how-many-teachers-and-where">1. How many teachers, and where</h2>
+<h3 id="national-pakistan-education-statistics-2023-24-via-stateofchildrencom">National (Pakistan Education Statistics 2023-24, via stateofchildren.com)</h3>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Region</th>
+<th>Teachers (all sectors)</th>
+<th>Female</th>
+<th>Rural</th>
+<th>Rural share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Punjab</td>
+<td>1,031,250</td>
+<td>704,928</td>
+<td>561,842</td>
+<td>54%</td>
+</tr>
+<tr>
+<td>Sindh</td>
+<td>429,904</td>
+<td>247,800</td>
+<td>151,948</td>
+<td>35%</td>
+</tr>
+<tr>
+<td>KP</td>
+<td>359,327</td>
+<td>158,081</td>
+<td>258,061</td>
+<td>72%</td>
+</tr>
+<tr>
+<td>Balochistan</td>
+<td>75,103</td>
+<td>28,971</td>
+<td>28,706</td>
+<td>38% (looks low for a mostly rural province, so check against PIE tables)</td>
+</tr>
+<tr>
+<td>AJK</td>
+<td>71,389</td>
+<td>42,153</td>
+<td>38,862</td>
+<td>54%</td>
+</tr>
+<tr>
+<td>GB</td>
+<td>20,238</td>
+<td>11,071</td>
+<td>14,072</td>
+<td>70%</td>
+</tr>
+<tr>
+<td>ICT</td>
+<td>37,252</td>
+<td>30,815</td>
+<td>24,296</td>
+<td>65%</td>
+</tr>
+<tr>
+<td><strong>Pakistan</strong></td>
+<td><strong>2,024,463</strong></td>
+<td><strong>1,223,819 (60%)</strong></td>
+<td><strong>1,077,787</strong></td>
+<td><strong>53%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Source: <a href="https://stateofchildren.com/?p=19426" rel="noopener" target="_blank">stateofchildren.com, Teachers Data (PES 2023-24)</a>. The page does not split teachers by public and private sector.</p>
+<ul>
+<li><strong>By level (2023-24):</strong> 401,543 teach at primary level, 434,491 at middle, 827,513 at high and 248,903 at higher secondary. Primary schools average 3.2 teachers (<a href="https://www.thefridaytimes.com/18-Apr-2026/pakistan-s-education-statistics-projection-reality-part-ii" rel="noopener" target="_blank">Friday Times, Apr 2026, citing PES 2023-24</a>).</li>
+<li><strong>Public vs private (older figures):</strong> In 2021-22, private schools employed about 1.25M teachers (58%) and public schools about 0.89M (42%) (<a href="https://www.icmainternational.com/downloads/RP_Portal_Files/ResearchPapers/SectorBriefSWOTAnalysisofEducationSectorinPakistan.pdf" rel="noopener" target="_blank">ICMA sector brief citing PES 2021-22</a>). The 2023-24 split was not found.</li>
+<li><strong>Low-cost private teachers</strong> are mostly young local women with moderate education, paid far less than government teachers (<a href="https://www.leaps.hks.harvard.edu/research/dime-a-day" rel="noopener" target="_blank">LEAPS, "A Dime a Day"</a>; <a href="https://openknowledge.worldbank.org/entities/publication/1f98992c-0d1e-5a27-9d83-d83dac2037e0/full" rel="noopener" target="_blank">World Bank version</a>). Government pay is about <strong>5×</strong> private pay (<a href="https://khwaja.scholars.harvard.edu/resource/studentstodaypdf" rel="noopener" target="_blank">Andrabi, Das, Khwaja, "Students today, teachers tomorrow"</a>).</li>
+</ul>
+<h3 id="government-school-teachers-by-province-latest-found">Government school teachers by province (latest found)</h3>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Province</th>
+<th>Govt schools</th>
+<th>Govt teachers</th>
+<th>Notes</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Punjab</td>
+<td>48,505</td>
+<td>329,754 filled of 450,567 posts (120,813 vacant)</td>
+<td>School Information System snapshot of 10 Apr 2024</td>
+<td><a href="https://www.techjuice.pk/punjab-has-over-121000-vacant-teaching-posts-in-government-schools/" rel="noopener" target="_blank">TechJuice summarising Dawn/SIS</a></td>
+</tr>
+<tr>
+<td>Sindh</td>
+<td>41,157 (38,675 functional, 2,482 closed)</td>
+<td><strong>159,352</strong> (106,230 male, 53,122 female)</td>
+<td><strong>90% of schools rural</strong>. Tharparkar has the most functional schools of any district (3,663)</td>
+<td><a href="https://rsusindh.gov.pk/contents/profiles/Final-Annual-School-Census-2024-25%2010-08-2025.pdf" rel="noopener" target="_blank">Sindh Annual School Census 2024-25</a></td>
+</tr>
+<tr>
+<td>KP</td>
+<td>~26,800 primary</td>
+<td><strong>184,996</strong> (63% male, 37% female); 133,023 more in private schools</td>
+<td>11,315 primary schools have ≤2 working teachers; primary student-teacher ratio 41:1</td>
+<td><a href="https://kpese.gov.pk/wp-content/uploads/2026/07/Annual-Schools-Statistical-Report-2024-25.pdf" rel="noopener" target="_blank">KP Annual Schools Statistical Report 2024-25</a></td>
+</tr>
+<tr>
+<td>Balochistan</td>
+<td>15,096</td>
+<td><strong>48,841</strong></td>
+<td>3,694 schools non-functional; ~16,000 academic posts vacant (Sept 2024)</td>
+<td><a href="https://www.dawn.com/news/1857825" rel="noopener" target="_blank">Dawn, 9 Sep 2024</a></td>
+</tr>
+<tr>
+<td>ICT (FDE)</td>
+<td>~422 public schools</td>
+<td>~4,000 teachers in the NIETE programme</td>
+<td></td>
+<td><a href="https://edtechhub.org/?p=66372" rel="noopener" target="_blank">EdTech Hub</a>, <a href="https://propakistani.pk/2023/12/19/education-ministry-launches-digital-teacher-training-and-support-program/" rel="noopener" target="_blank">ProPakistani 2023</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Together that is about <strong>0.77 million government teachers</strong> (summed from the table). This is the realistic universe that a government-partnered service would serve.</p>
+<h3 id="single-teacher-and-multigrade-schools-where-the-remotest-teachers-are">Single-teacher and multigrade schools (where the remotest teachers are)</h3>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Measure</th>
+<th>Figure</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary schools enrolling girls that have one teacher, national / Balochistan / Sindh</td>
+<td>~25% / 52% / 51% (Dec 2025)</td>
+<td><a href="https://www.arabnews.pk/node/2625826/pakistan" rel="noopener" target="_blank">Arab News on Tabadlab "The Missing Ustaani"</a></td>
+</tr>
+<tr>
+<td>Primary teachers needed for 1 teacher : 30 children in schools enrolling girls</td>
+<td>115,000+ more</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Sindh and Balochistan primary schools with a single teacher for all grades</td>
+<td>41–45% (PES 2023-24)</td>
+<td><a href="https://www.thefridaytimes.com/18-Apr-2026/pakistan-s-education-statistics-projection-reality-part-ii" rel="noopener" target="_blank">Friday Times</a></td>
+</tr>
+<tr>
+<td>Government schools where one teacher handles several grades (Gallup survey)</td>
+<td>~30% (private 20%)</td>
+<td><a href="https://propakistani.pk/2026/06/24/30-of-govt-schools-in-pakistan-have-one-teacher-managing-multiple-classrooms/" rel="noopener" target="_blank">ProPakistani, Jun 2026</a></td>
+</tr>
+<tr>
+<td>Government primary schools with internet</td>
+<td>7% (private 32%)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Sindh single-teacher schools shut for lack of staff</td>
+<td>6,467 (2022)</td>
+<td><a href="https://tribune.com.pk/story/2357435/repair-of-928-schools-underway-in-sindh" rel="noopener" target="_blank">Express Tribune</a> (via search summary; unverified)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where they are:</strong> most single-teacher and multigrade schools are rural government primary schools in <strong>Sindh</strong> (Tharparkar, Umerkot, Badin, Sanghar, Khairpur have the most schools) and in <strong>Balochistan</strong>, plus the KP and former-FATA hills. These match the signal and 2G pockets in <code>07</code>. A teacher in such a school teaches grades 1–5 at once, alone, and cannot leave for training without closing the school. That is the strongest case for remote support.</p>
+<hr />
+<h2 id="2-teachers-phones-and-connectivity">2. Teachers' phones and connectivity</h2>
+<p>No representative survey of <strong>rural</strong> Pakistani teachers' phones was found. What exists:</p>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Finding</th>
+<th>Sample</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>~70% of teachers own a smartphone; 95% have intermittent internet; 73% get online through their own mobile data; ~70% use WhatsApp or Facebook with other teachers; ~50% have used WhatsApp with parents</td>
+<td>TIP schools, Mardan and Peshawar, KP (peri-urban), ~2021–22</td>
+<td><a href="https://riseprogramme.org/blog/opinions-behaviours-frustrations-lessons-teacher-technology-use-pakistan.html" rel="noopener" target="_blank">RISE / EdTech Hub blog</a></td>
+</tr>
+<tr>
+<td>Young teachers far more confident on smartphones than older ones: 52.9% "very confident" at age 21–32 vs 25.1% at 49–66</td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Teachers wanted <strong>paper copies</strong>, forgot their logins, distrusted app grading, and had sync failures. The project printed materials for 1,000 schools (PKR 25M)</td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>"80–90% of teachers had Android phones" while most parents did not</td>
+<td>Pakistan review, not a representative survey</td>
+<td><a href="https://docs.edtechhub.org/lib/HEXCEXFK/download/285CL2FG/Pakistan%20Digital%20Learning%20Landscape%20Analysis.pdf" rel="noopener" target="_blank">EdTech Hub, Pakistan Digital Learning Landscape</a> (via search summary; <strong>unverified</strong>)</td>
+</tr>
+<tr>
+<td>In the TIP-KP trial, only <strong>43.7% of schools had all teachers open an app account</strong>. Take-up was lower in female schools (42.2% vs 45.0% all-teacher; 52.9% vs 69.8% for app quiz grading)</td>
+<td>2,920 teachers, 916 schools, KP, 2025 paper</td>
+<td><a href="https://www.povertyactionlab.org/media/file-research-paper/free-choose-introducing-technology-foundational-learning-pakistan" rel="noopener" target="_blank">Andrabi et al., "Free to choose" (J-PAL PDF)</a></td>
+</tr>
+<tr>
+<td>Sindh's 2026 face-recognition attendance pilot says teachers <strong>need not own a phone</strong> and can use the head teacher's or a colleague's device</td>
+<td>official design, 6 districts</td>
+<td><a href="https://www.dawn.com/news/2023073" rel="noopener" target="_blank">Dawn</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Female teachers:</strong> No teacher-specific figure was found. The national gender gap in phone ownership (see <code>07</code>) and the TIP results suggest female teachers in remote areas are <strong>less likely to own their own smartphone, more likely to share one, and more harmed by tech made compulsory</strong>. This is an inference, not measured.</p>
+<p><strong>Working estimate for remote single-teacher and multigrade schools (unverified):</strong> 30–60% of teachers have their own Android phone with occasional data; the rest use keypad phones or shared devices. Plan for <strong>voice and SMS to be the baseline for every teacher</strong>, with the app as an extra. Measure this in the pilot's registration call.</p>
+<hr />
+<h2 id="3-what-teachers-need-and-what-they-already-receive">3. What teachers need and what they already receive</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Need</th>
+<th>What exists now</th>
+<th>Channel</th>
+<th>SMS/IVR?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scripted lesson plans</strong></td>
+<td>KP DCTE scripted lesson plans for grades 1–5 (English, Urdu, Maths, Islamiyat, Nazra, Science), aligned to SNC textbooks and "circulated" (May 2026)</td>
+<td>Web PDF / print; delivery method not stated</td>
+<td>No (as found)</td>
+</tr>
+<tr>
+<td></td>
+<td>Taleemabad/NIETE lesson plans for ICT's ~341–422 schools (~4,000 teachers). Experienced teachers found the scripts restrictive and some dropped them</td>
+<td>App and tablet</td>
+<td>No</td>
+</tr>
+<tr>
+<td></td>
+<td>TIP-KP structured pedagogy (8 weeks), with an offline-capable app as an option</td>
+<td>App + paper</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Training / CPD</strong></td>
+<td>PEELI (Punjab, British Council, 2013–2020): 123,000+ teachers trained in English</td>
+<td>In person</td>
+<td>No</td>
+</tr>
+<tr>
+<td></td>
+<td>NIETE digital CPD (FDE, 2023–)</td>
+<td>App</td>
+<td>No</td>
+</tr>
+<tr>
+<td></td>
+<td>Beaj Education: bite-size audiovisual teacher courses, 5,000+ teachers (self-reported)</td>
+<td>WhatsApp</td>
+<td>No (needs data)</td>
+</tr>
+<tr>
+<td><strong>Coaching</strong></td>
+<td>Rumi: WhatsApp AI coach, launched 14 Jan 2026, piloted in FDE schools</td>
+<td>WhatsApp</td>
+<td>No</td>
+</tr>
+<tr>
+<td></td>
+<td>Government mentors: AEOs (Punjab), DTSC/cluster mentors</td>
+<td>Visits</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Assessment</strong></td>
+<td>Punjab Training Needs Assessment for teachers was boycotted by 40,000+ teachers in Oct 2024</td>
+<td>In person</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Attendance / data</strong></td>
+<td>Punjab SIS, KP IMU (monthly visits since 2014), Sindh SSDMS app (2022) and FRAMES face recognition (2026), SEMIS census</td>
+<td>Apps, tablets, biometrics</td>
+<td><strong>SSDMS sends SMS</strong> to parents and teachers when a pupil is absent</td>
+</tr>
+<tr>
+<td><strong>Earlier SMS precedent</strong></td>
+<td>LNFBE Punjab + UNESCO, 2012: about 750 mobile messages (including teacher training) to 30 non-formal teachers in 8 districts</td>
+<td>SMS</td>
+<td><strong>Yes</strong>, but a tiny pilot with no published results found</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sources: <a href="https://kpese.gov.pk/scripted-lesson-plans/" rel="noopener" target="_blank">KP DCTE scripted plans</a>; <a href="https://edtechhub.org/?p=66372" rel="noopener" target="_blank">EdTech Hub on NIETE lesson plans</a> and <a href="https://docs.edtechhub.org/lib/XKIEQVIQ/download/4D7WW3JL/Aslam%20et%20al.%20-%202025%20-%20AI%20in%20the%20Classroom%20A%20rapid%20evaluation.pdf" rel="noopener" target="_blank">AI in the Classroom PDF</a>; <a href="https://propakistani.pk/2023/12/19/education-ministry-launches-digital-teacher-training-and-support-program/" rel="noopener" target="_blank">ProPakistani on NIETE</a>; <a href="https://dailytimes.com.pk/223231/123000-school-teachers-given-english-language-training-in-five-years" rel="noopener" target="_blank">Daily Times on PEELI</a>; <a href="https://solve.mit.edu/solutions/87906" rel="noopener" target="_blank">MIT Solve, Beaj</a>; <a href="https://www.producthunt.com/products/rumi" rel="noopener" target="_blank">Product Hunt, Rumi</a>; <a href="https://propakistani.pk/2024/10/28/over-40000-teachers-in-punjab-boycott-assessment-test-over-fears-of-failure/" rel="noopener" target="_blank">ProPakistani on the TNA boycott</a>; <a href="https://www.dawn.com/news/amp/1082089" rel="noopener" target="_blank">Dawn on the KP IMU (2014)</a>; <a href="https://propakistani.pk/2023/01/12/sindh-gives-last-warning-to-teachers-avoiding-digital-attendance/" rel="noopener" target="_blank">ProPakistani on SSDMS</a>; <a href="https://www.dawn.com/news/2023073" rel="noopener" target="_blank">Dawn on FRAMES</a>; <a href="https://tribune.com.pk/story/458954/beyond-basic-training-30-teachers-to-be-taught-through-mobile-phones" rel="noopener" target="_blank">Tribune 2012, LNFBE/UNESCO</a>.</p>
+<p><strong>What remote teachers need most</strong> (inferred from the above): (1) a <strong>ready-made daily plan for a multigrade class</strong> in the local language, (2) a short weekly <strong>"how to do this routine"</strong> explainer, (3) a person to ask, and (4) a simple way to record children's levels. All current Pakistani offers for (1)–(3) assume a smartphone and data, or an in-person visit. <strong>That is the gap this project would fill.</strong></p>
+<hr />
+<h2 id="4-evidence-on-supporting-teachers-by-phone">4. Evidence on supporting teachers by phone</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Study</th>
+<th>Place, sample</th>
+<th>What teachers got</th>
+<th>Effect</th>
+<th>Cost</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>HALI</strong> (Jukes et al. 2017), cluster RCT</td>
+<td>Kenya coast, 51 treatment + 50 control schools</td>
+<td>Training, semi-scripted lesson plans and <strong>weekly SMS</strong> support (instead of coaching visits)</td>
+<td>Classroom practice <strong>+0.57 to +1.15 SD</strong>. Literacy up to <strong>+0.64 SD</strong> on 3 of 4 measures after 2 years. Dropout fell from 5.3% to 2.1%</td>
+<td>Teachers got ~US$0.50/week airtime (~1% of a starting salary) (via search summary; unverified)</td>
+<td><a href="https://rti.org/publication/improving-literacy-instruction-kenya-through-teacher-professional-development-and-text" rel="noopener" target="_blank">RTI</a>, <a href="https://es.poverty-action.org/sites/default/files/publications/Improving%20Literacy%20Instruction%20in%20Kenya%20Through%20Teacher%20Professional%20Development%20and%20Text%20Messages%20Support%20A%20Cluster%20Randomized%20Trial%20%281%29.pdf" rel="noopener" target="_blank">IPA PDF</a></td>
+</tr>
+<tr>
+<td><strong>Tusome</strong> (national)</td>
+<td>Kenya, 20,000+ schools</td>
+<td>Teachers' guides, books, coaching with <strong>tablets</strong></td>
+<td>0.6–1.0 SD reported (unverified against the original)</td>
+<td>~US$4 per child per year (Economist)</td>
+<td><a href="https://rti.org/node/1680" rel="noopener" target="_blank">RTI</a>, <a href="https://econ.st/2DH6ShX" rel="noopener" target="_blank">Economist</a></td>
+</tr>
+<tr>
+<td><strong>Teachers' guides, cross-country</strong> (Piper et al.)</td>
+<td>Several countries</td>
+<td>Teachers' guides</td>
+<td>Guides were the most cost-effective ingredient. <strong>Overly scripted guides did worse than simplified ones</strong></td>
+<td>—</td>
+<td><a href="https://www.rti.org/rti-press-publication/effectiveness-teachers-guides-global-south" rel="noopener" target="_blank">RTI Press</a></td>
+</tr>
+<tr>
+<td><strong>EGRS II</strong> (Cilliers et al.), RCT, 3 years</td>
+<td>South Africa, Mpumalanga</td>
+<td>Same lesson plans and term training. <strong>On-site coach monthly</strong> vs <strong>virtual coach</strong> (<strong>phone call every 2 weeks</strong>, WhatsApp, tablet). One virtual coach served ~85 teachers in 50 schools</td>
+<td>On-site: oral <strong>+0.31 SD</strong>, reading <strong>+0.13 SD</strong>. Virtual: oral <strong>+0.12 SD</strong>, reading <strong>no effect</strong>, and a negative effect on home-language literacy</td>
+<td>On-site cost <strong>~23% more</strong> but was still more cost-effective</td>
+<td><a href="https://riseprogramme.org/sites/default/files/2021-01/RISE_WP-050_Cilliers_etal_2021_update_0.pdf" rel="noopener" target="_blank">RISE WP-050</a>, <a href="https://www.education.gov.za/Portals/0/Documents/Publications/EGRS/EGRS%20II%20Website%20Upload/Reports/2019_Virtual%20Coaching%20Model%20Summary%20REVISED.pdf" rel="noopener" target="_blank">DBE model summary</a></td>
+</tr>
+<tr>
+<td><strong>Nudges to teachers</strong> (Wolf &amp; Lichand 2023), RCT</td>
+<td>Rural Côte d'Ivoire, 100 schools, 2,246 pupils</td>
+<td>2 SMS or <strong>audio</strong> messages a week for a school year</td>
+<td>Teacher arm: <strong>no gain</strong>, and <strong>negative for girls</strong>. Parent arm d=0.08 (n.s.). Audio worked no better than text</td>
+<td>&lt; US$7 per student per year</td>
+<td><a href="https://www.nature.com/articles/s41539-023-00180-z.pdf" rel="noopener" target="_blank">npj Sci. Learn.</a></td>
+</tr>
+<tr>
+<td><strong>Monitoring calls</strong> (Niger, via J-PAL review)</td>
+<td>Niger adult literacy</td>
+<td>Weekly calls to teacher, village chief and students</td>
+<td><strong>+0.12 to +0.15 SD</strong></td>
+<td>—</td>
+<td><a href="https://www.povertyactionlab.org/ar/node/8138422?lang=en" rel="noopener" target="_blank">J-PAL Policy Insight 2026</a>, <a href="https://www.voxdev.org/node/300594" rel="noopener" target="_blank">VoxDev</a></td>
+</tr>
+<tr>
+<td><strong>TIP "Free to choose"</strong>, RCT</td>
+<td><strong>KP, Pakistan</strong>: 2,920 teachers, 916 public primary schools, 8 weeks</td>
+<td>Targeted instruction + structured pedagogy. App paper / mandatory / optional</td>
+<td>Overall <strong>+0.12 SD</strong>. Optional app <strong>+0.19 SD</strong>, mandatory <strong>+0.10 SD</strong>. Female schools: mandatory <strong>0.02</strong> vs optional <strong>0.17 SD</strong></td>
+<td>"Low-cost"; uses teachers' own phones</td>
+<td><a href="https://www.povertyactionlab.org/media/file-research-paper/free-choose-introducing-technology-foundational-learning-pakistan" rel="noopener" target="_blank">Andrabi et al. 2025</a></td>
+</tr>
+<tr>
+<td><strong>NIETE</strong> (Taleemabad), ICT</td>
+<td>31 treatment vs 30 control schools, 4,796 pupils</td>
+<td>Lesson plans, coaching, app</td>
+<td><strong>+0.28 SD</strong> pooled (the same report also cites +0.18 SD for numeracy)</td>
+<td>—</td>
+<td><a href="https://impact-microsite.vercel.app/reports/internal/ASER_2025_ICT_Impact_Report_FINAL.pdf" rel="noopener" target="_blank">Vendor ASER 2025 report</a> (not independent; <strong>unverified</strong>). External <a href="https://impact-microsite.vercel.app/reports/external/CERP%20-%20NIETE%20Phase%20I%20Evaluation%20Report%20.pdf" rel="noopener" target="_blank">CERP Phase I evaluation</a> not reviewed</td>
+</tr>
+<tr>
+<td><strong>Ghana IVR for students and teachers</strong> (EdTech Hub 2021), RCT</td>
+<td>Ghana</td>
+<td>IVR audio content</td>
+<td>Results not retrieved (<strong>unverified</strong>)</td>
+<td>—</td>
+<td><a href="https://docs.opendeved.net/lib/98F3L2WF" rel="noopener" target="_blank">OpenDevEd record</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reading the evidence:</strong></p>
+<ol>
+<li><strong>Structured lesson plans plus a light remote touch work</strong> (HALI). Remote touch alone (nudges) does not (Côte d'Ivoire).</li>
+<li><strong>A phone coach is weaker than a visiting coach but not useless.</strong> EGRS II phone calls began as vague check-ins and only improved once each call followed a script of set pedagogy questions (<a href="https://www.education.gov.za/Portals/0/Documents/Publications/EGRS/EGRS%20II%20Website%20Upload/Reports/2019_Virtual%20Coaching%20Model%20Summary%20REVISED.pdf" rel="noopener" target="_blank">DBE</a>).</li>
+<li><strong>Choice beats compulsion with Pakistani teachers, especially women</strong> (TIP).</li>
+<li>The <em>Nature</em> tutoring paper in <code>06</code> shows government teachers can themselves deliver phone tutoring well.</li>
+</ol>
+<hr />
+<h2 id="5-teacher-data-sent-back-by-sms">5. Teacher data sent back by SMS</h2>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>System</th>
+<th>What is reported</th>
+<th>How</th>
+<th>Status</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EduTrac</strong> (Uganda, MoES + UNICEF)</td>
+<td>Teacher and head-teacher attendance, P3/P6 pupil attendance, violence cases</td>
+<td><strong>SMS to free short code 6200</strong> from any network. ~10,000 reporters in 3,800+ schools</td>
+<td>Pilot-era; status in 2026 unknown</td>
+<td><a href="https://www.unicef.org/uganda/what-we-do/edutrac" rel="noopener" target="_blank">UNICEF Uganda</a>, <a href="https://github.com/unicefuganda/edtrac/blob/master/README.md" rel="noopener" target="_blank">GitHub (RapidSMS)</a></td>
+</tr>
+<tr>
+<td><strong>Sindh SSDMS</strong> (2022, EU/UNICEF)</td>
+<td>Teacher and pupil attendance</td>
+<td>App. It <strong>sends SMS</strong> out to parents and teachers; replies by SMS were not found. Teachers were threatened with action in 2023 for not using it</td>
+<td>Active 2023; replaced by FRAMES pilot (2026)</td>
+<td><a href="https://propakistani.pk/2023/01/12/sindh-gives-last-warning-to-teachers-avoiding-digital-attendance/" rel="noopener" target="_blank">ProPakistani</a>, <a href="https://www.dawn.com/news/2023073" rel="noopener" target="_blank">Dawn</a></td>
+</tr>
+<tr>
+<td><strong>Sindh biometrics</strong></td>
+<td>Staff attendance</td>
+<td>Fingerprint + GPS by field monitors. Action against 40,000 absent teachers</td>
+<td>2010s</td>
+<td><a href="https://www.worldbank.org/en/news/feature/2017/02/13/smart-solutions-to-improve-pakistans-education" rel="noopener" target="_blank">World Bank feature</a></td>
+</tr>
+<tr>
+<td><strong>KP IMU</strong></td>
+<td>Teacher absence, facilities</td>
+<td>Monitors visit each school monthly. Unauthorised absence reported to fall from 23% to 12% (government claim)</td>
+<td>Since 2014</td>
+<td><a href="https://www.dawn.com/news/amp/1082089" rel="noopener" target="_blank">Dawn 2014</a>, <a href="https://tribune.com.pk/story/1329144/entertainment" rel="noopener" target="_blank">Tribune</a></td>
+</tr>
+<tr>
+<td><strong>Punjab</strong></td>
+<td>Enrolment, staffing, teacher data</td>
+<td>School Information System (app/web)</td>
+<td>Active</td>
+<td><a href="https://www.techjuice.pk/punjab-has-over-121000-vacant-teaching-posts-in-government-schools/" rel="noopener" target="_blank">TechJuice/SIS</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Lessons:</strong></p>
+<ul>
+<li>Pakistani systems collect data for <strong>accountability</strong> (attendance tied to pay). SMS appears only as an <strong>outbound alert</strong>.</li>
+<li>Teachers have resisted surveillance tools. Sindh unions boycotted an attendance app's training, and in 2023 the Sindh High Court allowed pay to be withheld from teachers who did not use the app (<a href="https://tribune.com.pk/story/2536494/sindh-governments-mobile-app-for-teacher-attendance-a-bold-reform-or-another-failed-gimmick-1" rel="noopener" target="_blank">Tribune</a>; detail via search summary).</li>
+<li>The J-PAL review finds that phone monitoring sometimes <strong>undermines teacher motivation</strong> without improving learning (<a href="https://www.povertyactionlab.org/ar/node/8138422?lang=en" rel="noopener" target="_blank">J-PAL</a>).</li>
+<li>EduTrac shows that <strong>free short-code SMS reporting</strong> by head teachers can work at scale in a low-income country.</li>
+</ul>
+<hr />
+<h2 id="6-implications-for-this-project-text-only-scope">6. Implications for this project (text-only scope)</h2>
+<p><em>Scope as confirmed by the user on 2026-12-11: </em><em>text only</em><em> (lesson plans, quizzes, notices, data reporting), with small images where feasible. No voice, IVR or coaching calls. The channels are plain SMS and an Android app that holds preloaded content, unlocks it by SMS and assembles coded SMS.</em></p>
+<p><strong>Who:</strong> about <strong>0.77M government teachers</strong>, of whom the target is the rural primary and multigrade subset, especially in Sindh, Balochistan and KP. Add low-cost private teachers later through school owners. For a first pilot district with many single-teacher schools, consider Tharparkar, Umerkot or Badin (Sindh), or a Balochistan district (choose using SEMIS/BEMIS data).</p>
+<p><strong>What to send, and by which channel</strong></p>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Content</th>
+<th>Keypad phone (plain SMS)</th>
+<th>Android (app)</th>
+<th>Frequency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Term pack:</strong> multigrade lesson plans, a short teacher's guide, placement test, small diagrams (simplified, not heavily scripted)</td>
+<td>Printed booklet (from the district office or a cluster meeting). SMS refers to page numbers</td>
+<td><strong>Preloaded once</strong> (SD card, Bluetooth or a one-off download at a town or cluster centre; see <code>08</code>)</td>
+<td>Once per term</td>
+</tr>
+<tr>
+<td><strong>"Today's lesson"</strong>: a 1–2 line activity prompt, or an unlock code for the day's plan</td>
+<td>Plain Urdu/Sindhi SMS</td>
+<td>Coded SMS unlocks the plan and shows the full text and images</td>
+<td>3–5 per week</td>
+</tr>
+<tr>
+<td><strong>Corrections, updates, new quiz items</strong></td>
+<td>Short SMS</td>
+<td>Coded multi-part SMS assembled by the app</td>
+<td>As needed</td>
+</tr>
+<tr>
+<td><strong>Notices</strong> (term dates, cluster meeting, exam schedule)</td>
+<td>SMS</td>
+<td>SMS (app files it)</td>
+<td>As needed</td>
+</tr>
+<tr>
+<td><strong>Teacher self-check quiz</strong> (1–3 questions on that week's routine, answer A/B/C)</td>
+<td>SMS question, SMS reply</td>
+<td>In-app, answer sent by coded SMS</td>
+<td>Weekly</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What teachers send back</strong> (reply SMS to one registered number; ask operators or the department for a free or zero-rated short code, as Uganda's EduTrac did):</p>
+<ul>
+<li><strong>Learning levels</strong>: counts of children at each level after each placement test, e.g. <code>L 12 8 5 3</code>. Counts only, never child names.</li>
+<li><strong>Plan progress</strong>, e.g. <code>P 14</code> for lesson 14 done.</li>
+<li><strong>Quiz answers</strong> and <strong>one problem code</strong> from a fixed list (e.g. <code>H3</code> = "children absent", <code>H5</code> = "need booklet").</li>
+</ul>
+<p>The app builds these replies so teachers do not have to type the codes. Avoid teacher-attendance reporting and anything that looks like monitoring. Unions resist it, and the J-PAL review finds it can reduce motivation (section 5).</p>
+<p><strong>Android vs keypad:</strong> assume about half of remote teachers use keypad phones or shared devices (unverified). The <strong>plain-SMS + print path must work on its own</strong>. The app is an <strong>optional</strong> upgrade, since in TIP making an app mandatory cut learning gains to near zero in female teachers' schools.</p>
+<p><strong>What the evidence implies for a text-only design.</strong> Text alone works when it backs up structured lesson plans (Kenya HALI, +0.64 SD). Messages without structure or follow-up do not work (Côte d'Ivoire nudges, no effect). Remote contact without a human is weaker than a visit (EGRS II). The main risk is <strong>low uptake and drift after the first weeks</strong>. Text-based ways to counter it:</p>
+<ul>
+<li>Make every message ask for something back, such as a quiz or progress code.</li>
+<li><strong>Auto-reply</strong> with feedback and a running score.</li>
+<li>Send an <strong>SMS alert to the cluster head or AEO</strong> when a teacher has not replied for 2 weeks, so they can follow up in person.</li>
+<li>Use <strong>existing monthly cluster meetings</strong> to hand out booklets, load the app and solve problems.</li>
+<li>Recognise teachers who keep going, e.g. a term certificate counted toward CPD.</li>
+</ul>
+<p><strong>Risks</strong></p>
+<div class="table-scroll"><table class="compact">
+<thead>
+<tr>
+<th>Risk</th>
+<th>Mitigation (text-only)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Workload</strong>: one teacher, 5 grades, plus department reporting</td>
+<td>Under 5 minutes a day. Replace content rather than add it. Reply codes of 1–2 characters</td>
+</tr>
+<tr>
+<td><strong>Low uptake / drop-off</strong></td>
+<td>Reply-required messages, auto-feedback, supervisor SMS follow-up, cluster meetings (above)</td>
+</tr>
+<tr>
+<td><strong>Trust / spam</strong></td>
+<td>One registered sender ID; launch letter from the district education office; first SMS names the AEO or cluster head</td>
+</tr>
+<tr>
+<td><strong>Monitoring backlash</strong></td>
+<td>Collect learning data only; do not share any individual teacher's data with district officers; publish this rule</td>
+</tr>
+<tr>
+<td><strong>Gender</strong>: female teachers less likely to own smartphones, and harmed when tech is made compulsory</td>
+<td>SMS + print first, app optional; no requests for photos; messages sent in school hours</td>
+</tr>
+<tr>
+<td><strong>Literacy and language of SMS</strong>: Urdu script on keypad phones costs more segments (<code>02</code>)</td>
+<td>Short messages; Roman Urdu or Sindhi where handsets lack script support (test in pilot)</td>
+</tr>
+<tr>
+<td><strong>Over-scripting</strong>: experienced teachers rejected the NIETE scripts</td>
+<td>Short, flexible plans with multigrade options</td>
+</tr>
+<tr>
+<td><strong>Vacancies and closed schools</strong></td>
+<td>Use SEMIS data to target functional schools</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Open questions for the pilot:</strong></p>
+<ul>
+<li>What is the actual phone mix among teachers? Ask at SMS registration, e.g. <code>1</code> = keypad, <code>2</code> = Android.</li>
+<li>What share of teachers still reply after 8 weeks?</li>
+<li>Can Urdu or Sindhi script be displayed on the keypad phones in use?</li>
+<li>Will the provincial department endorse the service (STEDA/RSU in Sindh, DCTE in KP, PEACE/BEMIS in Balochistan)? Endorsement brings trust, and possibly a free short code through operator CSR.</li>
+</ul>
+<p class="note">Rendered from <code>findings/10-teachers-remote-pakistan.md</code>. Every factual claim links to its source;
+claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>
+</main>
+</div>
+</body>
+</html>
