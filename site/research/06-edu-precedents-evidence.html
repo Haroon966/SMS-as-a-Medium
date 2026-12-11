@@ -38,7 +38,7 @@
 <main class="content doc">
 <h1 id="06-teaching-by-sms-and-phone-call-programs-and-evidence">06 — Teaching by SMS and phone call: programs and evidence</h1>
 <blockquote>
-<p><strong>Scope update (2026-12-11):</strong> the users are <strong>teachers</strong> in remote Pakistan, sending is domestic (from inside Pakistan to Pakistani numbers), and the content is <strong>text only</strong>: lesson plans, quizzes, notices and teacher reports, with optional small pictures. Voice, IVR and calls are <strong>out of scope</strong>. This file was researched before those decisions. Its per-learner SMS costs apply per teacher, and its voice material is kept for reference only. See <code>reports/SUMMARY.md</code>.</p>
+<p><strong>Scope update (2026-12-11):</strong> the users are <strong>teachers</strong> in remote Pakistan, sending is domestic (from inside Pakistan to Pakistani numbers), and the content is <strong>text only</strong>: lesson plans, quizzes, notices and teacher reports, with optional small pictures. Voice, IVR and calls are <strong>out of scope</strong>. This file was researched before those decisions. Its data is kept as found; its "Implications" section was rewritten for teachers and text only on 2026-12-12. Per-learner SMS costs apply per teacher, and voice material is for reference only. See <code>reports/SUMMARY.md</code>.</p>
 </blockquote>
 <p>Research date: 2026-12-11. This file covers what has been tried for teaching over SMS, voice calls and IVR, and whether it worked. It does not repeat the gateway and price material in <code>04-gateways-cost-alternatives.md</code>.</p>
 <p>Effect sizes are in standard deviations (SD). As a rough guide, 0.1 SD is small but real, 0.2–0.3 SD is good for an education program, and 0.5 SD or more is unusually large. "LAYS" means learning-adjusted years of schooling, a World Bank cost-effectiveness measure. Costs are in USD as reported, for the year of each study. Anything marked <strong>unverified</strong> comes from one low-authority source, from the organisation's own claims, or is my inference.</p>
@@ -408,23 +408,27 @@
 <li>Reminders and human calls keep people engaged (ElimuLeo; Karachi T2).</li>
 <li>All the strong programs were <strong>short: 8–15 weeks</strong>. There is no rigorous evidence on year-long SMS-only engagement (<strong>unverified</strong> gap).</li>
 </ul>
-<h2 id="8-implications-for-this-project">8. Implications for this project</h2>
+<h2 id="8-implications-for-this-project-revised-2026-12-12-teachers-text-only">8. Implications for this project (revised 2026-12-12: teachers, text only)</h2>
+<p><em>The evidence above is unchanged. This section was rewritten after the project narrowed to </em><em>teachers</em><em> as the users and </em><em>text only</em><em>
+(lesson plans, quizzes, notices and teacher reports; no voice, IVR or calls).</em></p>
 <ol>
-<li><strong>Best-supported design: a "phone TaRL" loop.</strong> Run a short phone placement test, send 1–2 SMS a week of level-matched problems (readable as plain Urdu or Roman Urdu on a keypad phone), and add a <strong>weekly 15–20 min live call</strong> or a recorded <strong>IVR lesson with a periodic human call</strong>. Expect about 0.3 SD for about $11–19 per child over 8 weeks, on the evidence from Botswana and the five countries.</li>
-<li><strong>Target user: the caregiver and child pair</strong> for primary-age numeracy and literacy. Design for the <strong>father as phone holder</strong> and the <strong>child or sibling as reader</strong>. Use voice so that low-literacy mothers can take part. For adult learners, pair SMS practice with a local class or facilitator, as in Niger and Mobilink–UNESCO. For teachers, the <em>Nature</em> paper shows government teachers can make the calls effectively, so teachers can be the <strong>tutors</strong> rather than the end users.</li>
-<li><strong>SMS alone is a weak bet for learning gains.</strong> Use it for practice problems, reminders, nudges and parent prompts, not as the main teaching channel. The "structured SMS compiled in an app" idea (files 01–02) does not reach keypad phones anyway. For this audience, <strong>IVR and voice calls deserve as much weight as SMS</strong>.</li>
-<li><strong>Pitfalls to design out:</strong>
-   - Unknown 4-digit senders look like spam, so introduce the number in person, through the school or the mosque, and use <strong>one number for both SMS and IVR</strong>.
-   - Uptake without a human is about 17%, so budget for calls.
-   - Interest fades after the first months, so run short cycles of 8–15 weeks with re-placement.
-   - Mothers may never see the messages.
-   - Content not matched to the child's level is wasted.
-   - Writing gains fade without continued practice.
-   - Measure learning with a phone-based ASER-style test and a control group from day one. The Sierra Leone null result shows that success is not automatic.</li>
-<li><strong>Open questions (unverified):</strong>
-   - Pakistan-specific cost per child for IVR minutes (see the file 04 prices for SMS).
-   - Whether operators will zero-rate an education IVR line, as Viamo 3-2-1 and Safaricom–Eneza did.
-   - Whether results hold outside school-closure emergencies. The <em>Nature</em> authors argue they likely do, but the evidence comes from closure periods.</li>
+<li><strong>Text on its own is the weak point.</strong> In the five-country trial, SMS alone gave only <strong>+0.08 SD</strong> (section 1). In Karachi, recorded
+   lessons without a person behind them were used by <strong>17%</strong> of students (section 2). Text sent to teachers with no reason to reply will
+   often go unread.</li>
+<li><strong>What the evidence suggests for a text-only design:</strong>
+   - Send <strong>teaching material, not reminders</strong>. Structured, level-appropriate content worked; untargeted content did not (section 1).
+   - <strong>Build replies into every message</strong> (quiz answers, "taught" confirmations, class level counts), so there is a reason to engage
+     and a signal of who is reading.
+   - <strong>Follow up on silence by SMS</strong> through a supervisor or cluster head. The human element that made calls work can be partly
+     replaced by a person who reads replies and writes back.
+   - Use <strong>existing in-person cluster meetings</strong> for what text can't do: handing out printed packs, loading the app, discussing problems.</li>
+<li><strong>Teachers are a better audience for text than caregivers.</strong> They read Urdu, they already work from lesson plans, and the <em>Nature</em> paper
+   shows government teachers can deliver structured content effectively. File 10 has teacher-specific evidence (Kenya HALI: lesson plans
+   plus weekly SMS, up to +0.64 SD; Côte d'Ivoire: reminders alone, no effect).</li>
+<li><strong>Measure from day one.</strong> Track open and reply rates per teacher, and compare classroom results against schools without the service.
+   The Sierra Leone null result shows success is not automatic.</li>
+<li><strong>Open questions:</strong> whether text-only uptake among teachers holds beyond the first few weeks, and whether a reply-and-follow-up loop
+   can replace a live call. Neither has been tested directly; the pilot should test both.</li>
 </ol>
 <p class="note">Rendered from <code>findings/06-edu-precedents-evidence.md</code>. Every factual claim links to its source;
 claims marked unverified still need checking. Prices and policies are as of the date in the file.</p>

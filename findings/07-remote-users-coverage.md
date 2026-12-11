@@ -1,6 +1,6 @@
 # 07 — Who and where: remote users and the network in Pakistan
 
-> **Scope update (2026-12-11):** the users are **teachers** in remote Pakistan, sending is domestic (from inside Pakistan to Pakistani numbers), and the content is **text only**: lesson plans, quizzes, notices and teacher reports, with optional small pictures. Voice, IVR and calls are **out of scope**. This file was researched before those decisions. Its per-learner SMS costs apply per teacher, and its voice material is kept for reference only. See `reports/SUMMARY.md`.
+> **Scope update (2026-12-11):** the users are **teachers** in remote Pakistan, sending is domestic (from inside Pakistan to Pakistani numbers), and the content is **text only**: lesson plans, quizzes, notices and teacher reports, with optional small pictures. Voice, IVR and calls are **out of scope**. This file was researched before those decisions. Its data is kept as found; its "Implications" section was rewritten for teachers and text only on 2026-12-12. Per-learner SMS costs apply per teacher, and voice material is for reference only. See `reports/SUMMARY.md`.
 
 Research date: 2026-12-11. Goal as clarified: deliver **educational content** to people in remote
 Pakistan whom only voice calls or SMS reach, with no usable mobile internet. This file adds to
@@ -212,43 +212,33 @@ Balochistan, ex-FATA and Thar are likely well below 30% (inference, no direct fi
 - **Polly** (CMU, Pakistan): a viral voice service that spread among low-literate users with no training ([CMU](https://www.cs.cmu.edu/~Polly/pubs/CHI13-Extended-old.pdf)).
   A 2016 IVR survey of ~67k Pakistanis found task success varied from 0–75% depending on interface design ([Raza et al.](https://www.aghaaliraza.com/publications/2016--DEV--Real-time_Automated_Surveys_among_Low-literate_Masses_using_Voice-based_Telephone_Services.pdf)).
 
-## 6. Implications for this project
+## 6. Implications for this project (revised 2026-12-12: teachers, text only)
 
-**Realistic target users.**
-- (a) Adults and adolescents in rural households where the only phone is a 2G feature phone, often shared.
-- (b) Out-of-school children and adolescent girls (13.4M girls), who will reach content through a parent's or brother's phone.
-- (c) Teachers and community volunteers in remote schools, who are literate and can relay content.
+*The data above is unchanged. This section was rewritten after the project narrowed to **teachers** in remote Pakistan and **text
+only** (no voice, IVR or calls).*
 
-True "no-signal-for-data" geography (Balochistan, Waziristan, Thar, GB side valleys) is the core. The *usage-gap* population
-(feature phone or no data budget, even under 4G) is far larger and needs the same design.
+**Users.** Teachers in remote schools, often single-teacher or multigrade, in Balochistan, Waziristan and other merged districts, Thar,
+Cholistan and Gilgit-Baltistan side valleys (see file 10 for numbers). Unlike the general rural population, **teachers read Urdu**,
+so the literacy figures in section 3 matter much less.
 
-**Which channel reaches most of them.**
+**Channels.**
 
-| Channel | Reaches feature phones | Reaches non-readers | User cost | Verdict |
-|---|---|---|---|---|
-| Plain SMS (human-readable) | Yes | No | Free to receive | Good for reminders, short facts, quiz prompts, and "call this number" nudges for the literate |
-| Structured SMS + app (original idea) | **No** | No | Free | Only for smartphone holders, mainly teachers/relays (see files 01–02) |
-| Outbound voice calls / IVR (we call them) | Yes | **Yes** | Free to receive | **Best single reach channel** for lessons. Project pays per minute |
-| Inbound IVR on 0800 | Yes | Yes | Free since Feb 2026 | On-demand lessons and replay. Pair with SMS that says "call 0800-…" |
+| Channel | Works on keypad phones | Cost to teacher | Use |
+|---|---|---|---|
+| Plain readable Urdu SMS | Yes | Free to receive | Short lesson plan summaries, quiz questions, notices |
+| Coded SMS + Android app (original idea) | No | Free to receive | Full lesson plans, quizzes and pictures, with content loaded once and unlocked by SMS |
+| Replies by SMS | Yes | Rs 1.80–2.50 each unless zero-rated (file 12) | Quiz answers, "taught" confirmations, attendance and level counts |
 
-Recommended mix: **IVR/voice as the main lesson carrier, with plain SMS as the scheduler and nudge**.
-The structured-SMS app is a teacher/relay tool, not the end-learner channel.
-
-**Languages needed.** Audio in Urdu plus at least Pashto, Sindhi, Balochi, Saraiki and Brahui for the core remote regions. Add Shina
-and Balti for GB. SMS text in Urdu script (and Sindhi script for Sindh), kept very short (one 70-character UCS-2
-part if possible), or in Roman Urdu where testing shows it's better understood (**unverified** which is better; test it).
-
-**Design constraints.**
-- *Shared phones:* address the household, not one person. Let people choose a call time (evening, when the phone is home). Lesson IDs/PINs should be
-  child-specific, not tied to the phone.
-- *Women's access:* 27% ownership gap and 36% family disapproval. Make content family-acceptable and announce it as education
-  from a trusted sender (school, NGO). Calls should come from a stable, recognisable number. Allow a female voice.
-- *Literacy:* assume the listener can't read. Use voice menus with a 1–2 key choice, and keep SMS to one line plus a number to call.
-- *Cost to user:* must be zero. Use outbound calls and SMS, toll-free 0800 inbound, and a free or reverse-billed short code for replies.
-- *Power and network:* calls must be short (2–5 min) and resumable. Retry missed calls. Expect days-long outages in shutdown areas.
-  SMS survives data shutdowns but not full blackouts.
-- *Take-up:* the Pakistan IVR RCT reached under a third of students. Budget for community mobilisation through teachers and elders, not just
-  the technology.
+**What the coverage data means for the design.**
+- *2G is the floor.* 28% of users are still on 2G, and no 2G switch-off is announced (file 09). SMS over 2G works everywhere there is a signal.
+- *Shutdowns.* Data shutdowns (Balochistan 2025) usually left SMS working, so a text service keeps running when data is cut. Full blackouts
+  (Waziristan, July 2025) stop SMS too: queue messages and resend.
+- *Shared phones and female teachers.* Women own phones less often (68% vs 93%), and some share a family phone. Keep every message
+  suitable for anyone in the household to read, and never send student names or private data by SMS.
+- *Language.* Urdu script for SMS text. Regional languages matter less for teachers than for the public, but Sindhi script may help in
+  Sindh (**unverified**; test it).
+- *Cost to teacher.* Receiving is free (incoming SMS believed free; **unverified**). Replies need a zero-rated short code or a
+  reimbursed SMS bundle.
 
 ## Sources (main)
 PTA/USF: https://www.pta.gov.pk/assets/media/Annual%20Report%202025-25%20Nov%2025.pdf ; https://usf.org.pk/storage/publications/1781695222-usf-annual-report-2024-2025pdf.pdf ;

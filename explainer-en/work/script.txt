@@ -1,0 +1,12 @@
+Pakistan has about two million teachers. More than half of them work in rural areas, and many teach in places with a phone signal, but no mobile internet.
+So we asked a simple question. Can lesson plans, quizzes and notices reach these teachers by plain SMS? Text only, sent inside Pakistan, to Pakistani numbers.
+The signal is there. About ninety-four percent of people have mobile coverage. Twenty-eight percent of mobile users are still on 2G. And when Balochistan cut mobile data in 2025, SMS mostly kept working.
+The core idea is an Android app that watches incoming SMS, picks out coded messages, and puts the parts back together. It compiles them into a lesson plan, a quiz, or a result.
+Each message starts with a short header: the protocol, a message ID, the part number, and a checksum. Parts can arrive in any order. If one goes missing, the app asks for just that part again, and a signature stops fake messages.
+There are limits. Google Play doesn't allow apps to read SMS, so the app is installed directly. iPhones can't do it at all. So the app is for teachers with Android phones.
+Teachers with keypad phones are not left out. They get readable Urdu SMS: short daily lesson summaries, quiz questions and notices, plus a printed term pack. They reply with simple codes.
+Pictures are possible too. A simple black and white diagram fits in two to eight SMS. A photo doesn't. One fifty kilobyte photo would need about four hundred and seventy-seven messages.
+Cost decides the design. A full lesson plan as plain Urdu SMS costs about three hundred and eighty rupees per teacher a month. A short daily summary costs about seventy-six. Cheapest of all: load the term's content once at a cluster meeting, then unlock it by SMS, for about thirty rupees.
+The main risk isn't technology. It's attention. SMS on its own gave only small gains in trials. But in Kenya, lesson plans plus weekly SMS raised literacy by up to point six four standard deviations. So every message should invite a reply, and if a teacher goes quiet for two weeks, the cluster head gets an SMS.
+Send from one registered sender, through an SMS company that reaches every network: Jazz, PTML, Zong and SCOM. Personal SIMs are fine for a test, but not for a real service.
+Next, we get real price quotes from the operators. Then we pilot for eight weeks with about one hundred and fifty remote teachers on every network, with a comparison group.

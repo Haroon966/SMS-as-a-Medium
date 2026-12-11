@@ -1,6 +1,6 @@
 # 08 — Delivery models and economics (educational content, voice/SMS-only areas)
 
-> **Scope update (2026-12-11):** the users are **teachers** in remote Pakistan, sending is domestic (from inside Pakistan to Pakistani numbers), and the content is **text only**: lesson plans, quizzes, notices and teacher reports, with optional small pictures. Voice, IVR and calls are **out of scope**. This file was researched before those decisions. Its per-learner SMS costs apply per teacher, and its voice material is kept for reference only. See `reports/SUMMARY.md`.
+> **Scope update (2026-12-11):** the users are **teachers** in remote Pakistan, sending is domestic (from inside Pakistan to Pakistani numbers), and the content is **text only**: lesson plans, quizzes, notices and teacher reports, with optional small pictures. Voice, IVR and calls are **out of scope**. This file was researched before those decisions. Its data is kept as found; its "Implications" section was rewritten for teachers and text only on 2026-12-12. Per-learner SMS costs apply per teacher, and voice material is for reference only. See `reports/SUMMARY.md`.
 
 Research date: 2026-12-11. All prices are as of that date unless a source date is given. FX is about PKR 280 = USD 1 (**unverified**, same as findings/04). Anything marked **unverified** is my estimate, comes from a vendor listing I could not confirm, or comes from a search snippet only. This file builds on `02-message-format.md` (sizes, compression) and `04-gateways-cost-alternatives.md` (SMS prices, registration). `05` covers IVR in depth; here IVR is only cost-compared.
 
@@ -139,40 +139,39 @@ Per-unit costs stay flat with scale. Volume discounts and operator deals are the
 | Donor / RCT funding | **Verified** pattern: World Bank SIEF funded the Sindh SMS RCT and the Pakistan/Nepal IVR RCT | [SIEF](https://www.worldbank.org/en/programs/sief-trust-fund/brief/delivering-remote-learning-in-developing-countries-using-a-low-tech-solution-nepal-and-pakistan) |
 | Design levers (no partner needed) | Verified by the math above: pre-load + keys, a weekly digest instead of daily, Roman Urdu for keypad text (5 to 2 segments), SMS only to devices that have not synced | 02, 04 |
 
-## 4. Implications for this project
+## 4. Implications for this project (revised 2026-12-12: teachers, text only)
 
-**Recommended hybrid design**, anchored on a teacher or community "hub" per village:
+*The models and costs above are unchanged. Read "learner" as "teacher". This section was rewritten after the project narrowed to
+**teachers** and **text only** (no voice, IVR or calls). Real prices are now in file 12.*
 
-| Learner's phone | Primary content channel | Interaction channel | Recurring cost (est.) |
+**Recommended design:**
+
+| Teacher's phone | Content | Replies | Recurring cost (est., at Rs 3.80/SMS) |
 |---|---|---|---|
-| Keypad phone | **Audio lessons**: 0800 dial-in (free to the learner) plus a scheduled callback for people who do not dial in | 1 weekly SMS quiz (1 segment) with replies to a short code; seek zero-rating | Rs ~120–670 IVR + Rs ~30 SMS |
-| Android, no data | **Pre-loaded bundle** (shared by Bluetooth from the hub teacher's phone each term; SD card only where sharing fails) | Formatted `#TA1` SMS for unlock keys, answer keys and corrections; the app sends results back as 1 compact SMS | Rs ~30 |
-| Android, occasional data | Same, plus sync when a signal appears | Data first, SMS fallback | < Rs 30 |
-| Hub teacher | Full bundle plus the APK, refreshed on visits to town | Weekly class report by SMS; phones struggling learners (the RCT shows this lifts uptake) | Teacher stipend dominates |
+| Android | **Load once, unlock by SMS** (model c): the term's lesson plans, quizzes and pictures loaded at a cluster meeting by Bluetooth or memory card. Coded `#TA1` SMS carry unlock codes, the week's plan, corrections and new quizzes (model d) | The app sends answers and "taught" back as one compact SMS | Rs ~30 a month |
+| Keypad | **Readable Urdu SMS** (model a, but one short SMS a day, not the full plan) plus a printed term pack | Reply codes to a short code or long number (model b); seek zero-rating | Rs ~76 a month for 1 SMS a day |
 
-- Do **not** use model a (full lesson text by SMS) as the main channel. It costs the most per unit of learning, and audio serves keypad users better.
-- Use plain SMS only for short prompts, reminders and quizzes.
-- Use model d (multi-part formatted SMS) for small corrections, new quiz sets and urgent lessons, not for routine content.
+- Do **not** send full lesson plans as Urdu SMS. At Rs ~380 a teacher a month it is the most expensive option.
+- Keep each readable Urdu SMS under 70 characters. Every extra part is billed.
+- Pictures: in the loaded content, referenced by number. Only small diagrams go by SMS (file 11).
 
-**Minimum pilot (8 weeks, 2 villages or schools, about 150 learners: about 100 keypad and 50 Android, 3 lessons a week = 24 lessons):**
+**Minimum pilot (8 weeks, about 150 teachers on all networks, including one SCOM site in GB or AJK):**
 
 | Item | Math | Cost |
 |---|---|---|
-| IVR audio (worst case, robo-call rate) | 100 × 24 × 3 min × Rs 11.2 | Rs ~80,600 |
-| SMS quiz for keypad users | 100 × 24 × 2 seg × Rs 3.80 | Rs ~18,200 |
-| Android: SD cards (if needed) plus key SMS | 50 × (Rs 1,400 + 16 × 3.80) | Rs ~73,000 |
-| Sender ID or short code registration | Rs 5k–25k (**unverified**, 04) | Rs ~25,000 |
-| **Total excluding staff and content** | | **~Rs 200k (~$700)** |
+| SMS, about 33 a teacher a month at pay-as-you-go Rs 3.10–3.50 (file 12) | 4,950 × Rs 3.10–3.50 × 2 months | Rs ~31,000–35,000 |
+| Reply bundles for teachers (if no zero-rated code) | 150 × Rs 60–96 × 2 months | Rs ~18,000–29,000 |
+| Memory cards for Android teachers (only if Bluetooth sharing fails) | 75 × Rs 1,000–1,400 | up to Rs ~105,000 |
+| Sender name registration | Rs 2,500–5,000 once (file 12) | Rs ~5,000 |
+| **Total excluding staff and content** | | **Rs ~55,000–175,000** |
 
-What to measure in the pilot:
-1. SMS and formatted-SMS delivery rate per operator (Jazz, Zong, Ufone).
-2. Share of learners who listen to at least 1, and at least 50%, of the audio lessons.
-3. Quiz reply rate with learner-paid replies vs zero-rated replies (ask an operator for a zero-rated trial).
-4. How many Android learners actually receive the bundle by Bluetooth.
-5. Cost per *active* learner, not per enrolled learner.
-6. A simple pre/post quiz score.
-
-Get real per-minute and 0800-inbound quotes from Zong, Jazz and Ufone before the pilot. That single number decides whether IVR costs Rs 120 or Rs 670 a learner a month.
+What to measure:
+1. Delivery rate per network (Jazz, Zong, PTML, SCOM) for readable and coded SMS.
+2. Share of teachers who open each lesson plan (app) and reply (both phone types), week by week.
+3. Reply rate with teacher-paid replies vs zero-rated or reimbursed replies.
+4. How many Android teachers get the content loaded by Bluetooth.
+5. Cost per *active* teacher.
+6. A simple classroom result measure against comparison schools.
 
 ## Sources
 - PTA 0800 free calling (2026-02-10): https://www.pta.gov.pk/category/pta-enables-free-calling-to-toll-free-%280800%29-numbers-for-mobile-subscribers-899892953-2026-02-11

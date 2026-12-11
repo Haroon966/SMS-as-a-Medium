@@ -1,6 +1,6 @@
 # 06 — Teaching by SMS and phone call: programs and evidence
 
-> **Scope update (2026-12-11):** the users are **teachers** in remote Pakistan, sending is domestic (from inside Pakistan to Pakistani numbers), and the content is **text only**: lesson plans, quizzes, notices and teacher reports, with optional small pictures. Voice, IVR and calls are **out of scope**. This file was researched before those decisions. Its per-learner SMS costs apply per teacher, and its voice material is kept for reference only. See `reports/SUMMARY.md`.
+> **Scope update (2026-12-11):** the users are **teachers** in remote Pakistan, sending is domestic (from inside Pakistan to Pakistani numbers), and the content is **text only**: lesson plans, quizzes, notices and teacher reports, with optional small pictures. Voice, IVR and calls are **out of scope**. This file was researched before those decisions. Its data is kept as found; its "Implications" section was rewritten for teachers and text only on 2026-12-12. Per-learner SMS costs apply per teacher, and voice material is for reference only. See `reports/SUMMARY.md`.
 
 Research date: 2026-12-11. This file covers what has been tried for teaching over SMS, voice calls and IVR, and whether it worked. It does not repeat the gateway and price material in `04-gateways-cost-alternatives.md`.
 
@@ -123,20 +123,26 @@ Pattern: in both Niger and Punjab the phone **supplemented a human-run class**. 
 - Reminders and human calls keep people engaged (ElimuLeo; Karachi T2).
 - All the strong programs were **short: 8–15 weeks**. There is no rigorous evidence on year-long SMS-only engagement (**unverified** gap).
 
-## 8. Implications for this project
+## 8. Implications for this project (revised 2026-12-12: teachers, text only)
 
-1. **Best-supported design: a "phone TaRL" loop.** Run a short phone placement test, send 1–2 SMS a week of level-matched problems (readable as plain Urdu or Roman Urdu on a keypad phone), and add a **weekly 15–20 min live call** or a recorded **IVR lesson with a periodic human call**. Expect about 0.3 SD for about $11–19 per child over 8 weeks, on the evidence from Botswana and the five countries.
-2. **Target user: the caregiver and child pair** for primary-age numeracy and literacy. Design for the **father as phone holder** and the **child or sibling as reader**. Use voice so that low-literacy mothers can take part. For adult learners, pair SMS practice with a local class or facilitator, as in Niger and Mobilink–UNESCO. For teachers, the *Nature* paper shows government teachers can make the calls effectively, so teachers can be the **tutors** rather than the end users.
-3. **SMS alone is a weak bet for learning gains.** Use it for practice problems, reminders, nudges and parent prompts, not as the main teaching channel. The "structured SMS compiled in an app" idea (files 01–02) does not reach keypad phones anyway. For this audience, **IVR and voice calls deserve as much weight as SMS**.
-4. **Pitfalls to design out:**
-   - Unknown 4-digit senders look like spam, so introduce the number in person, through the school or the mosque, and use **one number for both SMS and IVR**.
-   - Uptake without a human is about 17%, so budget for calls.
-   - Interest fades after the first months, so run short cycles of 8–15 weeks with re-placement.
-   - Mothers may never see the messages.
-   - Content not matched to the child's level is wasted.
-   - Writing gains fade without continued practice.
-   - Measure learning with a phone-based ASER-style test and a control group from day one. The Sierra Leone null result shows that success is not automatic.
-5. **Open questions (unverified):**
-   - Pakistan-specific cost per child for IVR minutes (see the file 04 prices for SMS).
-   - Whether operators will zero-rate an education IVR line, as Viamo 3-2-1 and Safaricom–Eneza did.
-   - Whether results hold outside school-closure emergencies. The *Nature* authors argue they likely do, but the evidence comes from closure periods.
+*The evidence above is unchanged. This section was rewritten after the project narrowed to **teachers** as the users and **text only**
+(lesson plans, quizzes, notices and teacher reports; no voice, IVR or calls).*
+
+1. **Text on its own is the weak point.** In the five-country trial, SMS alone gave only **+0.08 SD** (section 1). In Karachi, recorded
+   lessons without a person behind them were used by **17%** of students (section 2). Text sent to teachers with no reason to reply will
+   often go unread.
+2. **What the evidence suggests for a text-only design:**
+   - Send **teaching material, not reminders**. Structured, level-appropriate content worked; untargeted content did not (section 1).
+   - **Build replies into every message** (quiz answers, "taught" confirmations, class level counts), so there is a reason to engage
+     and a signal of who is reading.
+   - **Follow up on silence by SMS** through a supervisor or cluster head. The human element that made calls work can be partly
+     replaced by a person who reads replies and writes back.
+   - Use **existing in-person cluster meetings** for what text can't do: handing out printed packs, loading the app, discussing problems.
+3. **Teachers are a better audience for text than caregivers.** They read Urdu, they already work from lesson plans, and the *Nature* paper
+   shows government teachers can deliver structured content effectively. File 10 has teacher-specific evidence (Kenya HALI: lesson plans
+   plus weekly SMS, up to +0.64 SD; Côte d'Ivoire: reminders alone, no effect).
+4. **Measure from day one.** Track open and reply rates per teacher, and compare classroom results against schools without the service.
+   The Sierra Leone null result shows success is not automatic.
+5. **Open questions:** whether text-only uptake among teachers holds beyond the first few weeks, and whether a reply-and-follow-up loop
+   can replace a live call. Neither has been tested directly; the pilot should test both.
+
